@@ -33,7 +33,7 @@ import sys
 
 ---
 
-# configuration.py | Python | 1126L | 42 symbols | 9 imports | 64 comments
+# configuration.py | Python | 1135L | 42 symbols | 9 imports | 64 comments
 > Path: `src/git_alias/configuration.py`
 
 ## Imports
@@ -219,29 +219,29 @@ support both constructs for future fields.
 - @param spec {Parameter} Schema node.
 - @return {bool} True for fixed-field object nodes.
 
-### fn `def table(headers: list[str], rows: list[list[str]]) -> list[str]` (L529-549)
-- @brief Render a rectangular box-drawing table.
-- @details O(N) cell scan; callers pre-flatten cells to plain text so no code-like syntax appears; performs no I/O or width truncation.
+### fn `def table(headers: list[str], rows: list[list[str]]) -> list[str]` (L529-558)
+- @brief Render a rectangular box-drawing table with rounded borders.
+- @details O(N) cell scan; callers pre-flatten cells to plain text so no code-like syntax appears; performs no I/O or width truncation. The outer border uses the rounded corners `╭` (top-left), `╮` (top-right), `╰` (bottom-left), and `╯` (bottom-right) with `│` vertical borders and `─` horizontal segments joined by `┬` on the top border and `┴` on the bottom border (REQ-344, REQ-346); the header-to-body separator is the double line `╞` + `═` segments joined by `╪` + `╡` (REQ-345). Body rows carry no separator rows between them.
 - @param headers {list[str]} Column labels.
 - @param rows {list[list[str]]} Rectangular string cells.
-- @return {list[str]} Border, header, separator, rows, and closing border.
-- @satisfies REQ-250, REQ-251, REQ-259, REQ-260, REQ-261, REQ-264
+- @return {list[str]} Rounded top border, header, double-line separator, rows, and rounded closing border.
+- @satisfies REQ-250, REQ-251, REQ-259, REQ-260, REQ-261, REQ-264, REQ-344, REQ-345, REQ-346
 
-### fn `def _type_label(spec: Parameter) -> str` `priv` (L550-559)
+### fn `def _type_label(spec: Parameter) -> str` `priv` (L559-568)
 - @brief Resolve the flat discovery label for one schema node.
 - @details O(1) lookup; constrained fields label as Selection.
 - @param spec {Parameter} Schema node.
 - @return {str} English input-type label.
 - @satisfies REQ-251
 
-### fn `def _params_type_label(spec: Parameter) -> str` `priv` (L560-581)
+### fn `def _params_type_label(spec: Parameter) -> str` `priv` (L569-590)
 - @brief Resolve the constrained type label used by --info headers.
 - @details O(1); composes Array[...] and Map[String, ...] container labels and appends non-empty and boolean constraints to scalar bases.
 - @param spec {Parameter} Schema node.
 - @return {str} Bracketed English type and constraint label.
 - @satisfies REQ-263
 
-### fn `def _command_arg(text: str, style: str = "str") -> str` `priv` (L582-600)
+### fn `def _command_arg(text: str, style: str = "str") -> str` `priv` (L591-609)
 - @brief Render one example value as a shell-safe command argument.
 - @details O(len(text)); 'raw' emits bare tokens, 'json' single-quotes JSON payloads, 'str' double-quotes plain strings and falls back to single quotes when the text itself contains double quotes.
 - @param text {str} Example text.
@@ -249,23 +249,23 @@ support both constructs for future fields.
 - @return {str} Copy-pasteable shell argument.
 - @satisfies REQ-252, REQ-263, REQ-264
 
-- var `TREE_INDENT = "    "` (L605)
+- var `TREE_INDENT = "    "` (L614)
 - @brief Fixed four-character indentation unit of one tree depth level.
 - @details Every rendered tree node adds exactly this unit below its parent,
 so indentation derives exclusively from node depth (REQ-275).
 - @satisfies REQ-275
-- var `TREE_CONTINUATION = "│   "` (L611)
+- var `TREE_CONTINUATION = "│   "` (L620)
 - @brief Continuation prefix rendered below a non-last tree node.
 - @details Keeps the ancestor vertical guide above later siblings; equal in
 width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @satisfies REQ-275
-- var `TREE_BRANCH = "├── "` (L615)
+- var `TREE_BRANCH = "├── "` (L624)
 - @brief Connector prefix of a tree node followed by siblings.
 - @satisfies REQ-277, REQ-279
-- var `TREE_LAST_BRANCH = "└── "` (L619)
+- var `TREE_LAST_BRANCH = "└── "` (L628)
 - @brief Connector prefix of the last tree node among its siblings.
 - @satisfies REQ-277, REQ-279
-### fn `def _tree_prefix(prefix: str, is_last: bool) -> tuple[str, str]` `priv` (L622-638)
+### fn `def _tree_prefix(prefix: str, is_last: bool) -> tuple[str, str]` `priv` (L631-647)
 - @brief Resolve the branch and child prefixes of one tree node.
 - @details O(1) concatenation; every node adds exactly one four-character indentation unit below its parent using the standard `├── ` or `└── ` connector for the node line and `│ ` or four blanks for its children. The result depends only on the ancestor prefix and the sibling position, never on node name, value, or metadata text lengths.
 - @param prefix {str} Ancestor continuation prefix.
@@ -273,7 +273,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {tuple[str, str]} Node branch prefix and its children depth prefix.
 - @satisfies REQ-275, REQ-276
 
-### fn `def _append_metadata(lines: list[str], prefix: str, entries: list[str],` `priv` (L639-660)
+### fn `def _append_metadata(lines: list[str], prefix: str, entries: list[str],` `priv` (L648-669)
 - @brief Append parameter metadata as fixed-depth tree children.
 - @details O(N) emission; each entry renders exactly one four-character indentation unit below the owning parameter with the standard `├── ` connector, or `└── ` for the last entry when no later sibling follows so the tree stays strictly recursive. Entry text is emitted verbatim with no name-based padding.
 - @param lines {list[str]} Output line accumulator.
@@ -283,7 +283,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-276, REQ-277
 
-### fn `def _values_array(lines: list[str], branch: str, child: str, name: str,` `priv` (L661-695)
+### fn `def _values_array(lines: list[str], branch: str, child: str, name: str,` `priv` (L670-704)
 - @brief Append the --print rendering of one array parameter.
 - @details O(N); emits the count header with row or cell target syntax and the Idx table one depth level below the parameter, or the empty-list hint with a copy-pasteable append command.
 - @param lines {list[str]} Output line accumulator.
@@ -296,7 +296,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-250, REQ-260, REQ-261, REQ-262, REQ-276, REQ-278
 
-### fn `def _values_map(lines: list[str], branch: str, child: str, name: str,` `priv` (L696-720)
+### fn `def _values_map(lines: list[str], branch: str, child: str, name: str,` `priv` (L705-729)
 - @brief Append the --print rendering of one dynamic map parameter.
 - @details O(N); emits the entry-count header with key target syntax and the Key/Value table one depth level below the parameter, or the empty-map hint with a copy-pasteable set command.
 - @param lines {list[str]} Output line accumulator.
@@ -308,7 +308,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-250, REQ-259, REQ-262, REQ-276, REQ-278
 
-### fn `def _values_node(lines: list[str], name: str, spec: Parameter, value: Any,` `priv` (L721-767)
+### fn `def _values_node(lines: list[str], name: str, spec: Parameter, value: Any,` `priv` (L730-776)
 - @brief Append the --print rendering of one configuration node.
 - @details O(subtree); sections recurse over their fields with the node child prefix, arrays and maps delegate to their renderers, and scalars plus selections print the value with the default or custom annotation; selection values add a table one depth level below the parameter. Indentation derives only from depth (REQ-275) and no name or value is padded (REQ-276).
 - @param lines {list[str]} Output line accumulator.
@@ -322,7 +322,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-250, REQ-257, REQ-258, REQ-259, REQ-275, REQ-276, REQ-278, REQ-279
 
-### fn `def render_values_tree(values: dict[str, dict[str, Any]],` (L768-803)
+### fn `def render_values_tree(values: dict[str, dict[str, Any]],` (L777-812)
 - @brief Render the effective configuration as an annotated box tree.
 - @details O(N); without root_path prints the Application_Configuration root header plus every scope; with root_path prints only that subtree. Sections carry canonical [Path: ...] badges, scalars carry default or custom annotations, and arrays, maps, and selections render as actionable tables. Indentation derives only from node depth with four characters per level (REQ-275) and no node name or value is padded (REQ-276).
 - @param values {dict[str, dict[str, Any]]} Effective values per scope.
@@ -332,7 +332,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @throws ValueError Invalid root_path.
 - @satisfies DES-009, REQ-250, REQ-257, REQ-258, REQ-259, REQ-260, REQ-261, REQ-262, REQ-275, REQ-276, REQ-278, REQ-279
 
-### fn `def _params_node(lines: list[str], name: str, spec: Parameter, prefix: str,` `priv` (L804-874)
+### fn `def _params_node(lines: list[str], name: str, spec: Parameter, prefix: str,` `priv` (L813-883)
 - @brief Append the --info documentation rendering of one node.
 - @details O(subtree); prints the '[<type and constraints>] <description> header, renders every metadata line and table as children exactly one four-character depth level deeper with standard `├── `/`└── ` connectors, and recurses into sections so child parameters nest under their parent. Indentation derives only from depth (REQ-275) and no name or value is padded (REQ-276).
 - @param lines {list[str]} Output line accumulator.
@@ -344,7 +344,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-251, REQ-263, REQ-264, REQ-275, REQ-276, REQ-277, REQ-278, REQ-279
 
-### fn `def _params_array(lines: list[str], prefix: str, path: str, spec: Parameter,` `priv` (L875-920)
+### fn `def _params_array(lines: list[str], prefix: str, path: str, spec: Parameter,` `priv` (L884-929)
 - @brief Append the --info documentation of one array parameter.
 - @details O(item schema); object arrays add the Item Schema table one depth level below its labelled entry and the complete append, insert, update, reset, replace, delete, overwrite, and clear command set. Every entry is a fixed-depth child of the owning parameter with standard connectors.
 - @param lines {list[str]} Output line accumulator.
@@ -355,7 +355,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {None} Appends rendered lines.
 - @satisfies REQ-251, REQ-264, REQ-277, REQ-278
 
-### fn `def render_params_tree(root_path: str | None = None) -> str` (L921-944)
+### fn `def render_params_tree(root_path: str | None = None) -> str` (L930-953)
 - @brief Render the schema-derived `--info` parameter documentation tree.
 - @details O(N); without root_path prints the whole Application_Configuration documentation tree; with root_path prints only that subtree or parameter. Indentation derives only from node depth with four characters per level (REQ-275) and metadata renders as fixed-depth children (REQ-277).
 - @param root_path {str | None} Optional colon path restricting the output.
@@ -363,7 +363,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @throws ValueError Invalid root_path.
 - @satisfies REQ-251, REQ-263, REQ-264, REQ-275, REQ-277, REQ-278, REQ-279
 
-### fn `def print_raw(paths: dict[str, Path]) -> None` (L945-964)
+### fn `def print_raw(paths: dict[str, Path]) -> None` (L954-973)
 - @brief Emit exact stored bytes with identification on stderr only.
 - @details O(N) reads; missing files are reported and skipped. No decoding, JSON parsing, masking, reformatting, or added stdout newline.
 - @param paths {dict[str, Path]} Selected scope paths in output order.
@@ -371,7 +371,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @throws OSError File read or output failure.
 - @satisfies REQ-097, REQ-249, REQ-274
 
-### fn `def _assign_confirmation(parts: list[str], spec: Parameter, value: Any,` `priv` (L965-994)
+### fn `def _assign_confirmation(parts: list[str], spec: Parameter, value: Any,` `priv` (L974-1003)
 - @brief Build the English confirmation line for one --set mutation.
 - @details O(D) schema walks; row, cell, map-key, array, and map overwrites name the exact assigned target and index so output matches the --print identifiers.
 - @param parts {list[str]} Canonical path tokens of the mutation target.
@@ -381,7 +381,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {str} Single-line English confirmation.
 - @satisfies REQ-245, REQ-267, REQ-271
 
-### fn `def _overwrite_confirmation(parts: list[str], spec: Parameter, value: Any) -> str` `priv` (L995-1012)
+### fn `def _overwrite_confirmation(parts: list[str], spec: Parameter, value: Any) -> str` `priv` (L1004-1021)
 - @brief Build the confirmation for a whole array or map overwrite.
 - @details O(1); reports the item or key count and the resulting index range.
 - @param parts {list[str]} Canonical path tokens of the overwritten container.
@@ -390,7 +390,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {str} Single-line English confirmation.
 - @satisfies REQ-271
 
-### fn `def _unset_confirmation(parts: list[str], spec: Parameter,` `priv` (L1013-1049)
+### fn `def _unset_confirmation(parts: list[str], spec: Parameter,` `priv` (L1022-1058)
 - @brief Build the English confirmation line for one --unset mutation.
 - @details O(D) schema walks; row deletions report the contiguous re-indexing, cell resets name the restored property, and container clears print a WARNING that defaults apply again.
 - @param parts {list[str]} Canonical path tokens of the unset target.
@@ -399,7 +399,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {str} Single-line English confirmation.
 - @satisfies REQ-247, REQ-269, REQ-271
 
-### fn `def execute(args: list[str], paths: dict[str, Path]) -> None` (L1050-1127)
+### fn `def execute(args: list[str], paths: dict[str, Path]) -> None` (L1059-1136)
 - @brief Execute one standalone configuration command.
 - @details O(N) selected-scope processing. Bootstraps the missing global configuration file before every command; help and raw output avoid JSON reads; --print and --info accept one optional colon path restricting the tree; mutations validate fully before exactly one atomic write of the selected scope and print an English confirmation.
 - @param args {list[str]} Command plus operands, or command plus --help.
@@ -432,28 +432,28 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 |`_scalar_text`|fn|priv|487-505|def _scalar_text(value: Any) -> str|
 |`_default_note`|fn|priv|506-519|def _default_note(value: Any, spec: Parameter) -> str|
 |`_is_section`|fn|priv|520-528|def _is_section(spec: Parameter) -> bool|
-|`table`|fn|pub|529-549|def table(headers: list[str], rows: list[list[str]]) -> l...|
-|`_type_label`|fn|priv|550-559|def _type_label(spec: Parameter) -> str|
-|`_params_type_label`|fn|priv|560-581|def _params_type_label(spec: Parameter) -> str|
-|`_command_arg`|fn|priv|582-600|def _command_arg(text: str, style: str = "str") -> str|
-|`TREE_INDENT`|var|pub|605||
-|`TREE_CONTINUATION`|var|pub|611||
-|`TREE_BRANCH`|var|pub|615||
-|`TREE_LAST_BRANCH`|var|pub|619||
-|`_tree_prefix`|fn|priv|622-638|def _tree_prefix(prefix: str, is_last: bool) -> tuple[str...|
-|`_append_metadata`|fn|priv|639-660|def _append_metadata(lines: list[str], prefix: str, entri...|
-|`_values_array`|fn|priv|661-695|def _values_array(lines: list[str], branch: str, child: s...|
-|`_values_map`|fn|priv|696-720|def _values_map(lines: list[str], branch: str, child: str...|
-|`_values_node`|fn|priv|721-767|def _values_node(lines: list[str], name: str, spec: Param...|
-|`render_values_tree`|fn|pub|768-803|def render_values_tree(values: dict[str, dict[str, Any]],|
-|`_params_node`|fn|priv|804-874|def _params_node(lines: list[str], name: str, spec: Param...|
-|`_params_array`|fn|priv|875-920|def _params_array(lines: list[str], prefix: str, path: st...|
-|`render_params_tree`|fn|pub|921-944|def render_params_tree(root_path: str | None = None) -> str|
-|`print_raw`|fn|pub|945-964|def print_raw(paths: dict[str, Path]) -> None|
-|`_assign_confirmation`|fn|priv|965-994|def _assign_confirmation(parts: list[str], spec: Paramete...|
-|`_overwrite_confirmation`|fn|priv|995-1012|def _overwrite_confirmation(parts: list[str], spec: Param...|
-|`_unset_confirmation`|fn|priv|1013-1049|def _unset_confirmation(parts: list[str], spec: Parameter,|
-|`execute`|fn|pub|1050-1127|def execute(args: list[str], paths: dict[str, Path]) -> None|
+|`table`|fn|pub|529-558|def table(headers: list[str], rows: list[list[str]]) -> l...|
+|`_type_label`|fn|priv|559-568|def _type_label(spec: Parameter) -> str|
+|`_params_type_label`|fn|priv|569-590|def _params_type_label(spec: Parameter) -> str|
+|`_command_arg`|fn|priv|591-609|def _command_arg(text: str, style: str = "str") -> str|
+|`TREE_INDENT`|var|pub|614||
+|`TREE_CONTINUATION`|var|pub|620||
+|`TREE_BRANCH`|var|pub|624||
+|`TREE_LAST_BRANCH`|var|pub|628||
+|`_tree_prefix`|fn|priv|631-647|def _tree_prefix(prefix: str, is_last: bool) -> tuple[str...|
+|`_append_metadata`|fn|priv|648-669|def _append_metadata(lines: list[str], prefix: str, entri...|
+|`_values_array`|fn|priv|670-704|def _values_array(lines: list[str], branch: str, child: s...|
+|`_values_map`|fn|priv|705-729|def _values_map(lines: list[str], branch: str, child: str...|
+|`_values_node`|fn|priv|730-776|def _values_node(lines: list[str], name: str, spec: Param...|
+|`render_values_tree`|fn|pub|777-812|def render_values_tree(values: dict[str, dict[str, Any]],|
+|`_params_node`|fn|priv|813-883|def _params_node(lines: list[str], name: str, spec: Param...|
+|`_params_array`|fn|priv|884-929|def _params_array(lines: list[str], prefix: str, path: st...|
+|`render_params_tree`|fn|pub|930-953|def render_params_tree(root_path: str | None = None) -> str|
+|`print_raw`|fn|pub|954-973|def print_raw(paths: dict[str, Path]) -> None|
+|`_assign_confirmation`|fn|priv|974-1003|def _assign_confirmation(parts: list[str], spec: Paramete...|
+|`_overwrite_confirmation`|fn|priv|1004-1021|def _overwrite_confirmation(parts: list[str], spec: Param...|
+|`_unset_confirmation`|fn|priv|1022-1058|def _unset_confirmation(parts: list[str], spec: Parameter,|
+|`execute`|fn|pub|1059-1136|def execute(args: list[str], paths: dict[str, Path]) -> None|
 
 
 ---

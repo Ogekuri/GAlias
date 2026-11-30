@@ -133,17 +133,21 @@ def test_optional_regex_unset_and_required_field_rejection():
 
 def test_tree_tables_and_canonical_global_order():
     """@brief Verify plain-text scalars, complex tables, and canonical order.
-    @details Level 0; scalars render unquoted, arrays render as box-drawing
-    Index/Value tables, and the eight REQ-192 keys stay contiguous in order.
+    @details Level 0; scalars render unquoted, arrays render as rounded
+    box-drawing Index/Value tables, and the eight REQ-192 keys stay
+    contiguous in order. Tree connectors keep the `├── `/`└── ` glyphs
+    mandated by REQ-277 and REQ-279, so only table-only square corners are
+    forbidden in the rendered tree.
     @return {None} Print and params preserve every canonical key.
-    @satisfies REQ-192, REQ-250
+    @satisfies REQ-192, REQ-250, REQ-277, REQ-344, REQ-345, REQ-346
     """
     expected_output = list(core.GLOBAL_CONFIG_KEYS)
     actual = config.render_values_tree(
         {scope: config.defaults(scope) for scope in config.SCHEMA})
     positions = [actual.index(key + " ") for key in expected_output]
     assert positions == sorted(positions)
-    assert all(char in actual for char in "┌┬┐├┼┤└┴┘─│")
+    assert all(char in actual for char in "╭┬╮╞═╪╡╰┴╯─│")
+    assert not any(char in actual for char in "┌┐┘")
     assert "Application_Configuration" in actual
     assert "[Path: Global]" in actual and "[Path: Local]" in actual
     assert '= "edit"' in actual
@@ -152,6 +156,27 @@ def test_tree_tables_and_canonical_global_order():
     assert "cell target: Local:ver_rules:<Idx>:<Field>" in actual
     assert "add: :+" in actual
     assert "Idx" in actual and "pattern" in actual and "regex" in actual
+
+
+def test_table_renders_rounded_border_and_double_header_separator():
+    """@brief Verify the rounded table style and double-line header separator.
+    @details Level 0; renders one two-column table and asserts the exact
+    rounded border rows and the `╞ ═ ╪ ╡` header separator mandated by
+    REQ-344, REQ-345, and REQ-346 while header and data rows keep `│` cell
+    borders and `┬`/`┴` border junctions.
+    @return {None} Exact rendered lines match the mandated glyph set.
+    @satisfies REQ-259, REQ-344, REQ-345, REQ-346
+    """
+    expected_output = [
+        "╭─────┬──────╮",
+        "│ Idx │ Name │",
+        "╞═════╪══════╡",
+        "│ 0   │ a    │",
+        "╰─────┴──────╯",
+    ]
+    actual = config.table(["Idx", "Name"], [["0", "a"]])
+    assert actual == expected_output
+    assert not any(char in line for line in actual for char in "┌┐└┘├┼┤")
 
 
 @pytest.fixture

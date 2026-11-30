@@ -527,23 +527,32 @@ def _is_section(spec: Parameter) -> bool:
 
 
 def table(headers: list[str], rows: list[list[str]]) -> list[str]:
-    """@brief Render a rectangular box-drawing table.
+    """@brief Render a rectangular box-drawing table with rounded borders.
     @details O(N) cell scan; callers pre-flatten cells to plain text so no
-    code-like syntax appears; performs no I/O or width truncation.
+    code-like syntax appears; performs no I/O or width truncation. The outer
+    border uses the rounded corners `╭` (top-left), `╮` (top-right), `╰`
+    (bottom-left), and `╯` (bottom-right) with `│` vertical borders and `─`
+    horizontal segments joined by `┬` on the top border and `┴` on the bottom
+    border (REQ-344, REQ-346); the header-to-body separator is the double line
+    `╞` + `═` segments joined by `╪` + `╡` (REQ-345). Body rows carry no
+    separator rows between them.
     @param headers {list[str]} Column labels.
     @param rows {list[list[str]]} Rectangular string cells.
-    @return {list[str]} Border, header, separator, rows, and closing border.
-    @satisfies REQ-250, REQ-251, REQ-259, REQ-260, REQ-261, REQ-264
+    @return {list[str]} Rounded top border, header, double-line separator,
+    rows, and rounded closing border.
+    @satisfies REQ-250, REQ-251, REQ-259, REQ-260, REQ-261, REQ-264, REQ-344,
+        REQ-345, REQ-346
     """
     widths = [max(len(row[i]) for row in [headers, *rows])
               for i in range(len(headers))]
-    lines = ["┌" + "┬".join("─" * (width + 2) for width in widths) + "┐"]
+    lines = ["╭" + "┬".join("─" * (width + 2) for width in widths) + "╮"]
     for index, row in enumerate([headers, *rows]):
         lines.append("│ " + " │ ".join(
             cell.ljust(width) for cell, width in zip(row, widths)) + " │")
         if index == 0:
-            lines.append("├" + "┼".join("─" * (width + 2) for width in widths) + "┤")
-    lines.append("└" + "┴".join("─" * (width + 2) for width in widths) + "┘")
+            lines.append(
+                "╞" + "╪".join("═" * (width + 2) for width in widths) + "╡")
+    lines.append("╰" + "┴".join("─" * (width + 2) for width in widths) + "╯")
     return lines
 
 
