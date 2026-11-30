@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.52.13](https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.52.13) - 2026-11-27
+## [0.53.0](https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0) - 2026-11-30
 ### ⛰️  Features
 - support parenthesized module specifier and breaking marker [useReq] *(conventional)*
   Conventional aliases accept (<module>) <description> and (<module>): <description> inputs, both constructing the canonical (<module>): subject (REQ-339); the ! breaking marker is accepted after the module specifier and without a module (REQ-340, REQ-341); per-command help documents all accepted syntaxes (REQ-342). Unit tests cover every new form (REQ-339..REQ-342).
@@ -50,6 +50,13 @@
   no-residual-Bash-message assertions; update WORKFLOW.md call-trace.
 
 ### 🚜  Changes
+- adopt rounded ASCII table borders with double header separator [useReq] *(configuration)*
+  REQ-344: every generated ASCII box table uses rounded corners
+  ╭ ╮ ╰ ╯ with │ vertical and ─ horizontal border segments.
+  REQ-345: the header separator renders as the double line ╞ ═ ╪ ╡.; REQ-346: inner junctions use ┬ ┴ on borders and ├ ┼ ┤ on separators.; configuration.table() now emits the mandated glyphs; table tests
+  updated and a Level-0 exact-render test added.
+  REQUIREMENTS.md 1.68 documents the table style contract;
+  REFERENCES.md regenerated; WORKFLOW.md unchanged (no runtime change).
 - continue rollback without version restore when detection fails [useReq] *(rollback)*
   REQ-170: the rollback version pre-flight check is no longer fatal; a
   failed or rule-less version detection prints an explicit English
@@ -1090,7 +1097,7 @@
 - \[0.50.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.50.0
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
-- \[0.52.13\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.13
+- \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1144,4 +1151,4 @@
 [0.50.0]: https://github.com/Ogekuri/GAlias/compare/v0.49.0..v0.50.0
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
-[0.52.13]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.52.13
+[0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
