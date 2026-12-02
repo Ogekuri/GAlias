@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.53.1](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.1) - 2026-12-02
+### 🐛  Bug Fixes
+- resolve all ruff static-check findings in src and tests [useReq] *(core)*
+  Apply ruff 0.17 autofixes and manual edits to clear 352 static-check findings.
+  Modernize typing: builtin generics, PEP 604 unions, drop deprecated typing imports.; Sort imports, remove unused noqa directives and library-module shebangs.; Merge nested with-statements into parenthesized context-manager forms.; Use removeprefix/removesuffix, max(), tuple-based startswith/endswith, yield from.; Keep ValueError contract for configuration errors and broad release-step catch
+  via targeted noqa comments (REQ-248, REQ-273, REQ-168, REQ-320, REQ-231).
+  Make the _run_checked subprocess check argument explicit.; Tests: bind loop variables (B023), annotate ClassVar; verified with uv run pytest
+  (522 passed, 1 skipped) and a clean req-static-check run.
+- Remove .pi-usereq.json file.
+
 ## [0.53.0](https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0) - 2026-11-30
 ### ⛰️  Features
 - support parenthesized module specifier and breaking marker [useReq] *(conventional)*
@@ -1098,6 +1108,7 @@
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
 - \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
+- \[0.53.1\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.1
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1152,3 +1163,4 @@
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
 [0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
+[0.53.1]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.1
