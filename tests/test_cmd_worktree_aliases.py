@@ -132,10 +132,9 @@ class CmdWorktreeAliasesTest(unittest.TestCase):
         with (
             mock.patch.object(core, "run_git_text", side_effect=["abc123", ""]),
             mock.patch.object(core, "_is_commit_ancestor", return_value=False),
-            contextlib.redirect_stderr(stderr),
+            contextlib.redirect_stderr(stderr),self.assertRaises(SystemExit) as ctx
         ):
-            with self.assertRaises(SystemExit) as ctx:
-                core._preflight_branch_delete("feature/demo", "bd")
+            core._preflight_branch_delete("feature/demo", "bd")
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("not merged into HEAD", stderr.getvalue())
 
@@ -149,10 +148,9 @@ class CmdWorktreeAliasesTest(unittest.TestCase):
             mock.patch.object(core, "get_git_root", return_value=Path("/repo/main")),
             mock.patch.object(Path, "exists", return_value=True),
             mock.patch.object(core, "run_git_text", return_value=" M file.txt"),
-            contextlib.redirect_stderr(stderr),
+            contextlib.redirect_stderr(stderr),self.assertRaises(SystemExit) as ctx
         ):
-            with self.assertRaises(SystemExit) as ctx:
-                core._preflight_worktree_delete(target, "wtd")
+            core._preflight_worktree_delete(target, "wtd")
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("cannot be deleted without force because it is not clean", stderr.getvalue())
 
@@ -302,9 +300,9 @@ class CmdWorktreeAliasesTest(unittest.TestCase):
             mock.patch.object(core, "_preflight_branch_delete", side_effect=SystemExit(1)),
             mock.patch.object(core, "run_git_cmd") as run_git,
             contextlib.redirect_stderr(stderr),
+            self.assertRaises(SystemExit) as ctx,
         ):
-            with self.assertRaises(SystemExit) as ctx:
-                core.cmd_bd(["feature/demo"])
+            core.cmd_bd(["feature/demo"])
         self.assertEqual(ctx.exception.code, 1)
         run_git.assert_not_called()
 
@@ -321,9 +319,9 @@ class CmdWorktreeAliasesTest(unittest.TestCase):
             mock.patch.object(core, "_preflight_worktree_delete", side_effect=SystemExit(1)),
             mock.patch.object(core, "_preflight_branch_delete") as preflight_branch,
             mock.patch.object(core, "run_git_cmd") as run_git,
+            self.assertRaises(SystemExit) as ctx,
         ):
-            with self.assertRaises(SystemExit) as ctx:
-                core.cmd_wtd([str(info.path)])
+            core.cmd_wtd([str(info.path)])
         self.assertEqual(ctx.exception.code, 1)
         preflight_branch.assert_not_called()
         run_git.assert_not_called()

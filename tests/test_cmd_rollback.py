@@ -8,7 +8,6 @@ from unittest import mock
 
 from git_alias import core
 
-
 RESOLVED_HASH = "0123456789abcdef0123456789abcdef01234567"
 HEAD_HASH = "fedcba9876543210fedcba9876543210fedcba98"
 VERSION_RULES = [("pyproject.toml", r"version")]
@@ -39,27 +38,24 @@ class CmdRollbackTest(unittest.TestCase):
 
     def test_rejects_missing_target_argument(self):
         err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            with self.assertRaises(SystemExit) as ctx:
-                core.cmd_rollback([])
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+            core.cmd_rollback([])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("requires exactly one target", err.getvalue())
 
     def test_fails_when_working_tree_is_not_clean(self):
         with mock.patch.object(core, "_git_status_lines", return_value=[" M file.txt"]):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["abc123"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["abc123"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("working tree is not clean", err.getvalue())
 
     def test_fails_when_staging_area_is_not_empty(self):
         with mock.patch.object(core, "_git_status_lines", return_value=["M  file.txt"]):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["abc123"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["abc123"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("staging area is not empty", err.getvalue())
 
@@ -72,18 +68,16 @@ class CmdRollbackTest(unittest.TestCase):
             ),
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["missing-tag"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["missing-tag"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("not a valid commit hash or tag", err.getvalue())
 
     def test_fails_when_target_is_neither_hash_nor_existing_tag(self):
         with mock.patch.object(core, "_tag_exists", return_value=False):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["not-a-hash"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["not-a-hash"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("must be an existing tag or a commit hash", err.getvalue())
 
@@ -95,9 +89,8 @@ class CmdRollbackTest(unittest.TestCase):
             mock.patch.object(core, "_is_commit_ancestor", return_value=False),
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["v1.2.3"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["v1.2.3"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("not reachable from the current branch HEAD", err.getvalue())
 
@@ -112,9 +105,8 @@ class CmdRollbackTest(unittest.TestCase):
             mock.patch.object(core, "run_git_text", return_value=RESOLVED_HASH),
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["v1.2.3"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["v1.2.3"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("target matches HEAD", err.getvalue())
 
@@ -222,9 +214,8 @@ class CmdRollbackTest(unittest.TestCase):
             ) as subprocess_run,
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["v1.2.3"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["v1.2.3"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("version restore failed", err.getvalue())
         run_git.assert_called_once_with(
@@ -265,9 +256,8 @@ class CmdRollbackTest(unittest.TestCase):
             ) as subprocess_run,
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_rollback(["v1.2.3"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_rollback(["v1.2.3"])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("version restore failed", err.getvalue())
         self.assertIn("fatal: unable to stage", err.getvalue())

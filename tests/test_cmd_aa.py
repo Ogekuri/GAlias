@@ -15,9 +15,8 @@ class CmdAaTest(unittest.TestCase):
             core, "run_git_cmd"
         ) as run_git:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_aa([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_aa([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("No changes are available to add to the staging area", err.getvalue())
             run_git.assert_not_called()

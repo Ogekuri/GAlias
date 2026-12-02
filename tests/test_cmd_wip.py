@@ -72,9 +72,8 @@ class CmdWipTest(unittest.TestCase):
         ):
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                with self.assertRaises(SystemExit):
-                    core.cmd_wip([])
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
+                core.cmd_wip([])
             self.assertIn("Unable to run git wip", stderr.getvalue())
 
     def test_cmd_wip_help_does_not_run_checks(self):
@@ -92,9 +91,8 @@ class CmdWipTest(unittest.TestCase):
     def test_cmd_wip_rejects_extra_arguments(self):
         with mock.patch.object(core, "_ensure_commit_ready"):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit):
-                    core.cmd_wip(["unexpected"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                core.cmd_wip(["unexpected"])
             self.assertIn("does not accept positional arguments", err.getvalue())
 
     def test_cmd_wip_auto_stages_when_staging_empty_and_working_tree_dirty(self):
@@ -131,9 +129,8 @@ class CmdWipTest(unittest.TestCase):
         # Arrange: completely clean repository — nothing staged, nothing unstaged.
         with mock.patch.object(core, "_git_status_lines", return_value=[]):
             stderr = io.StringIO()
-            with contextlib.redirect_stderr(stderr):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_wip([])
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+                core.cmd_wip([])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("no changes to commit", stderr.getvalue())
 

@@ -79,9 +79,8 @@ class CmdLsiTest(unittest.TestCase):
         git_output = (
             "node_modules/pkg/index.js\nsrc/main.py\n.venv/lib/site.py\ndocs/readme.md"
         )
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         mock_print.assert_any_call("src/main.py")
         mock_print.assert_any_call("docs/readme.md")
         self.assertEqual(mock_print.call_count, 2)
@@ -90,9 +89,8 @@ class CmdLsiTest(unittest.TestCase):
     # @return None.
     # @satisfies REQ-080
     def test_cmd_lsi_empty_output(self):
-        with mock.patch.object(core, "run_git_text", return_value=""):
-            with mock.patch("builtins.print") as mock_print:
-                result = core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=""), mock.patch("builtins.print") as mock_print:
+            result = core.cmd_lsi([])
         mock_print.assert_not_called()
         self.assertIsNone(result)
 
@@ -102,9 +100,8 @@ class CmdLsiTest(unittest.TestCase):
     def test_cmd_lsi_forwards_extra_args(self):
         with mock.patch.object(
             core, "run_git_text", return_value="readme.txt"
-        ) as run_text:
-            with mock.patch("builtins.print"):
-                core.cmd_lsi(["-z"])
+        ) as run_text, mock.patch("builtins.print"):
+            core.cmd_lsi(["-z"])
         run_text.assert_called_once_with(
             ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]
         )
@@ -136,9 +133,8 @@ class CmdLsiTest(unittest.TestCase):
     # @satisfies REQ-080
     def test_cmd_lsi_allows_non_excluded_paths(self):
         git_output = "custom_dir/file.txt\nanother/deep/path.py"
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         calls = [c.args[0] for c in mock_print.call_args_list]
         self.assertEqual(calls, ["custom_dir/file.txt", "another/deep/path.py"])
 
@@ -147,9 +143,8 @@ class CmdLsiTest(unittest.TestCase):
     # @satisfies REQ-080
     def test_cmd_lsi_filters_bare_excluded_name(self):
         git_output = "dist\nbuild\nkeep.txt"
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         mock_print.assert_called_once_with("keep.txt")
 
     ## @brief Verify `cmd_lsi` filters newly added AI-tooling and CI directories.
@@ -167,9 +162,8 @@ class CmdLsiTest(unittest.TestCase):
             ".opencode/config.json\n"
             "src/app.py"
         )
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         mock_print.assert_called_once_with("src/app.py")
 
     ## @brief Verify `cmd_lsi` filters paths containing excluded dirs at any depth.
@@ -189,9 +183,8 @@ class CmdLsiTest(unittest.TestCase):
             "src/main.py\n"
             "docs/guide.md"
         )
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         calls = [c.args[0] for c in mock_print.call_args_list]
         self.assertEqual(calls, ["src/main.py", "docs/guide.md"])
 
@@ -222,9 +215,8 @@ class CmdLsiTest(unittest.TestCase):
             "src/main.py\n"
             "setup.py"
         )
-        with mock.patch.object(core, "run_git_text", return_value=git_output):
-            with mock.patch("builtins.print") as mock_print:
-                core.cmd_lsi([])
+        with mock.patch.object(core, "run_git_text", return_value=git_output), mock.patch("builtins.print") as mock_print:
+            core.cmd_lsi([])
         calls = [c.args[0] for c in mock_print.call_args_list]
         self.assertEqual(calls, ["src/main.py", "setup.py"])
 

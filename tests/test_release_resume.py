@@ -101,9 +101,8 @@ class ReleaseResumeTest(unittest.TestCase):
             ["--resume", "--exec", "build"], ["--resume", "--resume"],
         ]
         for args in cases:
-            with self.subTest(args=args):
-                with self.assertRaises(SystemExit):
-                    core._parse_release_flags(args, "minor")
+            with self.subTest(args=args), self.assertRaises(SystemExit):
+                core._parse_release_flags(args, "minor")
 
     ## @brief Verify creation handlers dispatch resume without running creation.
     # @details Mock both flow boundaries; O(1) dispatch for each supported level;
@@ -147,10 +146,10 @@ class ReleaseResumeTest(unittest.TestCase):
                 mock.call("minor", "1.3.0", "master", include_branch=False, include_tag=True,
                           dev_release=False),
             ]),
-            ("commit refs/heads/develop\ncommit refs/heads/master\n"
-             "tag-object refs/tags/v1.3.0\ncommit refs/tags/v1.3.0^{}", []),
-            ("commit refs/heads/develop\nold refs/heads/master\n"
-             "tag-object refs/tags/v1.3.0\ncommit refs/tags/v1.3.0^{}", [
+            (("commit refs/heads/develop\ncommit refs/heads/master\n"
+             "tag-object refs/tags/v1.3.0\ncommit refs/tags/v1.3.0^{}"), []),
+            (("commit refs/heads/develop\nold refs/heads/master\n"
+             "tag-object refs/tags/v1.3.0\ncommit refs/tags/v1.3.0^{}"), [
                 mock.call("minor", "1.3.0", "master", include_branch=True, include_tag=False,
                           dev_release=False),
             ]),
@@ -243,8 +242,8 @@ class ReleaseResumeTest(unittest.TestCase):
             "", "old refs/heads/develop",
             "old refs/heads/develop\nold refs/heads/master\nother refs/tags/v1.3.0",
             "old refs/heads/develop\nold refs/heads/master\ntag-object refs/tags/v1.3.0",
-            "old refs/heads/develop\nold refs/heads/master\n"
-            "tag-object refs/tags/v1.3.0\nwrong refs/tags/v1.3.0^{}",
+            ("old refs/heads/develop\nold refs/heads/master\n"
+            "tag-object refs/tags/v1.3.0\nwrong refs/tags/v1.3.0^{}"),
         ]
         for remote in cases:
             with self.subTest(remote=remote):
@@ -302,9 +301,8 @@ class ReleaseResumeTest(unittest.TestCase):
                         128, ["git", "push", "origin"], stderr=message.encode()
                     )
                 )
-                with mock.patch.object(core, "run_git_cmd", side_effect=failure) as git:
-                    with self.assertRaises(core.ReleaseError) as error:
-                        self.push_impl("minor", "1.3.0", "master", include_tag=True)
+                with mock.patch.object(core, "run_git_cmd", side_effect=failure) as git, self.assertRaises(core.ReleaseError) as error:
+                    self.push_impl("minor", "1.3.0", "master", include_tag=True)
                 git.assert_called_once()
                 details = str(error.exception)
                 for expected_output in ("Push failed", "1.3.0", "refs/heads/master",
@@ -322,11 +320,10 @@ class ReleaseResumeTest(unittest.TestCase):
                 128, ["git", "push", "origin"], stderr=b"protected branch hook declined"
             )
         )
-        with mock.patch.object(core, "run_git_cmd", side_effect=failure):
-            with self.assertRaises(core.ReleaseError) as error:
-                self.push_impl(
-                    "patch", "1.2.4", "develop", include_tag=True, dev_release=True
-                )
+        with mock.patch.object(core, "run_git_cmd", side_effect=failure), self.assertRaises(core.ReleaseError) as error:
+            self.push_impl(
+                "patch", "1.2.4", "develop", include_tag=True, dev_release=True
+            )
         details = str(error.exception)
         self.assertIn("g patch --dev --resume", details)
         self.assertIn("work/develop tips", details)
@@ -350,9 +347,8 @@ class ReleaseResumeTest(unittest.TestCase):
     # @param self {ReleaseResumeTest} Isolated test instance.
     # @return {None} Assert nonzero recovery exit under DES-002.
     def test_resume_query_failure_exits(self):
-        with mock.patch.object(core, "_resume_release_flow", side_effect=RuntimeError("offline")):
-            with self.assertRaises(SystemExit) as error:
-                core.cmd_minor(["--resume"])
+        with mock.patch.object(core, "_resume_release_flow", side_effect=RuntimeError("offline")), self.assertRaises(SystemExit) as error:
+            core.cmd_minor(["--resume"])
         self.assertEqual(error.exception.code, 1)
 
 

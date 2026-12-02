@@ -372,9 +372,8 @@ class AliasHelpTest(unittest.TestCase):
         def _record_help():
             events.append("help")
 
-        with mock.patch.object(core, "check_for_newer_version", side_effect=_record_update):
-            with mock.patch.object(core, "print_all_help", side_effect=_record_help):
-                code, _, _ = self.run_script_result([], check=False, check_updates=True)
+        with mock.patch.object(core, "check_for_newer_version", side_effect=_record_update), mock.patch.object(core, "print_all_help", side_effect=_record_help):
+            code, _, _ = self.run_script_result([], check=False, check_updates=True)
 
         self.assertNotEqual(code, 0)
         self.assertEqual(events, ["update", "help"])

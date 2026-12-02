@@ -15,7 +15,6 @@ class BackupCommandTest(unittest.TestCase):
 
         def record_step(level, step_name, action):
             steps.append((level, step_name))
-            return None
 
         with mock.patch.object(
             core,
@@ -48,8 +47,7 @@ class BackupCommandTest(unittest.TestCase):
 
     def test_cmd_backup_rejects_positional_arguments(self):
         err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            with self.assertRaises(SystemExit):
-                core.cmd_backup(["unexpected"])
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            core.cmd_backup(["unexpected"])
         self.assertIn("git backup does not accept positional arguments", err.getvalue())
 

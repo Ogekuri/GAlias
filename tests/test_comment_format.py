@@ -16,7 +16,7 @@ class CommentFormatTest(unittest.TestCase):
         lines = Path("src/git_alias/core.py").read_text(encoding="utf-8").splitlines()
         for idx, line in enumerate(lines):
             stripped = line.lstrip()
-            if stripped.startswith("def ") or stripped.startswith("async def "):
+            if stripped.startswith(("def ", "async def ")):
                 j = idx - 1
                 while j >= 0 and lines[j].strip():
                     j -= 1

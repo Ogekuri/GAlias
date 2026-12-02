@@ -114,7 +114,7 @@ class VerRulePatternTest(unittest.TestCase):
 
     def test_escaped_pattern_matches_exclamation_file(self):
         # Arrange
-        tmp, root = self._make_root(["!important.txt", "module.py"])
+        _tmp, root = self._make_root(["!important.txt", "module.py"])
         with self._mock_ls_files(root, ["!important.txt", "module.py"]):
             expected_files = [root / "!important.txt"]
             # Act
@@ -124,7 +124,7 @@ class VerRulePatternTest(unittest.TestCase):
 
     def test_escaped_pattern_does_not_match_plain_name(self):
         # Arrange
-        tmp, root = self._make_root(["important.txt"])
+        _tmp, root = self._make_root(["important.txt"])
         with self._mock_ls_files(root, ["important.txt"]):
             expected_files = []
             # Act
@@ -145,7 +145,7 @@ class VerRulePatternTest(unittest.TestCase):
 
     def test_negation_excludes_file_from_other_rule(self):
         # Arrange
-        tmp, root = self._make_root(["README.md", "docs/README.md"])
+        _tmp, root = self._make_root(["README.md", "docs/README.md"])
         rules = [
             ("**/README.md", r'(\d+\.\d+\.\d+)'),
             ("!docs/README.md", None),
@@ -161,7 +161,7 @@ class VerRulePatternTest(unittest.TestCase):
 
     def test_negation_only_match_triggers_zero_match_abort(self):
         # Arrange
-        tmp, root = self._make_root(["docs/README.md"])
+        _tmp, root = self._make_root(["docs/README.md"])
         rules = [
             ("**/README.md", r'(\d+\.\d+\.\d+)'),
             ("!docs/README.md", None),
@@ -174,7 +174,7 @@ class VerRulePatternTest(unittest.TestCase):
 
     def test_anchored_inclusion_still_matches_root_only(self):
         # Arrange
-        tmp, root = self._make_root(["README.md", "docs/README.md"])
+        _tmp, root = self._make_root(["README.md", "docs/README.md"])
         with self._mock_ls_files(root, ["README.md", "docs/README.md"]):
             expected_files = [root / "README.md"]
             # Act

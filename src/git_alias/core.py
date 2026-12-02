@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 ## @file core.py
 # @brief Core command dispatch and galias runtime orchestration.
 # @details Provides command routing, repository diagnostics, changelog/version workflows, and process wrappers.
@@ -16,7 +15,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -345,7 +344,7 @@ def _format_version_report_line(label: str, version_text: str) -> str:
 # @param latest_text Latest available semantic version text.
 # @return None.
 def _print_update_available_warning(
-    current: Tuple[int, int, int],
+    current: tuple[int, int, int],
     latest_text: str,
 ) -> None:
     current_text = "{}.{}.{}".format(*current)
@@ -398,7 +397,7 @@ def _resolve_release_api_url(repo_root: Path) -> str:
 # @satisfies REQ-001, REQ-124, REQ-199
 def _fetch_pypi_latest_version(
     timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,
-) -> Optional[str]:
+) -> str | None:
     request = Request(
         PYPI_LATEST_VERSION_API,
         headers={
@@ -428,7 +427,7 @@ def _fetch_pypi_latest_version(
 #          seconds; all non-numeric values are rejected.
 # @param value Candidate timestamp value loaded from JSON cache payload.
 # @return Parsed unix timestamp integer when numeric; otherwise `None`.
-def _coerce_unix_timestamp(value: object) -> Optional[int]:
+def _coerce_unix_timestamp(value: object) -> int | None:
     if isinstance(value, (int, float)):
         return int(value)
     return None
@@ -481,7 +480,7 @@ def _write_version_check_state(
 # @return None.
 # @satisfies REQ-130 REQ-131 REQ-137
 def _write_version_check_error_state(
-    cache_data: Dict[str, object],
+    cache_data: dict[str, object],
     now_unix: int,
 ) -> None:
     last_check_unix = _coerce_unix_timestamp(cache_data.get("last_check_unix"))
@@ -508,13 +507,13 @@ def _write_version_check_error_state(
 # @satisfies REQ-123 REQ-124 REQ-126 REQ-127 REQ-129 REQ-130 REQ-131 REQ-137 REQ-199
 def check_for_newer_version(
     *,
-    repo_root: Optional[Path] = None,
+    repo_root: Path | None = None,
     timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,
     ignore_idle_cache: bool = False,
-) -> Optional[str]:
+) -> str | None:
     now = datetime.now()
     now_unix = int(now.timestamp())
-    cache_data: Dict[str, object] = {}
+    cache_data: dict[str, object] = {}
     if VERSION_CHECK_CACHE_FILE.exists():
         try:
             with open(VERSION_CHECK_CACHE_FILE, "r", encoding="utf-8") as f:
@@ -641,8 +640,8 @@ def check_for_newer_version(
 # @param force {bool} When True, prepend the uv forcing options (REQ-237).
 # @return {Tuple[str, ...]} `uv tool install [--force --reinstall --refresh] --from <source>@<tag> galias` argv.
 # @satisfies REQ-209, REQ-237, REQ-201
-def _build_github_upgrade_command(tag: str, force: bool = False) -> Tuple[str, ...]:
-    command: List[str] = ["uv", "tool", "install"]
+def _build_github_upgrade_command(tag: str, force: bool = False) -> tuple[str, ...]:
+    command: list[str] = ["uv", "tool", "install"]
     if force:
         command.extend(UV_TOOL_FORCE_UPGRADE_OPTIONS)
     command.extend(
@@ -676,7 +675,7 @@ def _github_failure_reason(exc: BaseException) -> str:
         api_message = ""
         try:
             body = json.loads(exc.read().decode("utf-8", "ignore"))
-        except Exception:
+        except Exception:  # noqa: BLE001 (REQ-231: reason derivation must stay total over any error-body failure)
             body = None
         if isinstance(body, dict):
             candidate = body.get("message")
@@ -711,7 +710,7 @@ def _github_failure_reason(exc: BaseException) -> str:
 # @satisfies REQ-208, REQ-231
 def _fetch_github_release_tag_with_reason(
     timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,
-) -> Tuple[Optional[str], Optional[str]]:
+) -> tuple[str | None, str | None]:
     request = Request(
         GITHUB_LATEST_RELEASE_API,
         headers={
@@ -759,7 +758,7 @@ def _fetch_github_release_tag_with_reason(
 # @satisfies REQ-208, REQ-127, REQ-231
 def _fetch_github_latest_release_tag(
     timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,
-) -> Optional[str]:
+) -> str | None:
     tag_name, failure_reason = _fetch_github_release_tag_with_reason(
         timeout_seconds=timeout_seconds
     )
@@ -787,15 +786,14 @@ def _fetch_github_latest_release_tag(
 # @satisfies REQ-202, REQ-204, REQ-230, REQ-231
 def _fetch_github_latest_version(
     timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,
-) -> Tuple[Optional[str], Optional[str]]:
+) -> tuple[str | None, str | None]:
     tag_name, failure_reason = _fetch_github_release_tag_with_reason(
         timeout_seconds=timeout_seconds
     )
     if tag_name is None:
         _print_update_check_error(failure_reason or "request failed.")
         return None, failure_reason
-    if tag_name.startswith("v"):
-        tag_name = tag_name[1:]
+    tag_name = tag_name.removeprefix("v")
     latest_text = _normalize_semver_text(tag_name)
     if _parse_semver_tuple(latest_text) is None:
         reason = "invalid API payload: `tag_name` is not semantic version."
@@ -934,7 +932,7 @@ def load_cli_config(root=None, home=None):
 # @return `List[str]` — parsed argv tokens.
 # @exception RuntimeError Raised when the configured command line is invalid or empty.
 # @satisfies REQ-156, REQ-159
-def _parse_config_command_parts(command_line: str, config_key: str) -> List[str]:
+def _parse_config_command_parts(command_line: str, config_key: str) -> list[str]:
     try:
         parts = shlex.split(command_line)
     except ValueError as exc:
@@ -954,7 +952,7 @@ def _parse_config_command_parts(command_line: str, config_key: str) -> List[str]
 # @param executable `str` — configured launcher token before argument parsing.
 # @return `Optional[str]` — POSIX-normalized script path when found; otherwise `None`.
 # @satisfies CTN-002
-def _find_windows_shell_script_path(executable: str) -> Optional[str]:
+def _find_windows_shell_script_path(executable: str) -> str | None:
     if os.name != "nt":
         return None
     separators = tuple(
@@ -987,7 +985,7 @@ def _find_windows_shell_script_path(executable: str) -> Optional[str]:
 # @return `Optional[List[str]]` — argv prefix `[shell_path, script_path]` when a
 # Windows shell-script launcher is available; otherwise `None`.
 # @satisfies CTN-002
-def _resolve_windows_shell_command_prefix(executable: str) -> Optional[List[str]]:
+def _resolve_windows_shell_command_prefix(executable: str) -> list[str] | None:
     script_path = _find_windows_shell_script_path(executable)
     if script_path is None:
         return None
@@ -1007,7 +1005,7 @@ def _resolve_windows_shell_command_prefix(executable: str) -> Optional[List[str]
 # @return `List[str]` — validated argv tokens ready for subprocess execution.
 # @exception RuntimeError Raised when the configured command is invalid or the executable is unavailable.
 # @satisfies CTN-002, REQ-157, REQ-159
-def _validated_config_command_parts(key: str, default_command: str) -> List[str]:
+def _validated_config_command_parts(key: str, default_command: str) -> list[str]:
     raw_value = get_config_value(key) or default_command
     parts = _parse_config_command_parts(raw_value, key)
     executable = parts[0]
@@ -1048,7 +1046,7 @@ def _is_graphical_environment() -> bool:
 # @satisfies REQ-186, REQ-187, REQ-188
 def _environment_config_command_parts(
     command_key: str, default_command: str
-) -> List[str]:
+) -> list[str]:
     if _is_graphical_environment():
         gfx_value = get_config_value(f"{command_key}_gfx")
         if gfx_value:
@@ -1065,7 +1063,7 @@ def _environment_config_command_parts(
 # @return `List[str] — validated editor argv tokens.
 # @exception RuntimeError Raised when the selected editor command is invalid or unavailable.
 # @satisfies REQ-156, REQ-157, REQ-159, REQ-187
-def _editor_base_command() -> List[str]:
+def _editor_base_command() -> list[str]:
     return _environment_config_command_parts(
         "edit_command", DEFAULT_CONFIG["edit_command"]
     )
@@ -1091,7 +1089,7 @@ def run_editor_command(args):
 # @return Result emitted by `_config_command_parts` according to command contract.
 # @exception RuntimeError Raised when the configured launcher is invalid or unavailable.
 # @satisfies REQ-156, REQ-157, REQ-159, REQ-187
-def _config_command_parts(key: str, default_command: str) -> List[str]:
+def _config_command_parts(key: str, default_command: str) -> list[str]:
     return _environment_config_command_parts(key, default_command)
 
 
@@ -1386,8 +1384,9 @@ def _run_checked(*popenargs, stream=False, **kwargs) -> Any:
                 f"Unable to launch command: {' '.join(map(str, argv))}: {exc}"
             ) from None
     kwargs.setdefault("check", True)
+    explicit_check = kwargs.pop("check")
     try:
-        return subprocess.run(*popenargs, **kwargs)
+        return subprocess.run(*popenargs, check=explicit_check, **kwargs)
     except subprocess.CalledProcessError as exc:
         raise CommandExecutionError(exc) from None
 
@@ -1688,7 +1687,7 @@ class WorktreeInfo:
     ## @brief Store normalized absolute worktree path.
     path: Path
     ## @brief Store associated local branch name or `None` for detached worktrees.
-    branch_name: Optional[str]
+    branch_name: str | None
 
 
 ## @brief Constant `DELIM` used by CLI runtime paths and policies.
@@ -1750,7 +1749,7 @@ SECTION_EMOJI = {
 # @details Executes `_tag_semver_tuple` using deterministic CLI control-flow and explicit error propagation.
 # @param tag_name Input parameter consumed by `_tag_semver_tuple`.
 # @return Result emitted by `_tag_semver_tuple` according to command contract.
-def _tag_semver_tuple(tag_name: str) -> Optional[Tuple[int, int, int]]:
+def _tag_semver_tuple(tag_name: str) -> tuple[int, int, int] | None:
     return _parse_semver_tuple(tag_name.lstrip("v"))
 
 
@@ -1758,7 +1757,7 @@ def _tag_semver_tuple(tag_name: str) -> Optional[Tuple[int, int, int]]:
 # @details Executes `_latest_supported_tag_name` using deterministic CLI control-flow and explicit error propagation.
 # @param tags Input parameter consumed by `_latest_supported_tag_name`.
 # @return Result emitted by `_latest_supported_tag_name` according to command contract.
-def _latest_supported_tag_name(tags: List[TagInfo]) -> Optional[str]:
+def _latest_supported_tag_name(tags: list[TagInfo]) -> str | None:
     return tags[-1].name if tags else None
 
 
@@ -1786,8 +1785,8 @@ def _is_minor_release_tag(tag_name: str) -> bool:
 # @return Most recent `TagInfo` that is not a minor release and appears after `last_minor`, or `None`.
 # @satisfies REQ-040
 def _latest_patch_tag_after(
-    all_tags: List[TagInfo], last_minor: Optional[TagInfo]
-) -> Optional[TagInfo]:
+    all_tags: list[TagInfo], last_minor: TagInfo | None
+) -> TagInfo | None:
     if last_minor is None:
         candidates = all_tags
     else:
@@ -1805,8 +1804,8 @@ def _latest_patch_tag_after(
 # @param merged_ref Input parameter consumed by `list_tags_sorted_by_date`.
 # @return Result emitted by `list_tags_sorted_by_date` according to command contract.
 def list_tags_sorted_by_date(
-    repo_root: Path, merged_ref: Optional[str] = None
-) -> List[TagInfo]:
+    repo_root: Path, merged_ref: str | None = None
+) -> list[TagInfo]:
     fmt = f"%(refname:strip=2){DELIM}%(creatordate:short){DELIM}%(objectname)"
     args = ["for-each-ref", "--sort=creatordate", f"--format={fmt}"]
     if merged_ref:
@@ -1815,7 +1814,7 @@ def list_tags_sorted_by_date(
     output = run_git_text(args, cwd=repo_root, check=False)
     if not output:
         return []
-    tags: List[TagInfo] = []
+    tags: list[TagInfo] = []
     for line in output.splitlines():
         parts = line.split(DELIM)
         if len(parts) != 3:
@@ -1835,7 +1834,7 @@ def list_tags_sorted_by_date(
 # @param repo_root Input parameter consumed by `git_log_subjects`.
 # @param rev_range Input parameter consumed by `git_log_subjects`.
 # @return Result emitted by `git_log_subjects` according to command contract.
-def git_log_subjects(repo_root: Path, rev_range: str) -> List[str]:
+def git_log_subjects(repo_root: Path, rev_range: str) -> list[str]:
     fmt = f"%B{RECORD}"
     out = run_git_text(
         ["log", "--no-merges", f"--pretty=format:{fmt}", rev_range],
@@ -1854,7 +1853,7 @@ def git_log_subjects(repo_root: Path, rev_range: str) -> List[str]:
 # @return Tuple `(type, scope, breaking, description)` when message is parseable; otherwise `None`.
 def parse_conventional_commit(
     message: str,
-) -> Optional[Tuple[str, Optional[str], bool, str]]:
+) -> tuple[str, str | None, bool, str] | None:
     match = _CONVENTIONAL_RE.match(message.strip())
     if not match:
         return None
@@ -1884,7 +1883,7 @@ def parse_conventional_commit(
 #       regex and is treated as non-bullet text.
 # @see categorize_commit
 # @satisfies REQ-044, REQ-232, REQ-234, REQ-235
-def _format_changelog_description(desc: str) -> List[str]:
+def _format_changelog_description(desc: str) -> list[str]:
     lines = [line.strip() for line in desc.strip().splitlines()]
     filtered_lines = [
         line for line in lines if not re.match(r"^Co-authored-by:.*$", line)
@@ -1925,7 +1924,7 @@ def _format_changelog_description(desc: str) -> List[str]:
 # @note Complexity: O(L) where L is the number of description lines.
 # @see _format_changelog_description, generate_section_for_range
 # @satisfies REQ-078, REQ-232, REQ-233, REQ-234, REQ-235
-def categorize_commit(subject: str) -> Tuple[Optional[str], str]:
+def categorize_commit(subject: str) -> tuple[str | None, str]:
     parsed = parse_conventional_commit(subject)
     if not parsed:
         return (None, "")
@@ -1959,7 +1958,7 @@ def categorize_commit(subject: str) -> Tuple[Optional[str], str]:
 # @details Executes `_extract_release_version` using deterministic CLI control-flow and explicit error propagation.
 # @param subject Input parameter consumed by `_extract_release_version`.
 # @return Result emitted by `_extract_release_version` according to command contract.
-def _extract_release_version(subject: str) -> Optional[str]:
+def _extract_release_version(subject: str) -> str | None:
     match = re.match(
         r"\s*(?:release version:\s+|release:\s+release version\s+)(\d+\.\d+\.\d+)\s*$",
         subject,
@@ -1991,10 +1990,10 @@ def generate_section_for_range(
     title: str,
     date_s: str,
     rev_range: str,
-    expected_version: Optional[str] = None,
-) -> Optional[str]:
+    expected_version: str | None = None,
+) -> str | None:
     subjects = git_log_subjects(repo_root, rev_range)
-    buckets: Dict[str, List[str]] = defaultdict(list)
+    buckets: dict[str, list[str]] = defaultdict(list)
     for subj in subjects:
         if _is_release_marker_commit(subj):
             continue
@@ -2006,7 +2005,7 @@ def generate_section_for_range(
             buckets[section].append(line)
     if not any(buckets.values()):
         return None
-    lines: List[str] = []
+    lines: list[str] = []
     lines.append(f"## {title} - {date_s}")
     order = [
         "Features",
@@ -2055,7 +2054,7 @@ def _get_remote_name_for_branch(branch_name: str, repo_root: Path) -> str:
 #          `<owner>` and `<repo>` through deterministic string parsing.
 # @param remote_url Raw git remote URL string.
 # @return Tuple `(owner, repo)` when parsing succeeds; otherwise `None`.
-def _extract_owner_repo(remote_url: str) -> Optional[Tuple[str, str]]:
+def _extract_owner_repo(remote_url: str) -> tuple[str, str] | None:
     value = (remote_url or "").strip()
     if not value:
         return None
@@ -2069,8 +2068,7 @@ def _extract_owner_repo(remote_url: str) -> Optional[Tuple[str, str]]:
             return None
         path_part = parsed.path.lstrip("/")
     path_part = path_part.rstrip("/")
-    if path_part.endswith(".git"):
-        path_part = path_part[:-4]
+    path_part = path_part.removesuffix(".git")
     parts = [segment for segment in path_part.split("/") if segment]
     if len(parts) != 2:
         return None
@@ -2089,7 +2087,7 @@ def _extract_owner_repo(remote_url: str) -> Optional[Tuple[str, str]]:
 # @param repo_root Absolute path to the repository root used as CWD for all git commands.
 # @return Normalized HTTPS base URL string (no trailing `.git`), or `None` on failure.
 # @satisfies REQ-043, REQ-046
-def _canonical_origin_base(repo_root: Path) -> Optional[str]:
+def _canonical_origin_base(repo_root: Path) -> str | None:
     master_branch = get_branch("master")
     remote = _get_remote_name_for_branch(master_branch, repo_root)
     try:
@@ -2112,8 +2110,8 @@ def _canonical_origin_base(repo_root: Path) -> Optional[str]:
 # @param tag Input parameter consumed by `get_origin_compare_url`.
 # @return Result emitted by `get_origin_compare_url` according to command contract.
 def get_origin_compare_url(
-    base_url: Optional[str], prev_tag: Optional[str], tag: str
-) -> Optional[str]:
+    base_url: str | None, prev_tag: str | None, tag: str
+) -> str | None:
     if not base_url:
         return None
     if prev_tag:
@@ -2126,7 +2124,7 @@ def get_origin_compare_url(
 # @param base_url Input parameter consumed by `get_release_page_url`.
 # @param tag Input parameter consumed by `get_release_page_url`.
 # @return Result emitted by `get_release_page_url` according to command contract.
-def get_release_page_url(base_url: Optional[str], tag: str) -> Optional[str]:
+def get_release_page_url(base_url: str | None, tag: str) -> str | None:
     if not base_url:
         return None
     return f"{base_url}/releases/tag/{tag}"
@@ -2141,10 +2139,10 @@ def get_release_page_url(base_url: Optional[str], tag: str) -> Optional[str]:
 # @return Result emitted by `build_history_section` according to command contract.
 def build_history_section(
     repo_root: Path,
-    tags: List[TagInfo],
+    tags: list[TagInfo],
     include_unreleased: bool,
     include_unreleased_link: bool = True,
-) -> Optional[str]:
+) -> str | None:
     base = _canonical_origin_base(repo_root)
     if not base:
         return None
@@ -2157,7 +2155,7 @@ def build_history_section(
             if release_url:
                 lines.append(f"- \\[{tag.name.lstrip('v')}\\]: {release_url}")
         lines.append("")
-    prev: Optional[str] = None
+    prev: str | None = None
     for tag in visible_tags:
         compare = get_origin_compare_url(base, prev, tag.name)
         if compare:
@@ -2198,11 +2196,11 @@ def generate_changelog_document(
 ) -> str:
     all_tags = list_tags_sorted_by_date(repo_root)
     origin_base = _canonical_origin_base(repo_root)
-    lines: List[str] = ["# Changelog", ""]
-    release_sections: List[str] = []
+    lines: list[str] = ["# Changelog", ""]
+    release_sections: list[str] = []
     minor_tags = [t for t in all_tags if _is_minor_release_tag(t.name)]
-    last_minor: Optional[TagInfo] = minor_tags[-1] if minor_tags else None
-    latest_patch: Optional[TagInfo] = None
+    last_minor: TagInfo | None = minor_tags[-1] if minor_tags else None
+    latest_patch: TagInfo | None = None
     if include_patch:
         latest_patch = _latest_patch_tag_after(all_tags, last_minor)
         if latest_patch:
@@ -2225,7 +2223,7 @@ def generate_changelog_document(
             )
             if section:
                 lines.append(section)
-    prev_included: Optional[str] = None
+    prev_included: str | None = None
     for tag in minor_tags:
         rev_range = (
             tag.name if prev_included is None else f"{prev_included}..{tag.name}"
@@ -2246,7 +2244,7 @@ def generate_changelog_document(
     if release_sections:
         lines.extend(reversed(release_sections))
     if not disable_history:
-        history_tags: List[TagInfo] = list(minor_tags)
+        history_tags: list[TagInfo] = list(minor_tags)
         if latest_patch is not None:
             history_tags = history_tags + [latest_patch]
         history = build_history_section(
@@ -2270,8 +2268,8 @@ class VersionRuleContext:
     pattern: str
     expression: str
     compiled_regex: re.Pattern
-    files: List[Path]
-    relative_map: Dict[Path, str]
+    files: list[Path]
+    relative_map: dict[Path, str]
 
 
 ## @brief Normalize a `ver_rules` pattern to the internal pathspec matching form.
@@ -2286,8 +2284,7 @@ def _normalize_version_rule_pattern(pattern: str) -> str:
     if not trimmed:
         return ""
     normalized_pattern = trimmed
-    if normalized_pattern.startswith("./"):
-        normalized_pattern = normalized_pattern[2:]
+    normalized_pattern = normalized_pattern.removeprefix("./")
     if "/" in normalized_pattern and not normalized_pattern.startswith("/"):
         normalized_pattern = f"/{normalized_pattern}"
     return normalized_pattern
@@ -2299,7 +2296,7 @@ def _normalize_version_rule_pattern(pattern: str) -> str:
 # @param pattern {str} Raw pattern string from configuration.
 # @return {Tuple[bool, str]} `(True, remainder)` when the pattern starts with `!`; `(False, pattern)` otherwise.
 # @satisfies REQ-161
-def _split_negation_pattern(pattern: str) -> Tuple[bool, str]:
+def _split_negation_pattern(pattern: str) -> tuple[bool, str]:
     text = pattern or ""
     if text.startswith("!"):
         return True, text[1:]
@@ -2332,7 +2329,7 @@ def _version_pathspec_matches(spec, normalized_pattern: str, relative: str) -> b
 # @param rules {List[Tuple[str, Optional[str]]]} Parsed `(pattern, regex)` rule pairs.
 # @return {List[pathspec.PathSpec]} Compiled exclusion pathspecs; empty when no negation pattern is configured.
 # @satisfies REQ-161
-def _build_version_negation_specs(rules) -> List:
+def _build_version_negation_specs(rules) -> list:
     specs = []
     for pattern, _regex in rules:
         negated, base_text = _split_negation_pattern(
@@ -2366,8 +2363,8 @@ def _version_path_is_negated(relative: str, negation_specs) -> bool:
 #          applies hardcoded exclusion regexes, normalizes relative paths, and deduplicates by resolved path.
 # @param root Repository root path used as traversal anchor.
 # @return List of tuples `(absolute_path, normalized_relative_path)` used by downstream matchers.
-def _build_version_file_inventory(root: Path) -> List[Tuple[Path, str]]:
-    inventory: List[Tuple[Path, str]] = []
+def _build_version_file_inventory(root: Path) -> list[tuple[Path, str]]:
+    inventory: list[tuple[Path, str]] = []
     seen = set()
     try:
         tracked_files = run_git_text(["ls-files"], cwd=root)
@@ -2379,8 +2376,7 @@ def _build_version_file_inventory(root: Path) -> List[Tuple[Path, str]]:
         normalized_relative = (relative or "").replace("\\", "/").strip()
         if not normalized_relative:
             continue
-        if normalized_relative.startswith("./"):
-            normalized_relative = normalized_relative[2:]
+        normalized_relative = normalized_relative.removeprefix("./")
         if _is_version_path_excluded(normalized_relative):
             continue
         path = root / Path(normalized_relative)
@@ -2455,8 +2451,8 @@ def _iter_versions_in_text(text, compiled_regexes):
 # @param text_cache Optional mutable cache keyed by `Path` to avoid duplicate reads across phases.
 # @return File text payload or `None` when file cannot be read.
 def _read_version_file_text(
-    file_path: Path, text_cache: Optional[Dict[Path, str]] = None
-) -> Optional[str]:
+    file_path: Path, text_cache: dict[Path, str] | None = None
+) -> str | None:
     if text_cache is not None and file_path in text_cache:
         return text_cache[file_path]
     try:
@@ -2483,9 +2479,9 @@ def _read_version_file_text(
 # @throws VersionDetectionError when a rule matches no files or contains an invalid regex.
 # @satisfies REQ-161, REQ-162, REQ-163
 def _prepare_version_rule_contexts(
-    root: Path, rules, *, inventory: Optional[List[Tuple[Path, str]]] = None
-) -> List[VersionRuleContext]:
-    contexts: List[VersionRuleContext] = []
+    root: Path, rules, *, inventory: list[tuple[Path, str]] | None = None
+) -> list[VersionRuleContext]:
+    contexts: list[VersionRuleContext] = []
     negation_specs = _build_version_negation_specs(rules)
     for pattern, expression in rules:
         negated, _base_text = _split_negation_pattern(
@@ -2496,7 +2492,7 @@ def _prepare_version_rule_contexts(
         files = _collect_version_files(
             root, pattern, inventory=inventory, negation_specs=negation_specs
         )
-        relative_map: Dict[Path, str] = {}
+        relative_map: dict[Path, str] = {}
         for file_path in files:
             try:
                 relative_map[file_path] = file_path.relative_to(root).as_posix()
@@ -2540,8 +2536,8 @@ def _determine_canonical_version(
     *,
     verbose: bool = False,
     debug: bool = False,
-    contexts: Optional[List[VersionRuleContext]] = None,
-    text_cache: Optional[Dict[Path, str]] = None,
+    contexts: list[VersionRuleContext] | None = None,
+    text_cache: dict[Path, str] | None = None,
 ):
     active_contexts = (
         contexts
@@ -2594,7 +2590,7 @@ def _determine_canonical_version(
 # @details Executes `_parse_semver_tuple` using deterministic CLI control-flow and explicit error propagation.
 # @param text Input parameter consumed by `_parse_semver_tuple`.
 # @return Result emitted by `_parse_semver_tuple` according to command contract.
-def _parse_semver_tuple(text: str) -> Optional[Tuple[int, int, int]]:
+def _parse_semver_tuple(text: str) -> tuple[int, int, int] | None:
     match = SEMVER_RE.match((text or "").strip())
     if not match:
         return None
@@ -2676,11 +2672,11 @@ def _remote_branch_exists(branch_name):
 # @return `List[WorktreeInfo]` parsed from repository worktree metadata.
 # @exception RuntimeError Propagates git query failures from `run_git_text`.
 # @satisfies REQ-139
-def _list_worktree_associations() -> List[WorktreeInfo]:
+def _list_worktree_associations() -> list[WorktreeInfo]:
     text = run_git_text(["worktree", "list", "--porcelain"])
-    entries: List[WorktreeInfo] = []
-    current_path: Optional[Path] = None
-    current_branch: Optional[str] = None
+    entries: list[WorktreeInfo] = []
+    current_path: Path | None = None
+    current_branch: str | None = None
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
@@ -2710,8 +2706,8 @@ def _list_worktree_associations() -> List[WorktreeInfo]:
 # @return `Optional[WorktreeInfo]` matching association or `None`.
 # @satisfies REQ-139
 def _find_worktree_for_branch(
-    branch_name: str, associations: List[WorktreeInfo]
-) -> Optional[WorktreeInfo]:
+    branch_name: str, associations: list[WorktreeInfo]
+) -> WorktreeInfo | None:
     for info in associations:
         if info.branch_name == branch_name:
             return info
@@ -2726,8 +2722,8 @@ def _find_worktree_for_branch(
 # @return `Optional[WorktreeInfo]` matching association or `None`.
 # @satisfies REQ-139
 def _find_association_for_worktree(
-    worktree_arg: str, associations: List[WorktreeInfo]
-) -> Optional[WorktreeInfo]:
+    worktree_arg: str, associations: list[WorktreeInfo]
+) -> WorktreeInfo | None:
     target = Path(worktree_arg).expanduser().resolve()
     for info in associations:
         if info.path == target:
@@ -2742,7 +2738,7 @@ def _find_association_for_worktree(
 # @return `Tuple[str, bool]` normalized branch target and force-mode flag.
 # @exception SystemExit Exit code 1 on invalid operands.
 # @satisfies REQ-019
-def _parse_bd_target(args: List[str]) -> Tuple[str, bool]:
+def _parse_bd_target(args: list[str]) -> tuple[str, bool]:
     force_delete = False
     if args and args[0] == "--force":
         force_delete = True
@@ -2764,7 +2760,7 @@ def _parse_bd_target(args: List[str]) -> Tuple[str, bool]:
 # @return `Tuple[str, bool]` normalized worktree target operand and force-mode flag.
 # @exception SystemExit Exit code 1 on invalid operands.
 # @satisfies REQ-077
-def _parse_wtd_target(args: List[str]) -> Tuple[str, bool]:
+def _parse_wtd_target(args: list[str]) -> tuple[str, bool]:
     force_delete = False
     if args and args[0] == "--force":
         force_delete = True
@@ -3021,7 +3017,7 @@ def _run_release_step(level, step_name, action):
         raise ReleaseError(
             f"\n--- {label} Step '{step_name}' failed: command exited with status {code} ---"
         ) from None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 (REQ-168, REQ-320: every release-step failure must abort as ReleaseError)
         raise ReleaseError(
             f"\n--- {label} Step '{step_name}' failed: {exc} ---"
         ) from None
@@ -3146,13 +3142,13 @@ def _resume_release_flow(level, dev_release=False):
         raise ReleaseError("Cannot resume: origin must have exactly one push URL.")
     ## @brief Remote snapshot of branch tips, annotated tag object, and peeled target.
     refs = [f"refs/heads/{branch}" for branch in integrated]
-    remote = dict(
-        (ref, oid) for oid, ref in (
+    remote = {
+        ref: oid for oid, ref in (
             line.split() for line in run_git_text(
                 ["ls-remote", "--", urls[0], *refs, tag_ref, f"{tag_ref}^{{}}"]
             ).splitlines()
         )
-    )
+    }
     if tag_ref in remote and (
         remote[tag_ref] != tag_object or remote.get(f"{tag_ref}^{{}}") != commit
     ):
@@ -3425,7 +3421,7 @@ def _reject_extra_arguments(extra, alias):
 # @note Complexity: O(len(value)) tokenization.
 # @satisfies REQ-166, REQ-318
 # @return Result emitted by `_release_script_argv` according to command contract.
-def _release_script_argv(config_key: str) -> Optional[List[str]]:
+def _release_script_argv(config_key: str) -> list[str] | None:
     value = get_config_value(config_key)
     command_line = value.strip() if isinstance(value, str) else ""
     if not command_line:
@@ -3480,7 +3476,7 @@ def _parse_release_flags(extra, alias):
             file=sys.stderr,
         )
         sys.exit(1)
-    changelog_args: List[str] = []
+    changelog_args: list[str] = []
     seen = set()
     for arg in args:
         if arg not in seen:
@@ -3758,7 +3754,7 @@ def _is_linux_platform() -> bool:
 # @satisfies REQ-129 REQ-130
 def _print_non_linux_management_command(
     action: str,
-    command_tokens: Tuple[str, ...],
+    command_tokens: tuple[str, ...],
 ) -> None:
     print(
         f"Command '--{action}' is supported only on Linux for local execution.",
@@ -3785,8 +3781,8 @@ def _print_non_linux_management_command(
 # @see upgrade_self, _fetch_pypi_latest_version
 # @satisfies REQ-001
 def _build_pypi_upgrade_command(
-    latest_version: Optional[str] = None,
-) -> Tuple[str, ...]:
+    latest_version: str | None = None,
+) -> tuple[str, ...]:
     requirement = (
         f"{UV_TOOL_NAME}=={latest_version}" if latest_version else UV_TOOL_NAME
     )
@@ -3828,7 +3824,7 @@ def _build_pypi_upgrade_command(
 # @exception SystemExit Exit code 1 when REQ-208 tag resolution fails (REQ-210).
 # @satisfies REQ-001, REQ-129, REQ-201, REQ-208, REQ-209, REQ-210, REQ-236, REQ-237
 def upgrade_self(
-    repo_root: Optional[Path] = None,
+    repo_root: Path | None = None,
     github: bool = False,
     force: bool = False,
 ):
@@ -4316,7 +4312,7 @@ def cmd_co(extra):
 # @exception RuntimeError Raised when the selected non-empty command is invalid or unavailable.
 # @note Complexity: O(1) excluding PATH lookup inside validation.
 # @satisfies REQ-187, REQ-188, REQ-190
-def _selected_diff_command_parts() -> List[str]:
+def _selected_diff_command_parts() -> list[str]:
     if _is_graphical_environment():
         gfx_value = get_config_value("diff_command_gfx")
         if gfx_value:
@@ -4345,7 +4341,7 @@ def _selected_diff_command_parts() -> List[str]:
 # @note Complexity: O(1) excluding PATH lookup and subprocess runtime.
 # @satisfies REQ-189, REQ-190, REQ-185, REQ-187
 def _run_configured_diff(refs, extra=None):
-    argv: List[str] = list(GIT_DIFFTOOL_COMMAND)
+    argv: list[str] = list(GIT_DIFFTOOL_COMMAND)
     tool_parts = _selected_diff_command_parts()
     if tool_parts:
         argv.append("--extcmd=" + " ".join(tool_parts))
@@ -4802,12 +4798,12 @@ def _overview_ref_latest_subject(ref_name: str) -> str:
 # @details Returns ordered unique branch refs, stripping current-branch marker and
 # `remotes/` prefix and excluding symbolic-ref redirect rows.
 # @return Result emitted by `_overview_discovered_branch_refs` according to command contract.
-def _overview_discovered_branch_refs() -> List[str]:
+def _overview_discovered_branch_refs() -> list[str]:
     try:
         branches_text = run_git_text(["branch", "-a"])
     except RuntimeError:
         return []
-    refs: List[str] = []
+    refs: list[str] = []
     seen = set()
     for branch_line in branches_text.splitlines():
         ref_name = branch_line.strip()
@@ -4815,8 +4811,7 @@ def _overview_discovered_branch_refs() -> List[str]:
             continue
         if ref_name.startswith("*"):
             ref_name = ref_name.lstrip("*").strip()
-        if ref_name.startswith("remotes/"):
-            ref_name = ref_name[len("remotes/") :]
+        ref_name = ref_name.removeprefix("remotes/")
         if " -> " in ref_name or ref_name.startswith("("):
             continue
         if ref_name in seen:
@@ -4869,8 +4864,8 @@ def _overview_branch_summary_lines(
     master_display: str,
     remote_develop_display: str,
     remote_master_display: str,
-    additional_refs: Optional[List[str]] = None,
-) -> List[str]:
+    additional_refs: list[str] | None = None,
+) -> list[str]:
     rows = [
         ("Work", work_ref, work_display),
         ("Develop", develop_ref, develop_display),
@@ -4894,7 +4889,7 @@ def _overview_branch_summary_lines(
     label_width = max(
         len(f"{logical_name}(⎇ {ref_name})") for logical_name, ref_name, _ in rows
     )
-    lines: List[str] = []
+    lines: list[str] = []
     for logical_name, ref_name, display in rows:
         label_text = f"{logical_name}(⎇ {ref_name})"
         padding = " " * (label_width - len(label_text))
@@ -5048,7 +5043,7 @@ def _overview_ascii_topology_lines(
     remote_develop_display: str,
     remote_master_display: str,
     worktree_state: str,
-) -> List[str]:
+) -> list[str]:
     branch_nodes = [
         ("Work", work_ref, work_display),
         ("Develop", develop_ref, develop_display),
@@ -5056,8 +5051,8 @@ def _overview_ascii_topology_lines(
         ("RemoteDevelop", remote_develop_ref, remote_develop_display),
         ("RemoteMaster", remote_master_ref, remote_master_display),
     ]
-    ref_hashes: Dict[str, Optional[str]] = {}
-    available_refs: List[str] = []
+    ref_hashes: dict[str, str | None] = {}
+    available_refs: list[str] = []
     for name, ref, _ in branch_nodes:
         if _overview_ref_is_available(ref):
             try:
@@ -5068,7 +5063,7 @@ def _overview_ascii_topology_lines(
                 ref_hashes[name] = None
         else:
             ref_hashes[name] = None
-    merge_base: Optional[str] = None
+    merge_base: str | None = None
     if len(available_refs) >= 2:
         try:
             merge_base = run_git_text(
@@ -5076,7 +5071,7 @@ def _overview_ascii_topology_lines(
             ).strip()
         except RuntimeError:
             merge_base = None
-    positions: Dict[str, int] = {}
+    positions: dict[str, int] = {}
     for name, ref, _ in branch_nodes:
         if ref_hashes.get(name) is None:
             positions[name] = 0
@@ -5098,10 +5093,10 @@ def _overview_ascii_topology_lines(
     wt_text = (
         f"{OVERVIEW_COLOR_WHITE}WorkingTree [{worktree_state}]{OVERVIEW_COLOR_RESET}"
     )
-    entries: List[Tuple[float, int, str]] = [(wt_sort_key, 2, wt_text)]
+    entries: list[tuple[float, int, str]] = [(wt_sort_key, 2, wt_text)]
     work_hash = ref_hashes.get("Work")
-    hash_groups: Dict[str, List[str]] = {}
-    hash_positions: Dict[str, int] = {}
+    hash_groups: dict[str, list[str]] = {}
+    hash_positions: dict[str, int] = {}
     for name, ref, display in branch_nodes:
         h = ref_hashes.get(name)
         if h is None:
@@ -5139,9 +5134,9 @@ def _overview_ascii_topology_lines(
 # @param current_branch_display Input parameter consumed by `_overview_current_branch_state_lines`.
 # @return {List[str]} Result emitted by `_overview_current_branch_state_lines` according to command contract.
 # @satisfies REQ-094
-def _overview_current_branch_state_lines(current_branch_display: str) -> List[str]:
+def _overview_current_branch_state_lines(current_branch_display: str) -> list[str]:
     lines = run_git_text(["status", "-sb"]).splitlines()
-    normalized_lines: List[str] = []
+    normalized_lines: list[str] = []
     header_replaced = False
     for line in lines:
         if line.startswith("## ") and not header_replaced:
@@ -5451,8 +5446,8 @@ def cmd_ll(extra):
             "log",
             "--graph",
             "--decorate",
-            "--format=format:%C(bold blue)%H%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n %C(white)%s%C(reset) %C(dim white)- %an%C(reset)"
-            f"%w({wrap_width},0,0)%n%+b",
+            ("--format=format:%C(bold blue)%H%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n %C(white)%s%C(reset) %C(dim white)- %an%C(reset)"
+            f"%w({wrap_width},0,0)%n%+b"),
             "--all",
         ],
         [arg for arg in forward_args if arg != "--no-wrap"],
@@ -5540,8 +5535,7 @@ def cmd_lt(extra):
                 continue
             if branch.startswith("*"):
                 branch = branch.lstrip("*").strip()
-            if branch.startswith("remotes/"):
-                branch = branch[len("remotes/") :]
+            branch = branch.removeprefix("remotes/")
             if " -> " in branch:
                 continue
             branches.append(branch)
@@ -5834,7 +5828,7 @@ def cmd_chver(extra):
     if not rules:
         print("No version rules configured.", file=sys.stderr)
         sys.exit(1)
-    text_cache: Dict[Path, str] = {}
+    text_cache: dict[Path, str] = {}
     try:
         inventory = _build_version_file_inventory(root)
         contexts = _prepare_version_rule_contexts(root, rules, inventory=inventory)
@@ -5859,7 +5853,7 @@ def cmd_chver(extra):
         return
     action = "Upgrade" if target_tuple > current_tuple else "Downgrade"
     replacements = 0
-    updated_paths: List[str] = []
+    updated_paths: list[str] = []
     for context in contexts:
         for file_path in context.files:
             text = _read_version_file_text(file_path, text_cache=text_cache)
@@ -6189,7 +6183,7 @@ def main(argv=None, *, check_updates: bool = True):
     is_config_command = bool(config_args) and config_args[0] in configuration.COMMAND_HELP
     if not is_config_command:
         load_cli_config(git_root)
-    pypi_latest_version: Optional[str] = None
+    pypi_latest_version: str | None = None
     if check_updates or force_online_update_check:
         pypi_latest_version = check_for_newer_version(
             repo_root=git_root,

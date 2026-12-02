@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 ## @file forest.py
 # @brief Text-based tree visualization engine for git commit history.
 # @details Implements a vine-based graph algorithm that renders commit history
@@ -9,13 +8,11 @@
 
 import os
 import re
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 from time import localtime, strftime
-from typing import Dict, List, Optional, Tuple
-
 
 # ---------------------------------------------------------------------------
 # Default configuration constants
@@ -44,7 +41,7 @@ _SUBVINE_DEPTH = 2
 
 ## @brief ANSI color map for named semantic colors plus base/bold palette.
 # @satisfies REQ-103
-_COLOR: Dict[str, str] = {
+_COLOR: dict[str, str] = {
     "default": "\033[0m",
     "tree": "\033[0;36m",
     "hash": "\033[0;35m",
@@ -80,7 +77,7 @@ _BRANCH_COLORS_REF = [
 ]
 
 ## @brief Current branch color assignments (parallel to vine even-index slots).
-_branch_colors_now: List[str] = []
+_branch_colors_now: list[str] = []
 
 ## @brief Minimum hash abbreviation width.
 _HASH_MIN_WIDTH = 8
@@ -139,7 +136,7 @@ def _maxof(x: int, y: int) -> int:
     @param y {int} Second operand.
     @return {int} max(x, y).
     """
-    return x if x > y else y
+    return max(y, x)
 
 
 def _round_down2(i: int) -> int:
@@ -221,7 +218,7 @@ def _trgen(
 # ---------------------------------------------------------------------------
 
 
-def _git_command(args: List[str], cwd: Optional[str] = None) -> str:
+def _git_command(args: list[str], cwd: str | None = None) -> str:
     """
     @brief Execute a git command and return stripped stdout.
     @details Invokes `subprocess.run(..., check=True)` and propagates non-zero exits as `CalledProcessError`.
@@ -232,8 +229,7 @@ def _git_command(args: List[str], cwd: Optional[str] = None) -> str:
     """
     result = subprocess.run(
         ["git"] + args,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
         check=True,
         cwd=cwd,
@@ -247,7 +243,7 @@ def _git_command(args: List[str], cwd: Optional[str] = None) -> str:
 # @param cwd {Optional[str]} Optional command working directory.
 # @return {subprocess.Popen} Process handle with readable stdout pipe.
 def _git_command_output_pipe(
-    args: List[str], cwd: Optional[str] = None
+    args: list[str], cwd: str | None = None
 ) -> subprocess.Popen:
     return subprocess.Popen(
         ["git"] + args,
@@ -342,7 +338,7 @@ def _get_status(repo_path: str, git_dir: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _get_next_pick(lines: List[str], start: int) -> Optional[str]:
+def _get_next_pick(lines: list[str], start: int) -> str | None:
     """
     @brief Parse rebase-todo file lines to find the next pick target.
     @details Skips comments/blank lines and returns the second token from the first actionable row.
@@ -367,8 +363,8 @@ def _get_next_pick(lines: List[str], start: int) -> Optional[str]:
 # @return {Dict[str, List[str]]} Map from full commit SHA to rendered ref labels.
 def _get_refs(
     show_rebase: bool = True,
-) -> Dict[str, List[str]]:
-    refs: Dict[str, List[str]] = {}
+) -> dict[str, list[str]]:
+    refs: dict[str, list[str]] = {}
 
     try:
         output = _git_command(["show-ref"])
@@ -424,7 +420,7 @@ def _get_refs(
                         refs[curr].insert(0, "rebase/next")
                     except subprocess.CalledProcessError:
                         pass
-        except (IOError, OSError):
+        except OSError:
             pass
 
         try:
@@ -488,16 +484,16 @@ def _get_refs(
 def _vine_branch(
     vine: list,
     rev: str,
-    color: Dict[str, str],
+    color: dict[str, str],
     hash_width: int,
     date_width: int,
     graph_margin_left: int,
     style: int,
     reverse_order: bool,
     graph_symbol_tr,
-    branch_colors_now: List[str],
-    branch_colors_ref: List[str],
-) -> Optional[str]:
+    branch_colors_now: list[str],
+    branch_colors_ref: list[str],
+) -> str | None:
     matched = 0
     master = False
     ret = ""
@@ -537,7 +533,7 @@ def _vine_branch(
     return prefix + vis + "\n"
 
 
-def _vine_commit(vine: list, rev: str, parents: List[str]) -> str:
+def _vine_commit(vine: list, rev: str, parents: list[str]) -> str:
     """
     @brief Draw commit node on the vine graph.
     @details Places the commit at its vine position or allocates a new tip slot.
@@ -624,18 +620,18 @@ def _vine_commit(vine: list, rev: str, parents: List[str]) -> str:
 def _vine_merge(
     vine: list,
     rev: str,
-    next_sha: List[Optional[str]],
+    next_sha: list[str | None],
     parents: list,
-    color: Dict[str, str],
+    color: dict[str, str],
     hash_width: int,
     date_width: int,
     graph_margin_left: int,
     style: int,
     reverse_order: bool,
     graph_symbol_tr,
-    branch_colors_now: List[str],
-    branch_colors_ref: List[str],
-) -> Optional[str]:
+    branch_colors_now: list[str],
+    branch_colors_ref: list[str],
+) -> str | None:
     orig_vine = -1
     for i in range(len(vine)):
         if vine[i] == rev:
@@ -769,7 +765,7 @@ def _vine_merge(
 # ---------------------------------------------------------------------------
 
 
-def _vis_commit(s: str, f: Optional[str] = None) -> str:
+def _vis_commit(s: str, f: str | None = None) -> str:
     """
     @brief Post-process commit control string.
     @details Trims trailing spaces and appends the optional suffix segment when provided.
@@ -976,13 +972,13 @@ def _vis_xfrm(
 # @return Result emitted by `_vis_post` according to command contract.
 def _vis_post(
     s: str,
-    f: Optional[str],
+    f: str | None,
     style: int,
     reverse_order: bool,
     graph_symbol_tr,
-    color: Dict[str, str],
-    branch_colors_now: List[str],
-    branch_colors_ref: List[str],
+    color: dict[str, str],
+    branch_colors_now: list[str],
+    branch_colors_ref: list[str],
 ) -> str:
     # Update branch color assignments before transforming
     _update_branch_colors(s, branch_colors_now, branch_colors_ref)
@@ -1053,8 +1049,8 @@ def _vis_post(
 # @return None. Mutates `branch_colors_now` in place.
 def _update_branch_colors(
     s: str,
-    branch_colors_now: List[str],
-    branch_colors_ref: List[str],
+    branch_colors_now: list[str],
+    branch_colors_ref: list[str],
 ) -> None:
     # Extract odd-indexed characters (even vine slots)
     s_arr_odd = [s[i] for i in range(0, len(s), 2)]
@@ -1100,7 +1096,7 @@ def _update_branch_colors(
 # @return {Tuple[Optional[str], List[Optional[str]]]} Current line and lookahead list.
 def _get_line_block(
     lines_iter, buffer: list, max_count: int
-) -> Tuple[Optional[str], List[Optional[str]]]:
+) -> tuple[str | None, list[str | None]]:
     while len(buffer) < max_count:
         try:
             x = next(lines_iter)
@@ -1147,7 +1143,6 @@ class _ReverseOutput:
         """
         @brief No-op flush for buffered mode.
         """
-        pass
 
     def close(self) -> None:
         """
@@ -1183,12 +1178,11 @@ def _resolve_terminal_columns() -> int:
 # @param terminal_columns {int} Maximum number of visible printable columns.
 # @return {str} Width-bounded line preserving ANSI tokens and newline suffix.
 def _truncate_line_to_terminal_width(line: str, terminal_columns: int) -> str:
-    if terminal_columns < 1:
-        terminal_columns = 1
-    line_no_nl = line[:-1] if line.endswith("\n") else line
+    terminal_columns = max(terminal_columns, 1)
+    line_no_nl = line.removesuffix("\n")
     newline = "\n" if line.endswith("\n") else ""
     visible_columns = 0
-    out: List[str] = []
+    out: list[str] = []
     index = 0
     truncated = False
     while index < len(line_no_nl):
@@ -1222,7 +1216,7 @@ def _truncate_line_to_terminal_width(line: str, terminal_columns: int) -> str:
 def _write_rendered_line(
     output_stream,
     line: str,
-    terminal_columns: Optional[int],
+    terminal_columns: int | None,
 ) -> None:
     if terminal_columns is None:
         output_stream.write(line)
@@ -1282,12 +1276,12 @@ def _write_rendered_line(
 # @param terminal_columns Input parameter consumed by `_process`.
 # @return Result emitted by `_process` according to command contract.
 def _process(
-    refs: Dict[str, List[str]],
+    refs: dict[str, list[str]],
     status: str,
     show_status: bool,
     pretty_fmt: str,
-    argv: List[str],
-    color: Dict[str, str],
+    argv: list[str],
+    color: dict[str, str],
     hash_width: int,
     date_width: int,
     date_format: str,
@@ -1298,9 +1292,9 @@ def _process(
     reverse_order: bool,
     graph_symbol_tr,
     output_stream,
-    branch_colors_now: List[str],
-    branch_colors_ref: List[str],
-    terminal_columns: Optional[int],
+    branch_colors_now: list[str],
+    branch_colors_ref: list[str],
+    terminal_columns: int | None,
 ) -> None:
     vine: list = []
     proc = _git_command_output_pipe(
@@ -1319,8 +1313,7 @@ def _process(
     # @return {Iterator[str]} Iterator emitting raw log lines including trailing newlines.
     def _lines_iter():
         assert proc.stdout is not None
-        for raw_line in proc.stdout:
-            yield raw_line
+        yield from proc.stdout
 
     line_iter = _lines_iter()
 
@@ -1341,7 +1334,7 @@ def _process(
         msg = match.group(4)
 
         # Extract next SHAs from lookahead lines
-        next_sha_list: List[Optional[str]] = []
+        next_sha_list: list[str | None] = []
         for nl in next_lines:
             if nl is not None:
                 nl = nl.rstrip("\n").rstrip("\r")
@@ -1421,13 +1414,12 @@ def _process(
                     lambda m: m.group(0) + status,
                     auto_refs,
                 )
-            if any(r.startswith("refs/tags/") for r in ref_list):
-                if tag_color:
-                    auto_refs = re.sub(
-                        r"\x1b\[\d;\d\dm(?=tag: )",
-                        tag_color,
-                        auto_refs,
-                    )
+            if any(r.startswith("refs/tags/") for r in ref_list) and tag_color:
+                auto_refs = re.sub(
+                    r"\x1b\[\d;\d\dm(?=tag: )",
+                    tag_color,
+                    auto_refs,
+                )
 
         rendered_commit_line = (
             f"{prefix}{vis}{' ' * graph_margin_right}"
@@ -1464,7 +1456,7 @@ def _process(
 # ---------------------------------------------------------------------------
 
 
-def run(extra_args: Optional[List[str]] = None) -> None:
+def run(extra_args: list[str] | None = None) -> None:
     """
     @brief Execute the tree visualization command.
     @details Parses command-line options, configures the visualization engine,
@@ -1499,7 +1491,7 @@ def run(extra_args: Optional[List[str]] = None) -> None:
     color = dict(_COLOR)
 
     # Parse known options, collect passthrough for git log
-    passthrough: List[str] = []
+    passthrough: list[str] = []
     i = 0
     while i < len(args):
         arg = args[i]
@@ -1513,11 +1505,9 @@ def run(extra_args: Optional[List[str]] = None) -> None:
             reverse_order = True
         elif arg == "--wrap":
             wrap_lines = True
-        elif arg.startswith("--pretty=") or arg.startswith("--format="):
+        elif arg.startswith(("--pretty=", "--format=")):
             pass  # ignore
-        elif arg.startswith("--pretty") and i + 1 < len(args) and not args[i + 1].startswith("-"):
-            i += 1  # skip value
-        elif arg.startswith("--format") and i + 1 < len(args) and not args[i + 1].startswith("-"):
+        elif arg.startswith("--pretty") and i + 1 < len(args) and not args[i + 1].startswith("-") or arg.startswith("--format") and i + 1 < len(args) and not args[i + 1].startswith("-"):
             i += 1  # skip value
         elif arg.startswith("--abbrev="):
             try:
@@ -1597,7 +1587,7 @@ def run(extra_args: Optional[List[str]] = None) -> None:
         status = _get_status(repo_path, repo_path)
 
     # Branch colors state
-    branch_colors_now: List[str] = []
+    branch_colors_now: list[str] = []
     branch_colors_ref = list(_BRANCH_COLORS_REF)
 
     # Setup output stream

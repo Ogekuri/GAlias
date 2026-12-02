@@ -30,9 +30,8 @@ class CmdOverviewTest(unittest.TestCase):
     def test_cmd_o_requires_git_repository(self):
         with mock.patch.object(core, "is_inside_git_repo", return_value=False):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_o([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_o([])
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn("overview command", err.getvalue())
 
@@ -297,17 +296,7 @@ class CmdOverviewTest(unittest.TestCase):
     ## @brief Verify `_overview_discovered_branch_refs` normalizes and deduplicates refs.
     # @return None.
     def test_overview_discovered_branch_refs_normalizes_deduplicates_and_skips_redirects(self):
-        branches_output = "\n".join(
-            [
-                "* work",
-                "  develop",
-                "  remotes/origin/HEAD -> origin/master",
-                "  remotes/origin/master",
-                "  remotes/origin/feature/x",
-                "  remotes/origin/feature/x",
-                "  (HEAD detached at abc1234)",
-            ],
-        )
+        branches_output = "* work\n  develop\n  remotes/origin/HEAD -> origin/master\n  remotes/origin/master\n  remotes/origin/feature/x\n  remotes/origin/feature/x\n  (HEAD detached at abc1234)"
         with mock.patch.object(core, "run_git_text", return_value=branches_output):
             refs = core._overview_discovered_branch_refs()
         self.assertEqual(

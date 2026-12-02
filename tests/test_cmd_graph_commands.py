@@ -33,25 +33,29 @@ class CmdGraphCommandsTest(unittest.TestCase):
 
     def test_cmd_gr_raises_when_configured_executable_is_unavailable(self):
         core.CONFIG["gr_command"] = "missing-viewer --all"
-        with mock.patch.object(core, "_is_graphical_environment", return_value=False), \
-             mock.patch.object(core.shutil, "which", return_value=None), \
-             mock.patch.object(core, "run_command", return_value=None) as run_command:
-            with self.assertRaisesRegex(
+        with (
+            mock.patch.object(core, "_is_graphical_environment", return_value=False),
+            mock.patch.object(core.shutil, "which", return_value=None),
+            mock.patch.object(core, "run_command", return_value=None) as run_command,
+            self.assertRaisesRegex(
                 RuntimeError,
                 "Configured gr_command executable 'missing-viewer' is not available on this system.",
-            ):
-                core.cmd_gr(["--tags"])
+            ),
+        ):
+            core.cmd_gr(["--tags"])
         run_command.assert_not_called()
 
     def test_cmd_gr_raises_when_configured_command_is_invalid(self):
         core.CONFIG["gr_command"] = 'gitk "unterminated'
-        with mock.patch.object(core, "_is_graphical_environment", return_value=False), \
-             mock.patch.object(core, "run_command", return_value=None) as run_command:
-            with self.assertRaisesRegex(
+        with (
+            mock.patch.object(core, "_is_graphical_environment", return_value=False),
+            mock.patch.object(core, "run_command", return_value=None) as run_command,
+            self.assertRaisesRegex(
                 RuntimeError,
                 "Configured gr_command command is invalid:",
-            ):
-                core.cmd_gr(["--tags"])
+            ),
+        ):
+            core.cmd_gr(["--tags"])
         run_command.assert_not_called()
 
     def test_cmd_gr_uses_git_bash_script_when_windows_path_contains_gitk(self):

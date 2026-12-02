@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from email.message import Message
 from pathlib import Path
-from uuid import uuid4
 from unittest import mock
 from urllib.error import HTTPError
+from uuid import uuid4
 
 from git_alias import core
 
@@ -72,13 +72,12 @@ class UpdateCheckTest(unittest.TestCase):
         err = io.StringIO()
         before_unix = int(core.datetime.now().timestamp())
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(
-                    core,
-                    "urlopen",
-                    side_effect=OSError("network down"),
-                ):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(
+                core,
+                "urlopen",
+                side_effect=OSError("network down"),
+            ):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         self.assertIn("\033[31;1m", err.getvalue())
@@ -95,15 +94,17 @@ class UpdateCheckTest(unittest.TestCase):
 
     def test_check_warns_when_newer_version_available(self):
         err = io.StringIO()
-        with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(core, "get_cli_version", return_value="0.0.1"):
-                    with mock.patch.object(
-                        core,
-                        "urlopen",
-                        return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
-                    ):
-                        core.check_for_newer_version(timeout_seconds=0.01)
+        with (
+            self._isolated_cache(),
+            contextlib.redirect_stderr(err),
+            mock.patch.object(core, "get_cli_version", return_value="0.0.1"),
+            mock.patch.object(
+                core,
+                "urlopen",
+                return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
+            ),
+        ):
+            core.check_for_newer_version(timeout_seconds=0.01)
         text = err.getvalue()
         self.assertIn("\033[92;1m", text)
         self.assertIn("Update available: 0.0.2 (installed: 0.0.1)", text)
@@ -111,15 +112,17 @@ class UpdateCheckTest(unittest.TestCase):
 
     def test_check_does_not_warn_when_latest_is_not_newer(self):
         err = io.StringIO()
-        with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(core, "get_cli_version", return_value="0.0.2"):
-                    with mock.patch.object(
-                        core,
-                        "urlopen",
-                        return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
-                    ):
-                        core.check_for_newer_version(timeout_seconds=0.01)
+        with (
+            self._isolated_cache(),
+            contextlib.redirect_stderr(err),
+            mock.patch.object(core, "get_cli_version", return_value="0.0.2"),
+            mock.patch.object(
+                core,
+                "urlopen",
+                return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
+            ),
+        ):
+            core.check_for_newer_version(timeout_seconds=0.01)
         self.assertEqual(err.getvalue(), "")
 
     def test_check_skips_network_when_idle_time_is_not_expired(self):
@@ -200,13 +203,12 @@ class UpdateCheckTest(unittest.TestCase):
             payload={"message": "rate limit exceeded"},
         )
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(
-                    core,
-                    "urlopen",
-                    side_effect=rate_limit_error,
-                ):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(
+                core,
+                "urlopen",
+                side_effect=rate_limit_error,
+            ):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         text = err.getvalue()
@@ -241,9 +243,8 @@ class UpdateCheckTest(unittest.TestCase):
             headers={"Retry-After": "600"},
         )
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(core, "urlopen", side_effect=rate_limit_error):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(core, "urlopen", side_effect=rate_limit_error):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         self.assertIn("Version check failed: HTTP 429: rate limit exceeded", err.getvalue())
@@ -261,13 +262,12 @@ class UpdateCheckTest(unittest.TestCase):
         err = io.StringIO()
         before_unix = int(core.datetime.now().timestamp())
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(
-                    core,
-                    "urlopen",
-                    return_value=_RawResponse(b"not-json"),
-                ):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(
+                core,
+                "urlopen",
+                return_value=_RawResponse(b"not-json"),
+            ):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         self.assertIn("Version check failed: invalid JSON payload:", err.getvalue())
@@ -285,9 +285,8 @@ class UpdateCheckTest(unittest.TestCase):
         err = io.StringIO()
         before_unix = int(core.datetime.now().timestamp())
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(core, "get_cli_version", return_value="unknown"):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(core, "get_cli_version", return_value="unknown"):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         self.assertIn(
@@ -309,13 +308,12 @@ class UpdateCheckTest(unittest.TestCase):
         err = io.StringIO()
         before_unix = int(core.datetime.now().timestamp())
         with self._isolated_cache():
-            with contextlib.redirect_stderr(err):
-                with mock.patch.object(
-                    core,
-                    "urlopen",
-                    return_value=_FakeResponse({"info": {"version": "not-semver"}}),
-                ):
-                    core.check_for_newer_version(timeout_seconds=0.01)
+            with contextlib.redirect_stderr(err), mock.patch.object(
+                core,
+                "urlopen",
+                return_value=_FakeResponse({"info": {"version": "not-semver"}}),
+            ):
+                core.check_for_newer_version(timeout_seconds=0.01)
             data = json.loads(core.VERSION_CHECK_CACHE_FILE.read_text(encoding="utf-8"))
         after_unix = int(core.datetime.now().timestamp())
         self.assertIn(
@@ -344,12 +342,14 @@ class UpdateCheckTest(unittest.TestCase):
     # @return {None} Assert the REQ-001 pinned latest-release install argv.
     def test_upgrade_self_pypi_argv_pins_latest_release(self):
         # REQ-001: default --upgrade installs the latest PyPI release.
-        with mock.patch.object(
-            core, "_fetch_pypi_latest_version", return_value="0.52.3"
-        ) as fetch_latest:
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked") as run_checked:
-                    core.upgrade_self(Path("/repo"))
+        with (
+            mock.patch.object(
+                core, "_fetch_pypi_latest_version", return_value="0.52.3"
+            ) as fetch_latest,
+            mock.patch.object(core, "_is_linux_platform", return_value=True),
+            mock.patch.object(core, "_run_checked") as run_checked,
+        ):
+            core.upgrade_self(Path("/repo"))
         fetch_latest.assert_called_once()
         run_checked.assert_called_once_with(
             [
@@ -373,12 +373,14 @@ class UpdateCheckTest(unittest.TestCase):
     # @return {None} Assert the REQ-001 unpinned fallback install argv.
     def test_upgrade_self_pypi_argv_falls_back_when_latest_resolution_fails(self):
         # REQ-001: unresolved latest version keeps the unpinned requirement.
-        with mock.patch.object(
-            core, "_fetch_pypi_latest_version", return_value=None
+        with (
+            mock.patch.object(
+                core, "_fetch_pypi_latest_version", return_value=None
+            ),
+            mock.patch.object(core, "_is_linux_platform", return_value=True),
+            mock.patch.object(core, "_run_checked") as run_checked,
         ):
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked") as run_checked:
-                    core.upgrade_self(Path("/repo"))
+            core.upgrade_self(Path("/repo"))
         run_checked.assert_called_once_with(
             [
                 "uv",
@@ -397,9 +399,8 @@ class UpdateCheckTest(unittest.TestCase):
     # @return {None} Assert REQ-236 forced PyPI upgrade argv.
     def test_upgrade_self_force_installs_with_forcing_options(self):
         # REQ-236: --upgrade --force executes uv tool install with forcing options.
-        with mock.patch.object(core, "_is_linux_platform", return_value=True):
-            with mock.patch.object(core, "_run_checked") as run_checked:
-                core.upgrade_self(Path("/repo"), force=True)
+        with mock.patch.object(core, "_is_linux_platform", return_value=True), mock.patch.object(core, "_run_checked") as run_checked:
+            core.upgrade_self(Path("/repo"), force=True)
         run_checked.assert_called_once_with(
             [
                 "uv",
@@ -418,12 +419,14 @@ class UpdateCheckTest(unittest.TestCase):
     # @return {None} Assert REQ-201/REQ-208/REQ-209 upgrade argv.
     def test_upgrade_self_github_installs_latest_release_tag(self):
         # REQ-201: --upgrade --develop installs the newest GitHub release tag.
-        with mock.patch.object(
-            core, "_fetch_github_latest_release_tag", return_value="v1.2.3"
-        ) as fetch_tag:
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked") as run_checked:
-                    core.upgrade_self(Path("/repo"), github=True)
+        with (
+            mock.patch.object(
+                core, "_fetch_github_latest_release_tag", return_value="v1.2.3"
+            ) as fetch_tag,
+            mock.patch.object(core, "_is_linux_platform", return_value=True),
+            mock.patch.object(core, "_run_checked") as run_checked,
+        ):
+            core.upgrade_self(Path("/repo"), github=True)
         fetch_tag.assert_called_once()
         run_checked.assert_called_once_with(
             [
@@ -444,12 +447,14 @@ class UpdateCheckTest(unittest.TestCase):
     # @return {None} Assert REQ-237 forced GitHub upgrade argv.
     def test_upgrade_self_github_force_installs_with_forcing_options(self):
         # REQ-237: --upgrade --develop --force executes uv tool install with forcing options.
-        with mock.patch.object(
-            core, "_fetch_github_latest_release_tag", return_value="v1.2.3"
+        with (
+            mock.patch.object(
+                core, "_fetch_github_latest_release_tag", return_value="v1.2.3"
+            ),
+            mock.patch.object(core, "_is_linux_platform", return_value=True),
+            mock.patch.object(core, "_run_checked") as run_checked,
         ):
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked") as run_checked:
-                    core.upgrade_self(Path("/repo"), github=True, force=True)
+            core.upgrade_self(Path("/repo"), github=True, force=True)
         run_checked.assert_called_once_with(
             [
                 "uv",
@@ -470,13 +475,15 @@ class UpdateCheckTest(unittest.TestCase):
     def test_upgrade_self_github_aborts_when_tag_resolution_fails(self):
         # REQ-210: failed tag resolution aborts before any install.
         err = io.StringIO()
-        with mock.patch.object(
-            core, "_fetch_github_latest_release_tag", return_value=None
+        with (
+            mock.patch.object(
+                core, "_fetch_github_latest_release_tag", return_value=None
+            ),
+            mock.patch.object(core, "_run_checked") as run_checked,
+            contextlib.redirect_stderr(err),
+            self.assertRaises(SystemExit) as ctx,
         ):
-            with mock.patch.object(core, "_run_checked") as run_checked:
-                with contextlib.redirect_stderr(err):
-                    with self.assertRaises(SystemExit) as ctx:
-                        core.upgrade_self(Path("/repo"), github=True)
+            core.upgrade_self(Path("/repo"), github=True)
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn(
             "Unable to resolve the latest GitHub release tag",
@@ -588,11 +595,10 @@ class UpdateCheckTest(unittest.TestCase):
             ),
         )
         err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            with mock.patch.object(core, "urlopen", side_effect=rate_limit_error):
-                version, failure_reason = core._fetch_github_latest_version(
-                    timeout_seconds=0.01
-                )
+        with contextlib.redirect_stderr(err), mock.patch.object(core, "urlopen", side_effect=rate_limit_error):
+            version, failure_reason = core._fetch_github_latest_version(
+                timeout_seconds=0.01
+            )
         self.assertIsNone(version)
         assert isinstance(failure_reason, str)
         self.assertIn("HTTP 404", failure_reason)
@@ -605,21 +611,21 @@ class UpdateCheckTest(unittest.TestCase):
     # @param self {UpdateCheckTest} Isolated test instance.
     # @return {None} Assert returned version text.
     def test_check_returns_latest_pypi_version_text(self):
-        with self._isolated_cache():
-            with mock.patch.object(core, "get_cli_version", return_value="0.0.1"):
-                with mock.patch.object(
-                    core,
-                    "urlopen",
-                    return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
-                ):
-                    result = core.check_for_newer_version(timeout_seconds=0.01)
+        with (
+            self._isolated_cache(),
+            mock.patch.object(core, "get_cli_version", return_value="0.0.1"),
+            mock.patch.object(
+                core,
+                "urlopen",
+                return_value=_FakeResponse({"info": {"version": "0.0.2"}}),
+            ),
+        ):
+            result = core.check_for_newer_version(timeout_seconds=0.01)
         self.assertEqual(result, "0.0.2")
 
     def test_uninstall_self_uses_uv_tool_uninstall(self):
-        with self._isolated_cache():
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked") as run_checked:
-                    core.uninstall_self()
+        with self._isolated_cache(), mock.patch.object(core, "_is_linux_platform", return_value=True), mock.patch.object(core, "_run_checked") as run_checked:
+            core.uninstall_self()
         run_checked.assert_called_once_with(
             ["uv", "tool", "uninstall", core.UV_TOOL_NAME]
         )
@@ -628,8 +634,7 @@ class UpdateCheckTest(unittest.TestCase):
         with self._isolated_cache():
             core.VERSION_CHECK_CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
             core.VERSION_CHECK_CACHE_FILE.write_text("{}", encoding="utf-8")
-            with mock.patch.object(core, "_is_linux_platform", return_value=True):
-                with mock.patch.object(core, "_run_checked"):
-                    core.uninstall_self()
+            with mock.patch.object(core, "_is_linux_platform", return_value=True), mock.patch.object(core, "_run_checked"):
+                core.uninstall_self()
             self.assertFalse(core.VERSION_CHECK_CACHE_FILE.exists())
             self.assertFalse(core.VERSION_CHECK_CACHE_FILE.parent.exists())

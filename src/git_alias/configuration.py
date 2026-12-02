@@ -292,7 +292,9 @@ def read_scope(path: Path, scope: str) -> dict[str, Any]:
     except FileNotFoundError:
         return {}
     if not isinstance(data, dict):
-        raise ValueError(f"{path}: expected a JSON object")
+        # TRY004 intentionally not applied: scope errors belong to the ValueError
+        # contract caught by `main` (REQ-248, REQ-273); TypeError would escape it.
+        raise ValueError(f"{path}: expected a JSON object")  # noqa: TRY004
     scoped = {key: value for key, value in data.items() if key in SCHEMA[scope].fields}
     return validate(scoped, SCHEMA[scope], scope)
 
@@ -434,7 +436,9 @@ def _mutate_array(data: dict[str, Any], parts: list[str], value: Any,
     name = parts[-1]
     items = container[name]
     if not isinstance(items, list):
-        raise ValueError(f"{':'.join(parts)}: expected an array parameter")
+        # TRY004 intentionally not applied: mutation errors belong to the ValueError
+        # contract caught by `main` (REQ-248, REQ-270); TypeError would escape it.
+        raise ValueError(f"{':'.join(parts)}: expected an array parameter")  # noqa: TRY004
     length = len(items)
     if mode == "append":
         items.append(value)
@@ -461,7 +465,7 @@ def _split_set_target(raw: str) -> tuple[str, str, int | None]:
     'insert'), and the insert index when mode is 'insert'.
     @satisfies REQ-265, REQ-266
     """
-    if raw.endswith(":append") or raw.endswith(":+"):
+    if raw.endswith((":append", ":+")):
         return raw.rsplit(":", 1)[0], "append", None
     match = re.search(r":insert:(0|[1-9][0-9]*)$", raw)
     if match:
@@ -916,8 +920,8 @@ def _params_array(lines: list[str], prefix: str, path: str, spec: Parameter,
         lines.extend(prefix + TREE_CONTINUATION + line for line in table(
             ["Field", "Type & Constraints", "Default / Req", "Description & Example"], rows))
         commands += [
-            f"Update cell    : --set {path}:0:{fields[0]} "
-            f"{_command_arg(item.fields[fields[0]].example, style)}",
+            (f"Update cell    : --set {path}:0:{fields[0]} "
+            f"{_command_arg(item.fields[fields[0]].example, style)}"),
             f"Reset cell     : --unset {path}:0:{fields[0]}",
             f"Replace row    : --set {path}:0 {item_example}",
         ]

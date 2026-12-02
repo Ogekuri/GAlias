@@ -77,9 +77,8 @@ class CmdDiffAliasesTest(unittest.TestCase):
     def test_cmd_dc_rejects_zero_refs(self):
         with mock.patch.object(core, "run_command") as run_command:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_dc([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_dc([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("<ref>", err.getvalue())
             run_command.assert_not_called()
@@ -87,9 +86,8 @@ class CmdDiffAliasesTest(unittest.TestCase):
     def test_cmd_dc_rejects_more_than_two_refs(self):
         with mock.patch.object(core, "run_command") as run_command:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_dc(["HEAD", "HEAD~1", "HEAD~2"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_dc(["HEAD", "HEAD~1", "HEAD~2"])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("<ref>", err.getvalue())
             run_command.assert_not_called()
@@ -117,9 +115,8 @@ class CmdDiffAliasesTest(unittest.TestCase):
     def test_cmd_dw_requires_exactly_one_ref(self):
         with mock.patch.object(core, "run_command") as run_command:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_dw([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_dw([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("requires exactly one ref", err.getvalue())
             run_command.assert_not_called()

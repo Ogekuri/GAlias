@@ -96,7 +96,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name == "regenerate changelog":
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -115,7 +114,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name == "regenerate changelog":
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -134,7 +132,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name == "regenerate changelog":
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -174,9 +171,8 @@ class ReleaseFlowTest(unittest.TestCase):
 
     def test_release_commands_reject_unknown_flags(self):
         err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            with self.assertRaises(SystemExit):
-                core.cmd_patch(["--unexpected"])
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            core.cmd_patch(["--unexpected"])
         self.assertIn("accepts only --include-patch", err.getvalue())
 
     def test_dev_release_skips_master_steps(self):
@@ -261,7 +257,6 @@ class ReleaseFlowTest(unittest.TestCase):
                 "tag release on develop",
             }:
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -295,7 +290,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name in {"push develop branch", "push master with release tag atomically"}:
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -325,7 +319,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name == "push develop with release tag atomically":
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -351,7 +344,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name in {"push develop branch", "push master with release tag atomically"}:
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -379,7 +371,6 @@ class ReleaseFlowTest(unittest.TestCase):
         def run_step(_level, step_name, action):
             if step_name == "create release commit":
                 action()
-            return None
 
         with mock.patch.object(
             core,
@@ -411,15 +402,13 @@ class ReleaseFlowTest(unittest.TestCase):
                 steps = []
                 executed = []
 
-                def record_step(_level, step_name, action):
+                def record_step(_level, step_name, action, steps=steps):
                     steps.append(step_name)
                     if step_name in ("run build script", "run pre-release check script"):
                         action()
-                    return None
 
-                def record_command(cmd, cwd=None):
+                def record_command(cmd, cwd=None, executed=executed):
                     executed.append((list(cmd), str(cwd)))
-                    return None
 
                 core.CONFIG["build_script"] = build_script
                 core.CONFIG["pre_release_check"] = pre_release_check
@@ -470,21 +459,22 @@ class ReleaseFlowTest(unittest.TestCase):
         )
         core.CONFIG["pre_release_check"] = "scripts/pre-release-check.sh"
         core.CONFIG["build_script"] = ""
-        with mock.patch.object(
-            core,
-            "_ensure_release_prerequisites",
-            return_value={"master": "master", "develop": "develop", "work": "work"},
-        ), mock.patch.object(core, "get_version_rules", return_value=[("README.md", "x")]), mock.patch.object(
-            core, "get_git_root", return_value=Path("/synthetic")
-        ), mock.patch.object(
-            core, "_determine_canonical_version", return_value="1.2.3"
-        ), mock.patch.object(core, "_bump_semver_version", return_value="1.2.4"), mock.patch.object(
-            core, "run_command", side_effect=core.CommandExecutionError(failure)
-        ), mock.patch.object(core, "cmd_chver") as chver, mock.patch.object(
-            core, "run_git_cmd"
-        ) as run_git:
-            with self.assertRaises(core.ReleaseError) as raised:
-                core._execute_release_flow("patch")
+        with (
+            mock.patch.object(
+                core,
+                "_ensure_release_prerequisites",
+                return_value={"master": "master", "develop": "develop", "work": "work"},
+            ),
+            mock.patch.object(core, "get_version_rules", return_value=[("README.md", "x")]),
+            mock.patch.object(core, "get_git_root", return_value=Path("/synthetic")),
+            mock.patch.object(core, "_determine_canonical_version", return_value="1.2.3"),
+            mock.patch.object(core, "_bump_semver_version", return_value="1.2.4"),
+            mock.patch.object(core, "run_command", side_effect=core.CommandExecutionError(failure)),
+            mock.patch.object(core, "cmd_chver") as chver,
+            mock.patch.object(core, "run_git_cmd") as run_git,
+            self.assertRaises(core.ReleaseError) as raised,
+        ):
+            core._execute_release_flow("patch")
         self.assertIn("run pre-release check script", str(raised.exception))
         self.assertIn("readiness failed", str(raised.exception))
         chver.assert_not_called()
@@ -508,7 +498,6 @@ class ReleaseFlowTest(unittest.TestCase):
                 "run build script",
             ):
                 action()
-            return None
 
         def record_gate():
             events.append("gate:_ensure_release_prerequisites")
@@ -519,7 +508,6 @@ class ReleaseFlowTest(unittest.TestCase):
 
         def record_command(cmd, cwd=None):
             events.append("script:" + cmd[0])
-            return None
 
         core.CONFIG["pre_release_check"] = "scripts/pre-release-check.sh"
         core.CONFIG["build_script"] = ""
@@ -559,18 +547,20 @@ class ReleaseFlowTest(unittest.TestCase):
     def test_failing_prerequisites_gate_aborts_release(self):
         core.CONFIG["pre_release_check"] = "scripts/pre-release-check.sh"
         core.CONFIG["build_script"] = ""
-        with mock.patch.object(
-            core,
-            "_ensure_release_prerequisites",
-            side_effect=core.ReleaseError("gate failed"),
-        ), mock.patch.object(core, "get_version_rules", return_value=[("README.md", "x")]), mock.patch.object(
-            core, "get_git_root", return_value=Path("/synthetic")
-        ), mock.patch.object(
-            core, "_run_release_step", return_value=None
-        ), mock.patch.object(core, "run_command"), mock.patch.object(
-            core, "cmd_chver"
-        ) as chver, mock.patch.object(core, "run_git_cmd") as run_git:
-            with self.assertRaises(core.ReleaseError):
-                core._execute_release_flow("patch")
+        with (
+            mock.patch.object(
+                core,
+                "_ensure_release_prerequisites",
+                side_effect=core.ReleaseError("gate failed"),
+            ),
+            mock.patch.object(core, "get_version_rules", return_value=[("README.md", "x")]),
+            mock.patch.object(core, "get_git_root", return_value=Path("/synthetic")),
+            mock.patch.object(core, "_run_release_step", return_value=None),
+            mock.patch.object(core, "run_command"),
+            mock.patch.object(core, "cmd_chver") as chver,
+            mock.patch.object(core, "run_git_cmd") as run_git,
+            self.assertRaises(core.ReleaseError),
+        ):
+            core._execute_release_flow("patch")
         chver.assert_not_called()
         run_git.assert_not_called()

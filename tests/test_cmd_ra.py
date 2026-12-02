@@ -15,9 +15,8 @@ class CmdRaTest(unittest.TestCase):
             core, "get_branch", return_value="work"
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_ra([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_ra([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("git ra must be executed from the work branch", err.getvalue())
 
@@ -26,9 +25,8 @@ class CmdRaTest(unittest.TestCase):
             core, "_git_status_lines", return_value=[" M file.txt"]
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_ra([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_ra([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("unstaged changes are still present", err.getvalue())
 
@@ -37,9 +35,8 @@ class CmdRaTest(unittest.TestCase):
             core, "_git_status_lines", return_value=[]
         ):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_ra([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_ra([])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("the staging area is empty", err.getvalue())
 

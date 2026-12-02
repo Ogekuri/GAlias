@@ -36,6 +36,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 from release_scripts_support import REPO_ROOT, create_sandbox
 
@@ -50,7 +51,7 @@ class BuildScriptTest(unittest.TestCase):
     ## @brief Absolute path of the real build script under test.
     SCRIPT_PATH = REPO_ROOT / "scripts" / "build.sh"
     ## @brief Artifact filenames produced by the fake `uv build`.
-    EXPECTED_ARTIFACTS = ["galias-1.2.3-py3-none-any.whl", "galias-1.2.3.tar.gz"]
+    EXPECTED_ARTIFACTS: ClassVar[list[str]] = ["galias-1.2.3-py3-none-any.whl", "galias-1.2.3.tar.gz"]
 
     ## @brief Verify the script exists with the executable permission bit.
     # @return None.

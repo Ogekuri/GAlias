@@ -16,9 +16,8 @@ class CmdCmTest(unittest.TestCase):
             core, "run_git_cmd"
         ) as run_git:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_cm(["message"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_cm(["message"])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("unstaged changes are still present", err.getvalue())
             run_git.assert_not_called()
@@ -28,9 +27,8 @@ class CmdCmTest(unittest.TestCase):
             core, "run_git_cmd"
         ) as run_git:
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_cm(["message"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                core.cmd_cm(["message"])
             self.assertNotEqual(ctx.exception.code, 0)
             self.assertIn("staging area is empty", err.getvalue())
             run_git.assert_not_called()
@@ -70,9 +68,8 @@ class CmdCmTest(unittest.TestCase):
         ), mock.patch.object(core, "run_git_cmd", side_effect=command_error):
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                with self.assertRaises(SystemExit):
-                    core.cmd_cm(["message"])
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
+                core.cmd_cm(["message"])
             self.assertIn("Unable to run git cm", stderr.getvalue())
 
     def test_cmd_cm_help_shortcircuits(self):
@@ -80,9 +77,8 @@ class CmdCmTest(unittest.TestCase):
             core, "run_git_cmd"
         ) as run_git:
             stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_cm(["--help"])
+            with contextlib.redirect_stdout(stdout), self.assertRaises(SystemExit) as ctx:
+                core.cmd_cm(["--help"])
             self.assertEqual(ctx.exception.code, 0)
             self.assertIn("cm -", stdout.getvalue())
             status.assert_not_called()

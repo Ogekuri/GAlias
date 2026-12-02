@@ -57,9 +57,8 @@ class GetGitRootDeletedCwdTest(unittest.TestCase):
         )
         stderr = io.StringIO()
         try:
-            with contextlib.redirect_stderr(stderr):
-                with self.assertRaises(SystemExit) as exit_context:
-                    core.get_git_root()
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as exit_context:
+                core.get_git_root()
             self.assertEqual(exit_context.exception.code, 1)
             self.assertIn(
                 "Unable to read the current working directory", stderr.getvalue()
@@ -82,9 +81,8 @@ class GetGitRootDeletedCwdTest(unittest.TestCase):
         stderr = io.StringIO()
         try:
             with mock.patch.object(core, "check_for_newer_version") as check:
-                with contextlib.redirect_stderr(stderr):
-                    with self.assertRaises(SystemExit) as exit_context:
-                        core.main(["dcc"])
+                with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as exit_context:
+                    core.main(["dcc"])
                 check.assert_not_called()
             self.assertEqual(exit_context.exception.code, 1)
             self.assertIn(

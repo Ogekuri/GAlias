@@ -48,12 +48,11 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "README.md", "regex": r'"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver([])
-                    self.assertEqual(buffer.getvalue().strip(), "1.2.3")
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver([])
+                self.assertEqual(buffer.getvalue().strip(), "1.2.3")
 
     def test_cmd_ver_anchors_src_glob_at_root(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -71,12 +70,11 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "src/**/*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver([])
-                    self.assertEqual(buffer.getvalue().strip(), "1.2.3")
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver([])
+                self.assertEqual(buffer.getvalue().strip(), "1.2.3")
 
     def test_cmd_ver_uses_git_ls_files_for_nested_paths(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -90,12 +88,11 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "src/**/*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver([])
-                    self.assertEqual(buffer.getvalue().strip(), "1.2.3")
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver([])
+                self.assertEqual(buffer.getvalue().strip(), "1.2.3")
 
     def test_cmd_ver_uses_git_ls_files_inventory(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -126,17 +123,15 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    err = io.StringIO()
-                    with contextlib.redirect_stderr(err):
-                        with self.assertRaises(SystemExit) as ctx:
-                            core.cmd_ver([])
-                    self.assertNotEqual(ctx.exception.code, 0)
-                    message = err.getvalue()
-                    self.assertIn("Version mismatch", message)
-                    self.assertIn("module.py", message)
-                    self.assertIn("second.py", message)
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                    core.cmd_ver([])
+                self.assertNotEqual(ctx.exception.code, 0)
+                message = err.getvalue()
+                self.assertIn("Version mismatch", message)
+                self.assertIn("module.py", message)
+                self.assertIn("second.py", message)
 
     def test_cmd_ver_errors_on_rule_without_matches(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -148,17 +143,15 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "module.py", "regex": regex},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    err = io.StringIO()
-                    with contextlib.redirect_stderr(err):
-                        with self.assertRaises(SystemExit) as ctx:
-                            core.cmd_ver([])
-                    self.assertNotEqual(ctx.exception.code, 0)
-                    message = err.getvalue()
-                    self.assertIn("No version matches found", message)
-                    self.assertIn("module.py", message)
-                    self.assertIn(regex, message)
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                    core.cmd_ver([])
+                self.assertNotEqual(ctx.exception.code, 0)
+                message = err.getvalue()
+                self.assertIn("No version matches found", message)
+                self.assertIn("module.py", message)
+                self.assertIn(regex, message)
 
     def test_cmd_ver_errors_when_pattern_matches_no_repository_files(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -169,19 +162,17 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "missing.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root, tracked_files=["module.py"]):
-                    err = io.StringIO()
-                    with contextlib.redirect_stderr(err):
-                        with self.assertRaises(SystemExit) as ctx:
-                            core.cmd_ver([])
-                    self.assertNotEqual(ctx.exception.code, 0)
-                    message = err.getvalue()
-                    self.assertIn("No files matched the version rule pattern 'missing.py'.", message)
-                    self.assertIn(
-                        "Only repository files reported by git ls-files can be configured in ver_rules.pattern.",
-                        message,
-                    )
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root, tracked_files=["module.py"]):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                    core.cmd_ver([])
+                self.assertNotEqual(ctx.exception.code, 0)
+                message = err.getvalue()
+                self.assertIn("No files matched the version rule pattern 'missing.py'.", message)
+                self.assertIn(
+                    "Only repository files reported by git ls-files can be configured in ver_rules.pattern.",
+                    message,
+                )
 
     def test_cmd_ver_ignores_cached_and_temp_paths(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -204,12 +195,11 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "**/*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver([])
-                    self.assertEqual(buffer.getvalue().strip(), "1.2.3")
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver([])
+                self.assertEqual(buffer.getvalue().strip(), "1.2.3")
 
     def test_cmd_ver_verbose_reports_regex_matches(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -221,15 +211,14 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver(["--verbose"])
-                    output = buffer.getvalue()
-                    self.assertIn("Regex match for module.py: yes.", output)
-                    self.assertIn("Regex match for notes.py: no.", output)
-                    self.assertEqual(output.strip().splitlines()[-1], "1.2.3")
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver(["--verbose"])
+                output = buffer.getvalue()
+                self.assertIn("Regex match for module.py: yes.", output)
+                self.assertIn("Regex match for notes.py: no.", output)
+                self.assertEqual(output.strip().splitlines()[-1], "1.2.3")
 
     def test_cmd_ver_debug_reports_globbing_matches(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -240,15 +229,14 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "*.py", "regex": r'__version__\s*=\s*["\']?(\d+\.\d+\.\d+)["\']?'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_ver(["--debug"])
-                    output = buffer.getvalue()
-                    self.assertIn("Pattern '*.py' matched files:", output)
-                    self.assertIn("  module.py", output)
-                    self.assertIn("Regex match for module.py: yes.", output)
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_ver(["--debug"])
+                output = buffer.getvalue()
+                self.assertIn("Pattern '*.py' matched files:", output)
+                self.assertIn("  module.py", output)
+                self.assertIn("Regex match for module.py: yes.", output)
 
     def test_cmd_chver_updates_versions_and_reports_success(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -263,12 +251,11 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "README.md", "regex": r'"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_chver(["1.2.4"])
-                    self.assertIn("Upgrade completed: version is now 1.2.4.", buffer.getvalue())
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_chver(["1.2.4"])
+                self.assertIn("Upgrade completed: version is now 1.2.4.", buffer.getvalue())
             self.assertIn('1.2.4', module_path.read_text(encoding="utf-8"))
             self.assertIn('1.2.4', readme_path.read_text(encoding="utf-8"))
 
@@ -281,20 +268,18 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "missing.py", "regex": r'__version__\s*=\s*"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root, tracked_files=["module.py"]):
-                    err = io.StringIO()
-                    with contextlib.redirect_stderr(err):
-                        with self.assertRaises(SystemExit) as ctx:
-                            core.cmd_chver(["1.2.4"])
-                    self.assertNotEqual(ctx.exception.code, 0)
-                    message = err.getvalue()
-                    self.assertIn("Unable to determine the current version:", message)
-                    self.assertIn("No files matched the version rule pattern 'missing.py'.", message)
-                    self.assertIn(
-                        "Only repository files reported by git ls-files can be configured in ver_rules.pattern.",
-                        message,
-                    )
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root, tracked_files=["module.py"]):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+                    core.cmd_chver(["1.2.4"])
+                self.assertNotEqual(ctx.exception.code, 0)
+                message = err.getvalue()
+                self.assertIn("Unable to determine the current version:", message)
+                self.assertIn("No files matched the version rule pattern 'missing.py'.", message)
+                self.assertIn(
+                    "Only repository files reported by git ls-files can be configured in ver_rules.pattern.",
+                    message,
+                )
 
     def test_cmd_chver_builds_version_inventory_once(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -305,15 +290,14 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "*.py", "regex": r'__version__\s*=\s*"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    with mock.patch.object(
-                        core,
-                        "_build_version_file_inventory",
-                        wraps=core._build_version_file_inventory,
-                    ) as build_inventory:
-                        core.cmd_chver(["1.2.4"])
-                    self.assertEqual(build_inventory.call_count, 1)
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                with mock.patch.object(
+                    core,
+                    "_build_version_file_inventory",
+                    wraps=core._build_version_file_inventory,
+                ) as build_inventory:
+                    core.cmd_chver(["1.2.4"])
+                self.assertEqual(build_inventory.call_count, 1)
 
     ## @brief Verify the REQ-337 updated-file report after a successful version update.
     # @details Updates two version-managed files in a temporary repository and asserts
@@ -334,11 +318,10 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "README.md", "regex": r'"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_chver(["1.2.4"])
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_chver(["1.2.4"])
             output = buffer.getvalue()
             self.assertIn("Upgrade completed: version is now 1.2.4.", output)
             self.assertIn("Updated files:", output)
@@ -364,11 +347,10 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "*.py", "regex": r'__version__\s*=\s*"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_chver(["1.2.4"])
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_chver(["1.2.4"])
             output = buffer.getvalue()
             self.assertIn("Updated files:", output)
             self.assertIn("- module.py", output)
@@ -388,11 +370,10 @@ class VerCommandTest(unittest.TestCase):
                     {"pattern": "module.py", "regex": r'__version__\s*=\s*"(\d+\.\d+\.\d+)"'},
                 ]
             )
-            with mock.patch.object(core, "get_git_root", return_value=root):
-                with self._mock_ls_files(root):
-                    buffer = io.StringIO()
-                    with contextlib.redirect_stdout(buffer):
-                        core.cmd_chver(["1.2.3"])
+            with mock.patch.object(core, "get_git_root", return_value=root), self._mock_ls_files(root):
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    core.cmd_chver(["1.2.3"])
             output = buffer.getvalue()
             self.assertIn("The project version is already 1.2.3.", output)
             self.assertNotIn("Updated files:", output)

@@ -12,8 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from git_alias import core
-from git_alias import forest
+from git_alias import core, forest
 
 
 class TestLCommandRegistration(unittest.TestCase):

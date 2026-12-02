@@ -26,11 +26,13 @@ class ChangelogCommandTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             repo_root = Path(tmpdir)
             (repo_root / "CHANGELOG.md").write_text("old", encoding="utf-8")
-            with mock.patch.object(core, "is_inside_git_repo", return_value=True), mock.patch.object(
-                core, "get_git_root", return_value=repo_root
-            ), mock.patch.object(core, "generate_changelog_document", return_value="new"):
-                with self.assertRaises(SystemExit):
-                    core.cmd_changelog([])
+            with (
+                mock.patch.object(core, "is_inside_git_repo", return_value=True),
+                mock.patch.object(core, "get_git_root", return_value=repo_root),
+                mock.patch.object(core, "generate_changelog_document", return_value="new"),
+                self.assertRaises(SystemExit),
+            ):
+                core.cmd_changelog([])
 
     def test_print_only_outputs_content(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -73,9 +75,8 @@ class ChangelogCommandTest(unittest.TestCase):
                 core, "get_git_root", return_value=repo_root
             ):
                 buffer = io.StringIO()
-                with contextlib.redirect_stderr(buffer):
-                    with self.assertRaises(SystemExit):
-                        core.cmd_changelog(["--include-unreleased", "--print-only"])
+                with contextlib.redirect_stderr(buffer), self.assertRaises(SystemExit):
+                    core.cmd_changelog(["--include-unreleased", "--print-only"])
                 self.assertIn("Invalid arguments for g changelog.", buffer.getvalue())
 
     def test_generate_document_orders_releases_descending(self):

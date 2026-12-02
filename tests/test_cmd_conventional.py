@@ -161,17 +161,15 @@ class ConventionalCommitAliasesTest(unittest.TestCase):
     def test_missing_message_raises_error(self):
         with mock.patch.object(core, "_ensure_commit_ready_with_stage"):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit):
-                    core.cmd_new([])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                core.cmd_new([])
             self.assertIn("git new requires a message", err.getvalue())
 
     def test_prefix_without_body_is_rejected(self):
         with mock.patch.object(core, "_ensure_commit_ready_with_stage"):
             err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                with self.assertRaises(SystemExit):
-                    core.cmd_misc(["core:"])
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                core.cmd_misc(["core:"])
             self.assertIn("'<module>:' prefix", err.getvalue())
 
     def test_help_argument_prints_help(self):
@@ -180,9 +178,8 @@ class ConventionalCommitAliasesTest(unittest.TestCase):
             mock.patch.object(core, "_execute_commit") as execute,
         ):
             stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_fix(["--help"])
+            with contextlib.redirect_stdout(stdout), self.assertRaises(SystemExit) as ctx:
+                core.cmd_fix(["--help"])
         self.assertEqual(ctx.exception.code, 0)
         self.assertIn("fix -", stdout.getvalue())
         ensure.assert_not_called()
@@ -226,9 +223,8 @@ class ConventionalCommitAliasesTest(unittest.TestCase):
         # Arrange: completely clean repository — nothing staged, nothing unstaged.
         with mock.patch.object(core, "_git_status_lines", return_value=[]):
             stderr = io.StringIO()
-            with contextlib.redirect_stderr(stderr):
-                with self.assertRaises(SystemExit) as ctx:
-                    core.cmd_fix(["Some fix."])
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as ctx:
+                core.cmd_fix(["Some fix."])
         self.assertEqual(ctx.exception.code, 1)
         self.assertIn("no changes to commit", stderr.getvalue())
 
