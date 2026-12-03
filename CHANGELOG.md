@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.53.1](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.1) - 2026-12-02
+## [0.53.2](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.2) - 2026-12-03
 ### 🐛  Bug Fixes
 - resolve all ruff static-check findings in src and tests [useReq] *(core)*
   Apply ruff 0.17 autofixes and manual edits to clear 352 static-check findings.
@@ -9,6 +9,18 @@
   Make the _run_checked subprocess check argument explicit.; Tests: bind loop variables (B023), annotate ClassVar; verified with uv run pytest
   (522 passed, 1 skipped) and a clean req-static-check run.
 - Remove .pi-usereq.json file.
+
+### 🚜  Changes
+- add cli-usereq static source-code pre-flight check [useReq] *(pre-release-check)*
+  The Check Python sources and project metadata step now executes
+  cli-usereq static-check --prj-base <repository root> >/dev/null after
+  the compile validation, before every build-verification step. The step
+  fails with an explicit English diagnostic when cli-usereq is missing
+  from PATH, treats static-check findings as non-fatal, redirects the
+  checker cache outside the repository, and removes a run-created
+  .ruff_cache at exit (REQ-347..REQ-351). Requirements bumped to 1.69;
+  WORKFLOW.md gained the PROC:cli-usereq unit and its communication edge;
+  REFERENCES.md regenerated.
 
 ## [0.53.0](https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0) - 2026-11-30
 ### ⛰️  Features
@@ -1108,7 +1120,7 @@
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
 - \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
-- \[0.53.1\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.1
+- \[0.53.2\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.2
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1163,4 +1175,4 @@
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
 [0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
-[0.53.1]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.1
+[0.53.2]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.2
