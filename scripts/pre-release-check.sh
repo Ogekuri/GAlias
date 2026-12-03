@@ -5,8 +5,10 @@
 #          `uv` availability (REQ-219), repository structure validation
 #          (REQ-289), Bash syntax of `scripts/*.sh` (REQ-291), repository-state
 #          baseline capture, `uv lock --check` (REQ-220), Python source and
-#          `pyproject.toml` validity (REQ-292), version consistency through
-#          the `ver` alias (REQ-293), the complete pytest suite (REQ-221), the
+#          `pyproject.toml` validity (REQ-292), the static source-code check
+#          through `cli-usereq` (REQ-347..REQ-351), version consistency
+#          through the `ver` alias (REQ-293), the complete pytest suite
+#          (REQ-221), the
 #          release build through `scripts/build.sh --output-dir` into a
 #          run-scoped temporary directory (REQ-222, REQ-324), artifact
 #          validation in that directory (REQ-294), and an isolated wheel
@@ -22,7 +24,7 @@
 #          root derives from the script location (REQ-218). Project scope
 #          note: the project configures no formatter, linter, type checker,
 #          or dependency-audit tool, so no such step exists.
-# @satisfies REQ-217, REQ-218, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-225, REQ-226, REQ-227, REQ-288, REQ-289, REQ-291, REQ-292, REQ-293, REQ-294, REQ-296, REQ-297, REQ-298, REQ-299, REQ-300, REQ-308, REQ-323, REQ-324, REQ-325
+# @satisfies REQ-217, REQ-218, REQ-219, REQ-220, REQ-221, REQ-222, REQ-223, REQ-224, REQ-225, REQ-226, REQ-227, REQ-288, REQ-289, REQ-291, REQ-292, REQ-293, REQ-294, REQ-296, REQ-297, REQ-298, REQ-299, REQ-300, REQ-308, REQ-323, REQ-324, REQ-325, REQ-347, REQ-348, REQ-349, REQ-350, REQ-351
 
 set -Eeuo pipefail
 
@@ -53,6 +55,8 @@ FAILED_STEP=""
 BASELINE_READY=0
 ## @brief Flag set to 1 when `.venv` existed before the run (REQ-227).
 VENV_PREEXISTED=0
+## @brief Flag set to 1 when `.ruff_cache` existed before the run (REQ-351).
+RUFF_CACHE_PREEXISTED=0
 ## @brief Built sdist path resolved by `validate_release_artifacts`.
 SDIST_PATH=""
 ## @brief Built wheel path resolved by `validate_release_artifacts`.
@@ -200,15 +204,19 @@ snapshot_untracked_files() {
 }
 
 ## @brief Capture the pre-run repository state used by cleanup verification.
-# @details O(N); records `.venv` pre-existence, creates the temporary snapshot
-#          directory, and stores the tracked-state fingerprint and the
-#          untracked-file inventory. Sets `BASELINE_READY`, which enables
-#          cleanup in `on_exit` (REQ-298). `dist/` is never probed (REQ-323).
+# @details O(N); records `.venv` and `.ruff_cache` pre-existence, creates the
+#          temporary snapshot directory, and stores the tracked-state
+#          fingerprint and the untracked-file inventory. Sets
+#          `BASELINE_READY`, which enables cleanup in `on_exit` (REQ-298).
+#          `dist/` is never probed (REQ-323).
 # @return {int} 0 when the baseline is stored; 1 otherwise.
-# @satisfies REQ-227, REQ-298, REQ-323
+# @satisfies REQ-227, REQ-298, REQ-323, REQ-351
 record_baseline() {
   if [ -e "$REPO_ROOT/.venv" ]; then
     VENV_PREEXISTED=1
+  fi
+  if [ -e "$REPO_ROOT/.ruff_cache" ]; then
+    RUFF_CACHE_PREEXISTED=1
   fi
   if ! WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/galias-pre-release.XXXXXX")"; then
     log_detail "Unable to create the temporary snapshot directory"
@@ -226,14 +234,43 @@ record_baseline() {
   return 0
 }
 
-## @brief Verify Python source validity and `pyproject.toml` parsing.
+## @brief Execute the static source-code check through `cli-usereq`.
+# @details O(project scan); resolves the `cli-usereq` executable through PATH
+#          and executes the mandated command line
+#          `cli-usereq static-check --prj-base "$REPO_ROOT" >/dev/null`,
+#          discarding stdout so checker reports never lengthen the script
+#          log (REQ-347). A missing executable prints the explicit English
+#          diagnostic `Required tool 'cli-usereq' was not found in PATH`
+#          and returns 1, failing the enclosing validation step (REQ-349).
+#          A present executable makes the check succeed regardless of the
+#          static-check exit status, so findings never abort the release
+#          flow (REQ-350). The checker cache is redirected below `WORK_DIR`
+#          so no cache directory appears inside the repository (REQ-351).
+# @return {int} 0 when `cli-usereq` resolved and the static check executed;
+#         1 when `cli-usereq` is not in PATH.
+# @satisfies REQ-347, REQ-349, REQ-350, REQ-351
+check_static_source_analysis() {
+  if ! command -v cli-usereq >/dev/null 2>&1; then
+    log_detail "Required tool 'cli-usereq' was not found in PATH"
+    return 1
+  fi
+  RUFF_CACHE_DIR="$WORK_DIR/ruff-cache" cli-usereq static-check --prj-base "$REPO_ROOT" >/dev/null
+  log_detail "Static source-code analysis executed through cli-usereq"
+  return 0
+}
+
+## @brief Verify Python source validity, `pyproject.toml` parsing, and static analysis.
 # @details O(total source size); compiles every `src/` and `tests/` Python
 #          file in memory without writing bytecode and parses
-#          `pyproject.toml` with `tomllib` through `uv run python` (REQ-292).
-# @return {int} 0 when every file is valid; 1 otherwise.
-# @satisfies REQ-292
+#          `pyproject.toml` with `tomllib` through `uv run python` (REQ-292),
+#          then executes the static source-code check through `cli-usereq`
+#          (REQ-347) so the source-validity step completes before every
+#          build-verification step (REQ-348).
+# @return {int} 0 when every file is valid and the static check executed; 1 otherwise.
+# @satisfies REQ-292, REQ-347, REQ-348, REQ-349, REQ-350, REQ-351
 check_python_sources() {
-  uv run python - "$REPO_ROOT" <<'PY'
+  local python_status=0
+  uv run python - "$REPO_ROOT" <<'PY' || python_status=$?
 import pathlib
 import sys
 import tomllib
@@ -259,6 +296,10 @@ if errors:
     sys.exit(1)
 print(f"Compiled {checked} Python files; pyproject.toml parses as TOML.")
 PY
+  if [ "$python_status" -ne 0 ]; then
+    return 1
+  fi
+  check_static_source_analysis
 }
 
 ## @brief Verify version consistency across version-managed files.
@@ -505,11 +546,13 @@ remove_generated_path() {
 # @details O(size of artifacts); removes the `build/` and `src/*.egg-info`
 #          build intermediates through the tracked-content guard (REQ-288), then
 #          removes `.pytest_cache`, `__pycache__` directories under `src/` and
-#          `tests/`, and a `.venv` created during the run. A pre-existing
-#          `.venv` is preserved (REQ-226, REQ-227). The repository `dist/`
-#          directory is never touched (REQ-323).
+#          `tests/`, a `.venv` created during the run, and a `.ruff_cache`
+#          directory created during the run. A pre-existing `.venv` and a
+#          pre-existing `.ruff_cache` are preserved (REQ-226, REQ-227,
+#          REQ-351). The repository `dist/` directory is never touched
+#          (REQ-323).
 # @return {int} 0 on complete cleanup; 1 on any failure.
-# @satisfies REQ-226, REQ-227, REQ-288, REQ-323
+# @satisfies REQ-226, REQ-227, REQ-288, REQ-323, REQ-351
 cleanup_generated_artifacts() {
   local failed=0
   local cache_dir search_root intermediate
@@ -535,6 +578,9 @@ cleanup_generated_artifacts() {
   fi
   if [ "$VENV_PREEXISTED" -ne 1 ]; then
     remove_generated_path "$REPO_ROOT/.venv" || failed=1
+  fi
+  if [ "$RUFF_CACHE_PREEXISTED" -ne 1 ]; then
+    remove_generated_path "$REPO_ROOT/.ruff_cache" || failed=1
   fi
   return "$failed"
 }

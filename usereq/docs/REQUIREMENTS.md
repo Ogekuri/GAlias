@@ -17,13 +17,14 @@ tags: ["requirements", "srs", "galias"]
 ---
 
 # GAlias CLI Requirements
-**Version**: 1.68
+**Version**: 1.69
 **Author**: Francesco Rolando
-**Date**: 2026-11-30
+**Date**: 2026-12-03
 
 ## Revision History
 | Date | Version | Change Summary |
 |------|---------|----------------|
+| 2026-12-03 | 1.69 | Added the pre-flight static source-code check to `scripts/pre-release-check.sh`: the `Check Python sources and project metadata` step executes `cli-usereq static-check --prj-base <repository root> >/dev/null` before the build verifications, fails when `cli-usereq` is missing from PATH, treats findings as non-fatal, and redirects the checker cache outside the repository (REQ-347, REQ-348, REQ-349, REQ-350, REQ-351). |
 | 2026-11-30 | 1.68 | Mandated the rounded border style with the double-line header separator for every ASCII box table the program generates, covering rounded corners, `│`/`─` borders, the `╞ ═ ╪ ╡` header separator, and `┬`/`┴`/`├`/`┼`/`┤` inner junctions (REQ-344, REQ-345, REQ-346). |
 | 2026-11-24 | 1.67 | Made the rollback pre-flight version check non-fatal: when the version detection does not identify a current version, rollback now prints an explicit English diagnostic and completes the revert commit without the version restore (REQ-170, REQ-343). |
 | 2026-11-20 | 1.66 | Extended conventional commit aliases with parenthesized module specifiers, so `(<module>) <description>` and `(<module>): <description>` construct the canonical `(<module>):` subject (REQ-339), added the `!` breaking-change marker accepted after the module specifier and without a module (REQ-340, REQ-341), and documented all accepted syntaxes in per-command help (REQ-342). |
@@ -446,6 +447,11 @@ The project provides a Python CLI (`galias` / `g`) that executes curated git ali
 - **REQ-291**: MUST verify Bash syntax of every `scripts/*.sh` file via `bash -n` during pre-release validation.
 - **REQ-292**: MUST verify via `uv run python` that every Python file under `src/` and `tests/` compiles and that `pyproject.toml` parses as TOML.
 - **REQ-293**: MUST verify version consistency across version-managed files by executing the `ver` alias with update checks disabled before test execution.
+- **REQ-347**: MUST execute `cli-usereq static-check --prj-base <PROJECT BASE> >/dev/null` inside the `Check Python sources and project metadata` step after its Python-source validation, with `<PROJECT BASE>` the repository root.
+- **REQ-348**: MUST complete the static source-code check before every release-artifact build and artifact-validation step, keeping it in the initial pre-build validation phase.
+- **REQ-349**: MUST fail the enclosing validation step with the explicit English diagnostic `Required tool 'cli-usereq' was not found in PATH` and non-zero exit when `cli-usereq` is not resolvable in PATH.
+- **REQ-350**: MUST treat the static source-code check as passed whenever `cli-usereq` resolves in PATH, regardless of the static-check exit status.
+- **REQ-351**: MUST redirect the static-checker cache outside the repository during the check and remove at exit a repository `.ruff_cache` created by the run, preserving a pre-existing one.
 - **REQ-294**: MUST validate the artifacts produced in the temporary build directory as exactly one sdist and one wheel matching the `pyproject.toml` name and version, with intact archives, every `src/git_alias/*.py` module, matching metadata, and declared console scripts.
 - **REQ-296**: MUST verify the built wheel installs into an isolated uv environment where `git_alias` modules import and every declared console-script entry point loads.
 - **REQ-297**: MUST run pre-release cleanup through `EXIT`, `INT`, `TERM`, and `HUP` traps and exit non-zero when interrupted, using status `128+<signal number>` when Bash dispatches the signal trap.
@@ -499,7 +505,7 @@ The project provides a Python CLI (`galias` / `g`) that executes curated git ali
 - `forest.py` implements vine-based text tree rendering for git history (`l` alias).
 - `release-pypi.yml` implements manual-or-tag-triggered publication of the available pre-built `dist/` artifacts, GitHub Release publication, and PyPI OIDC Trusted Publishing without executing any distribution build (REQ-113, REQ-313); tag commits contained in `origin/master` or `origin/develop` run the release workflow, and only master-contained tag commits publish to PyPI (REQ-205, REQ-206). Release automation executes on the GitHub Actions Node24 runner generation without Node20 opt-out overrides (REQ-211, REQ-212, REQ-213). `publish-release` is gated only on the `check-branch` job and runs no build-preparatory validation (REQ-228, REQ-229); the workflow never executes `scripts/build.sh` or `scripts/pre-release-check.sh` (REQ-313). Artifact presence and name/version agreement are verified before attestation and publication when artifacts are available, and PyPI receives the unchanged distributions (REQ-194, REQ-315).
 - `scripts/build.sh` implements the release-artifact build flow: prerequisite checks, automatic cleanup of every previous `dist/` release artifact of any version plus `build/` and `src/*.egg-info` (REQ-282, REQ-316, REQ-317), pre-build verification that no previous release artifact survives cleanup (REQ-327), staged `uv build`, artifact verification, installation into `dist/` or into the `--output-dir` directory without any `dist/` access (REQ-326), post-build intermediate removal (REQ-284), and the `--clean`/`--list-artifacts` modes (REQ-280..REQ-288).
-- `scripts/pre-release-check.sh` implements the repository-local release-readiness flow: toolchain and structure checks, syntax checks, lockfile synchronization, version consistency, full pytest execution, `scripts/build.sh --output-dir <temporary directory>` invocation, artifact validation in that directory, and signal-safe cleanup with repository-integrity verification that never touches `dist/` (REQ-217..REQ-227, REQ-288..REQ-300, REQ-323..REQ-326).
+- `scripts/pre-release-check.sh` implements the repository-local release-readiness flow: toolchain and structure checks, syntax checks, lockfile synchronization, static source-code analysis through `cli-usereq`, version consistency, full pytest execution, `scripts/build.sh --output-dir <temporary directory>` invocation, artifact validation in that directory, and signal-safe cleanup with repository-integrity verification that never touches `dist/` (REQ-217..REQ-227, REQ-288..REQ-300, REQ-323..REQ-326, REQ-347..REQ-351).
 - `.gitignore` implements the exclude-all-then-re-include strategy, re-includes root `dist/` release artifacts as versionable files, and excludes nested `dist` directories (REQ-301..REQ-303).
 - No explicit performance optimizations identified.
 
@@ -664,3 +670,8 @@ The project provides a Python CLI (`galias` / `g`) that executes curated git ali
 - **REQ-340** evidence: `src/git_alias/core.py` `_MODULE_SPEC_RE` breaking groups and `_build_conventional_message` marker emission; `tests/test_cmd_conventional.py` breaking-marker construction tests.
 - **REQ-341** evidence: `src/git_alias/core.py` `_build_conventional_message` leading-marker branch resolving `default_commit_module` via `get_config_value`; `tests/test_cmd_conventional.py` leading-marker module-resolution tests.
 - **REQ-342** evidence: `src/git_alias/core.py` `HELP_TEXTS` conventional alias entries documenting the `(<module>)`, `<module>:` prefix, and `!` marker syntaxes; `tests/test_alias_help.py` `test_conventional_alias_help_documents_breaking_marker`.
+- **REQ-347** evidence: `scripts/pre-release-check.sh` `check_static_source_analysis` executing `cli-usereq static-check --prj-base "$REPO_ROOT" >/dev/null`, invoked by `check_python_sources` after the embedded compile step.
+- **REQ-348** evidence: `scripts/pre-release-check.sh` `run_step "Check Python sources and project metadata" check_python_sources` ordered before `Check version consistency`, `Run the full test suite`, and the build-verification steps.
+- **REQ-349** evidence: `scripts/pre-release-check.sh` `check_static_source_analysis` `command -v cli-usereq` guard printing `Required tool 'cli-usereq' was not found in PATH` and returning 1.
+- **REQ-350** evidence: `scripts/pre-release-check.sh` `check_static_source_analysis` unconditional `return 0` after the redirected `cli-usereq` invocation.
+- **REQ-351** evidence: `scripts/pre-release-check.sh` `check_static_source_analysis` `RUFF_CACHE_DIR` redirection below `WORK_DIR`, `record_baseline` `RUFF_CACHE_PREEXISTED` flag, and the flag-gated `.ruff_cache` removal in `cleanup_generated_artifacts`.

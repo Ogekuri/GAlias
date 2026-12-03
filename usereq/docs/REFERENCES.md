@@ -399,7 +399,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 - @return {str} Single-line English confirmation.
 - @satisfies REQ-247, REQ-269, REQ-271
 
-### fn `def execute(args: list[str], paths: dict[str, Path]) -> None` (L1063-1140)
+### fn `def execute(args: list[str], paths: dict[str, Path]) -> None` (L1063-1139)
 - @brief Execute one standalone configuration command.
 - @details O(N) selected-scope processing. Bootstraps the missing global configuration file before every command; help and raw output avoid JSON reads; --print and --info accept one optional colon path restricting the tree; mutations validate fully before exactly one atomic write of the selected scope and print an English confirmation.
 - @param args {list[str]} Command plus operands, or command plus --help.
@@ -453,7 +453,7 @@ width to TREE_INDENT so sibling alignment stays depth-derived (REQ-275).
 |`_assign_confirmation`|fn|priv|978-1007|def _assign_confirmation(parts: list[str], spec: Paramete...|
 |`_overwrite_confirmation`|fn|priv|1008-1025|def _overwrite_confirmation(parts: list[str], spec: Param...|
 |`_unset_confirmation`|fn|priv|1026-1062|def _unset_confirmation(parts: list[str], spec: Parameter,|
-|`execute`|fn|pub|1063-1140|def execute(args: list[str], paths: dict[str, Path]) -> None|
+|`execute`|fn|pub|1063-1139|def execute(args: list[str], paths: dict[str, Path]) -> None|
 
 
 ---
@@ -2948,7 +2948,7 @@ or state.
 - @return {None} Writes English help to stdout.
 - @satisfies DES-009, REQ-016, REQ-192, REQ-243, REQ-250
 
-### fn `def main(argv=None, *, check_updates: bool = True)` (L6176-6280)
+### fn `def main(argv=None, *, check_updates: bool = True)` (L6176-6279)
 - @brief Execute `main` runtime logic for Git-Alias CLI.
 - @details Executes `main` using deterministic CLI control-flow and explicit error propagation.
 Management dispatch: `--ver`/`--version` prints the installed version
@@ -3273,7 +3273,7 @@ remain opaque arguments. O(N) dispatch plus delegated I/O; no migration.
 |`COMMANDS`|var|pub|6032||
 |`print_command_help`|fn|pub|6121-6128|def print_command_help(name, width=None)|
 |`print_all_help`|fn|pub|6135-6155|def print_all_help()|
-|`main`|fn|pub|6176-6280|def main(argv=None, *, check_updates: bool = True)|
+|`main`|fn|pub|6176-6279|def main(argv=None, *, check_updates: bool = True)|
 
 
 ---
@@ -3639,7 +3639,7 @@ rendering stages, and writes normalized lines to the configured output stream.
 - @details Wraps `proc.stdout` iteration to keep generator creation local to `_process`.
 - @return {Iterator[str]} Iterator emitting raw log lines including trailing newlines.
 
-### fn `def run(extra_args: list[str] | None = None) -> None` (L1459-1630)
+### fn `def run(extra_args: list[str] | None = None) -> None` (L1459-1629)
 - @brief Execute the tree visualization command.
 - @details Parses command-line options, configures the visualization engine, and runs the main processing loop. Unrecognized options are passed through to git log.
 - @param extra_args {Optional[List[str]]} CLI arguments from the dispatcher.
@@ -3682,5 +3682,5 @@ rendering stages, and writes normalized lines to the configured output stream.
 |`_write_rendered_line`|fn|priv|1216-1219|def _write_rendered_line(|
 |`_process`|fn|priv|1278-1297|def _process(|
 |`_lines_iter`|fn|priv|1314-1317|def _lines_iter()|
-|`run`|fn|pub|1459-1630|def run(extra_args: list[str] | None = None) -> None|
+|`run`|fn|pub|1459-1629|def run(extra_args: list[str] | None = None) -> None|
 

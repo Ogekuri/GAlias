@@ -20,9 +20,17 @@
 - ID: PROC:pre-release-check
   - Type: Process
   - Parent Process: null
-  - Role: Bash release-readiness script orchestrating toolchain, structure, syntax, dependency-sync, version-consistency, full-test-suite, temporary-directory release-build, and artifact-validation checks with signal-safe cleanup and repository-integrity verification, without any `dist/` access
+  - Role: Bash release-readiness script orchestrating toolchain, structure, syntax, static source-code analysis, dependency-sync, version-consistency, full-test-suite, temporary-directory release-build, and artifact-validation checks with signal-safe cleanup and repository-integrity verification, without any `dist/` access
   - Entrypoint Symbols:
     - `scripts/pre-release-check.sh::<module_body>`
+  - Defining Files:
+    - `scripts/pre-release-check.sh`
+- ID: PROC:cli-usereq
+  - Type: Process
+  - Parent Process: null
+  - Role: External static source-code analysis CLI process spawned by the pre-release-check Python-source validation step
+  - Entrypoint Symbols:
+    - `check_static_source_analysis(...)`
   - Defining Files:
     - `scripts/pre-release-check.sh`
 - ID: PROC:build-sh
@@ -259,11 +267,13 @@
       - External boundary: `git --version` and `uv --version` prerequisite probes executed by `check_tool_version(...)`.
       - `scripts/pre-release-check.sh::validate_repository_structure(...)`: require the git work-tree root, packaging manifests, package entry module, `tests/`, and executable `scripts/build.sh` [`scripts/pre-release-check.sh`]
       - `scripts/pre-release-check.sh::check_shell_syntax(...)`: run `bash -n` on every `scripts/*.sh` file [`scripts/pre-release-check.sh`]
-      - `scripts/pre-release-check.sh::record_baseline(...)`: record `.venv` pre-existence and store the repository-state snapshots enabling cleanup [`scripts/pre-release-check.sh`]
+      - `scripts/pre-release-check.sh::record_baseline(...)`: record `.venv` and `.ruff_cache` pre-existence and store the repository-state snapshots enabling cleanup [`scripts/pre-release-check.sh`]
         - `scripts/pre-release-check.sh::snapshot_tracked_state(...)`: fingerprint tracked-file status and unstaged diff content [`scripts/pre-release-check.sh`]
         - `scripts/pre-release-check.sh::snapshot_untracked_files(...)`: inventory untracked and ignored files outside `.venv` [`scripts/pre-release-check.sh`]
       - External boundary: `uv lock --check` dependency-lock synchronization check.
-      - `scripts/pre-release-check.sh::check_python_sources(...)`: compile `src/` and `tests/` Python files and parse `pyproject.toml` through `uv run python` [`scripts/pre-release-check.sh`]
+      - `scripts/pre-release-check.sh::check_python_sources(...)`: compile `src/` and `tests/` Python files and parse `pyproject.toml` through `uv run python`, then execute the static source-code check [`scripts/pre-release-check.sh`]
+        - `scripts/pre-release-check.sh::check_static_source_analysis(...)`: resolve `cli-usereq` through PATH with the explicit not-found diagnostic, redirect the checker cache below the run-scoped snapshot directory, execute `cli-usereq static-check --prj-base <repository root> >/dev/null`, and succeed regardless of the static-check exit status [`scripts/pre-release-check.sh`]
+          - External boundary: `cli-usereq static-check` source-analysis process spawned with inherited stderr and stdout redirected to `/dev/null`.
       - `scripts/pre-release-check.sh::check_version_consistency(...)`: execute the `ver` alias with update checks disabled through `uv run python` [`scripts/pre-release-check.sh`]
       - External boundary: `uv run pytest` complete unit-test-suite execution.
       - `scripts/pre-release-check.sh::build_release_artifacts(...)`: create the run-scoped temporary build directory and delegate the artifact build to `scripts/build.sh --output-dir <temporary build directory>` [`scripts/pre-release-check.sh`]
@@ -272,14 +282,27 @@
     - `scripts/pre-release-check.sh::on_signal(...)`: record the interruption and exit with `128+<signal number>` [`scripts/pre-release-check.sh`]
     - `scripts/pre-release-check.sh::on_error(...)`: report an unexpected command failure outside `run_step` [`scripts/pre-release-check.sh`]
     - `scripts/pre-release-check.sh::on_exit(...)`: exit trap performing cleanup, integrity verification, exit-status resolution, and the final result line [`scripts/pre-release-check.sh`]
-      - `scripts/pre-release-check.sh::cleanup_generated_artifacts(...)`: remove `build/`, `src/*.egg-info`, `.pytest_cache`, `__pycache__` directories, and a `.venv` created during the run, with the same trap removing the temporary build directory [`scripts/pre-release-check.sh`]
+      - `scripts/pre-release-check.sh::cleanup_generated_artifacts(...)`: remove `build/`, `src/*.egg-info`, `.pytest_cache`, `__pycache__` directories, a `.venv` created during the run, and a `.ruff_cache` created during the run, with the same trap removing the temporary build directory [`scripts/pre-release-check.sh`]
         - `scripts/pre-release-check.sh::remove_generated_path(...)`: remove one generated path unless it holds git-tracked content [`scripts/pre-release-check.sh`]
           - `scripts/pre-release-check.sh::has_tracked_content(...)`: query `git ls-files` for tracked content below a path [`scripts/pre-release-check.sh`]
       - `scripts/pre-release-check.sh::verify_repository_integrity(...)`: fail on remaining build intermediates, changed tracked-file state, or new untracked or ignored files [`scripts/pre-release-check.sh`]
         - `scripts/pre-release-check.sh::snapshot_tracked_state(...)`: fingerprint tracked-file status and unstaged diff content [`scripts/pre-release-check.sh`]
         - `scripts/pre-release-check.sh::snapshot_untracked_files(...)`: inventory untracked and ignored files outside `.venv` [`scripts/pre-release-check.sh`]
 - External Boundaries:
-  - External `git`, `uv`, and `bash` executables; `scripts/build.sh` child process; run-scoped temporary build and snapshot directories; temporary-directory filesystem I/O.
+  - External `git`, `uv`, `bash`, and `cli-usereq` executables; `scripts/build.sh` child process; run-scoped temporary build and snapshot directories; temporary-directory filesystem I/O.
+
+### PROC:cli-usereq
+- Entrypoint(s):
+  - `check_static_source_analysis(...)`: resolve `cli-usereq` through PATH and execute the mandated static-check command line [`scripts/pre-release-check.sh`]
+- Lifecycle/trigger:
+  - Start: `scripts/pre-release-check.sh::check_python_sources(...)` resolves `cli-usereq` through PATH after the Python compile and `pyproject.toml` validation pass.
+  - Stop: synchronous completion of the static-check process; its exit status is intentionally not propagated, so findings never fail the validation step, while a missing `cli-usereq` executable fails the step with the explicit not-found diagnostic.
+  - Threads: no explicit threads detected.
+- Internal Call-Trace Tree:
+  - `check_static_source_analysis(...)`: resolve `cli-usereq` through PATH and execute `cli-usereq static-check --prj-base <repository root> >/dev/null` [`scripts/pre-release-check.sh`]
+    - External boundary: `cli-usereq` executes its configured per-language static checkers with the checker cache redirected below the run-scoped snapshot directory.
+- External Boundaries:
+  - External `cli-usereq` executable and its child checker processes; repository filesystem reads.
 
 ### PROC:build-sh
 - Entrypoint(s):
@@ -460,6 +483,11 @@
   - Mechanism: OS subprocess spawn
   - Endpoint/Channel: process argv plus stdout capture
   - Payload/Data-Shape: `git --version`, `git rev-parse` work-tree queries, `git status --porcelain`, `git diff --binary`, `git hash-object --stdin`, and `git ls-files` argv sequences with textual results
+  - Evidence: `scripts/pre-release-check.sh`
+- EDGE: PROC:pre-release-check -> PROC:cli-usereq
+  - Mechanism: OS subprocess spawn
+  - Endpoint/Channel: process argv `cli-usereq static-check --prj-base <repository root>` with stdout redirected to `/dev/null`, inherited stderr, and the checker cache redirected below the run-scoped snapshot directory
+  - Payload/Data-Shape: repository base path argument; static-check findings discarded and the process exit status intentionally not propagated, while a missing executable fails the spawning step
   - Evidence: `scripts/pre-release-check.sh`
 - EDGE: PROC:pre-release-check -> PROC:build-sh
   - Mechanism: OS subprocess spawn
