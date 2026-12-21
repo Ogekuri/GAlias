@@ -1,6 +1,9 @@
 # Changelog
 
-## [0.53.2](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.2) - 2026-12-03
+## [0.53.3](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.3) - 2026-12-21
+### ⛰️  Features
+- Add .usereq.conf file.
+
 ### 🐛  Bug Fixes
 - resolve all ruff static-check findings in src and tests [useReq] *(core)*
   Apply ruff 0.17 autofixes and manual edits to clear 352 static-check findings.
@@ -11,6 +14,7 @@
 - Remove .pi-usereq.json file.
 
 ### 🚜  Changes
+- run build_script after changelog regeneration [useReq] *(release)*
 - add cli-usereq static source-code pre-flight check [useReq] *(pre-release-check)*
   The Check Python sources and project metadata step now executes
   cli-usereq static-check --prj-base <repository root> >/dev/null after
@@ -1120,7 +1124,7 @@
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
 - \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
-- \[0.53.2\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.2
+- \[0.53.3\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.3
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1175,4 +1179,4 @@
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
 [0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
-[0.53.2]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.2
+[0.53.3]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.3
