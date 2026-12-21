@@ -389,9 +389,10 @@ class ReleaseFlowTest(unittest.TestCase):
     # @details Empty keys MUST skip both steps; configured keys MUST tokenize the
     #          command line into argv and run from the repository root, with the
     #          pre-release check script before the version update and the build
-    #          hook after the version update.
+    #          hook after changelog regeneration and temporary tag deletion,
+    #          before staging outputs for the release-commit amend.
     # @param self {ReleaseFlowTest} Isolated test instance.
-    # @return {None} Assert REQ-166, REQ-167, REQ-318, and REQ-319 ordering.
+    # @return {None} Assert REQ-026, REQ-166, REQ-167, REQ-318, and REQ-319 ordering.
     def test_release_script_hooks_follow_configuration(self):
         cases = (
             ("", "", False),
@@ -433,11 +434,22 @@ class ReleaseFlowTest(unittest.TestCase):
                         steps.index("update versions"),
                     )
                     self.assertLess(
-                        steps.index("update versions"), steps.index("run build script")
+                        steps.index("regenerate changelog"),
+                        steps.index("delete temporary changelog tag"),
                     )
                     self.assertLess(
-                        steps.index("run build script"), steps.index("stage files")
+                        steps.index("delete temporary changelog tag"),
+                        steps.index("run build script"),
                     )
+                    self.assertLess(
+                        steps.index("run build script"),
+                        steps.index("stage changelog and build outputs"),
+                    )
+                    self.assertLess(
+                        steps.index("stage changelog and build outputs"),
+                        steps.index("amend release commit"),
+                    )
+                    self.assertNotIn("stage changelog", steps)
                     self.assertEqual(
                         executed,
                         [
@@ -446,7 +458,58 @@ class ReleaseFlowTest(unittest.TestCase):
                         ],
                     )
                 else:
+                    self.assertIn("stage changelog", steps)
+                    self.assertNotIn("stage changelog and build outputs", steps)
                     self.assertEqual(executed, [])
+
+    ## @brief Verify a failing build script aborts before the release-commit amend.
+    # @details Uses the real step wrapper so the failure conversion is asserted;
+    #          the release-commit amend, branch integration, final tag, and push
+    #          must not execute when `build_script` exits non-zero.
+    # @param self {ReleaseFlowTest} Isolated test instance.
+    # @return {None} Assert REQ-168 fail-fast semantics.
+    def test_failing_build_script_aborts_before_amend(self):
+        failure = subprocess.CalledProcessError(
+            1, ["scripts/build.sh"], stderr=b"build failed"
+        )
+        core.CONFIG["pre_release_check"] = ""
+        core.CONFIG["build_script"] = "scripts/build.sh"
+        git_calls = []
+
+        def record_git(args, **_kwargs):
+            git_calls.append(list(args))
+
+        with (
+            mock.patch.object(
+                core,
+                "_ensure_release_prerequisites",
+                return_value={"master": "master", "develop": "develop", "work": "work"},
+            ),
+            mock.patch.object(core, "get_version_rules", return_value=[("README.md", "x")]),
+            mock.patch.object(core, "get_git_root", return_value=Path("/synthetic")),
+            mock.patch.object(core, "_determine_canonical_version", return_value="1.2.3"),
+            mock.patch.object(core, "_bump_semver_version", return_value="1.2.4"),
+            mock.patch.object(core, "cmd_chver"),
+            mock.patch.object(core, "_create_release_commit_for_flow"),
+            mock.patch.object(core, "cmd_tg") as cmd_tg,
+            mock.patch.object(core, "cmd_changelog"),
+            mock.patch.object(core, "cmd_co") as cmd_co,
+            mock.patch.object(core, "cmd_me") as cmd_me,
+            mock.patch.object(core, "_push_release_refs") as push_refs,
+            mock.patch.object(core, "run_git_cmd", side_effect=record_git),
+            mock.patch.object(
+                core, "run_command", side_effect=core.CommandExecutionError(failure)
+            ),
+            self.assertRaises(core.ReleaseError) as raised,
+        ):
+            core._execute_release_flow("patch")
+        self.assertIn("run build script", str(raised.exception))
+        self.assertIn("build failed", str(raised.exception))
+        self.assertNotIn(["commit", "--amend", "--no-edit"], git_calls)
+        self.assertEqual(cmd_tg.call_count, 1)
+        cmd_co.assert_not_called()
+        cmd_me.assert_not_called()
+        push_refs.assert_not_called()
 
     ## @brief Verify a failing pre-release check aborts the release before the version update.
     # @details Uses the real step wrapper so the failure conversion is asserted;

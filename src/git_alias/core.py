@@ -1135,8 +1135,8 @@ HELP_TEXTS = {
     "lsi": "List ignored files using git ls-files. Options: --include-all (show all, skip default directory filter).",
     "lsa": "List untracked files using git ls-files.",
     "lt": "Print tags with containing branches.",
-    "major": "Release a new major version from the work branch. Options: --include-patch, --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: build_script runs after the version update and before the release commit; pre_release_check runs first; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
-    "minor": "Release a new minor version from the work branch. Options: --include-patch, --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: build_script runs after the version update and before the release commit; pre_release_check runs first; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
+    "major": "Release a new major version from the work branch. Options: --include-patch, --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: pre_release_check runs first; build_script runs after changelog regeneration and before the release-commit amend; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
+    "minor": "Release a new minor version from the work branch. Options: --include-patch, --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: pre_release_check runs first; build_script runs after changelog regeneration and before the release-commit amend; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
     "new": "Conventional commit new(<module>): <description>. Input: '(<module>) <description>', '(<module>)!: <description>', '<module>: <description>', or '<description>' (uses default_commit_module; '!' marks a breaking change).",
     "o": "Print a verbose overview with status, branch distances, active worktrees, and a qualitative ASCII topology tree.",
     "implement": "Conventional commit implement(<module>): <description>. Input: '(<module>) <description>', '(<module>)!: <description>', '<module>: <description>', or '<description>' (uses default_commit_module; '!' marks a breaking change).",
@@ -1153,7 +1153,7 @@ HELP_TEXTS = {
     "pl": "Pull (fetch + merge FETCH_HEAD) from origin on current branch.",
     "pt": "Push all new tags to origin.",
     "pu": "Push current branch to origin (add upstream (tracking) reference for pull).",
-    "patch": "Release a new patch version from the work branch with the same master integration used by major/minor. Options: --include-patch (auto-included), --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: build_script runs after the version update and before the release commit; pre_release_check runs first; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
+    "patch": "Release a new patch version from the work branch with the same master integration used by major/minor. Options: --include-patch (auto-included), --dev/--develop (limit the release to the configured develop branch: merge work into develop, tag there, and atomically push develop with the release tag only; master stays unchanged), build_script and pre_release_check (local .galias.conf keys: pre_release_check runs first; build_script runs after changelog regeneration and before the release-commit amend; both abort the release on a non-zero exit and are skipped when empty). Alternatively use --resume alone or with --dev/--develop to validate and publish an already prepared local release without bumping, amending, or recreating its tag; completed publication is a no-op. Note: here --dev/--develop mean develop-scoped release, not the --upgrade GitHub-install option.",
     "ra": "Remove all staged files and return them to the working tree (inverse of aa).",
     "rf": "Print the HEAD reference log (git reflog).",
     "rmloc": "Remove changed files from the working tree.",
@@ -3186,14 +3186,15 @@ def _resume_release_flow(level, dev_release=False):
 #          before the release-prerequisites gate and the version update, so the
 #          complete pre-build check phase observes the repository exactly as the
 #          command received it (REQ-319, REQ-334); a non-empty `build_script` runs
-#          after the version update and before the release-version commit so build
-#          artifacts are staged by `git add --all` and included in that commit.
+#          after changelog regeneration and before staging outputs for the
+#          release-commit amend so `CHANGELOG.md` and build artifacts are staged
+#          by `git add --all` and included in the final release commit
+#          (REQ-026, REQ-167).
 #          Both execute through `run_command(...)` without shell, with repository
-#          root as CWD and inherited stdio; a non-zero exit aborts the release with
-#          non-zero status before any staging, commit, tag, merge, push, or
-#          version-file write, leaving the repository unmodified because the whole
-#          pre-build check phase mutates no release state (REQ-168, REQ-320,
-#          REQ-335, REQ-336).
+#          root as CWD and inherited stdio; a non-zero exit from `pre_release_check`
+#          aborts before any mutation (REQ-320, REQ-335, REQ-336), while a non-zero
+#          exit from `build_script` aborts before the release-commit amend, branch
+#          integration, final tag, or push (REQ-168).
 #          The temporary changelog tag is deleted before integration. The definitive
 #          tag is prepared before any push; final publication is atomic and tag-scoped.
 #          Complexity: O(F + C) version-file and changelog traversal plus Git operations.
@@ -3233,12 +3234,6 @@ def _execute_release_flow(level, changelog_args=None, dev_release=False):
     release_message = f"release: Release version {target_version}"
     release_tag = f"v{target_version}"
     _run_release_step(level, "update versions", lambda: cmd_chver([target_version]))
-    if build_script:
-        _run_release_step(
-            level,
-            "run build script",
-            lambda: run_command(list(build_script), cwd=root),
-        )
     _run_release_step(level, "stage files", lambda: run_git_cmd(["add", "--all"]))
     _run_release_step(
         level,
@@ -3258,9 +3253,21 @@ def _execute_release_flow(level, changelog_args=None, dev_release=False):
         "delete temporary changelog tag",
         lambda: run_git_cmd(["tag", "--delete", release_tag]),
     )
-    _run_release_step(
-        level, "stage changelog", lambda: run_git_cmd(["add", "CHANGELOG.md"])
-    )
+    if build_script:
+        _run_release_step(
+            level,
+            "run build script",
+            lambda: run_command(list(build_script), cwd=root),
+        )
+        _run_release_step(
+            level,
+            "stage changelog and build outputs",
+            lambda: run_git_cmd(["add", "--all"]),
+        )
+    else:
+        _run_release_step(
+            level, "stage changelog", lambda: run_git_cmd(["add", "CHANGELOG.md"])
+        )
     _run_release_step(
         level,
         "amend release commit",
