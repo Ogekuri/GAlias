@@ -2,6 +2,8 @@
 # @details HDT levels: parsing/push helper -> resume orchestration -> CLI dispatch.
 # All Git, filesystem discovery, version detection, and checkout dependencies are mocked.
 
+import contextlib
+import io
 import subprocess
 import unittest
 from pathlib import Path
@@ -35,6 +37,7 @@ class ReleaseResumeTest(unittest.TestCase):
             ("cat-file", "-t", "tag-object"): "tag",
             ("rev-parse", "--verify", "refs/tags/v1.3.0^{commit}"): "commit",
             ("remote", "get-url", "--push", "--all", "origin"): "/synthetic/publish.git",
+            ("remote",): "origin",
             "remote": "old refs/heads/develop\nold refs/heads/master",
         }
 
@@ -66,6 +69,8 @@ class ReleaseResumeTest(unittest.TestCase):
         self.ancestor_mock = self.enterContext(
             mock.patch.object(core, "_is_commit_ancestor", return_value=True)
         )
+        ## @brief Configured origin tracks both release branches by default (REQ-359 applies).
+        self.enterContext(mock.patch.object(core, "_remote_branch_exists", return_value=True))
         self.push_mock = self.enterContext(mock.patch.object(core, "_push_release_refs"))
         self.checkout_mock = self.enterContext(mock.patch.object(core, "cmd_co"))
         for symbol in ("cmd_chver", "cmd_tg", "cmd_changelog", "_execute_commit", "run_command", "cmd_me"):
@@ -350,6 +355,43 @@ class ReleaseResumeTest(unittest.TestCase):
         with mock.patch.object(core, "_resume_release_flow", side_effect=RuntimeError("offline")), self.assertRaises(SystemExit) as error:
             core.cmd_minor(["--resume"])
         self.assertEqual(error.exception.code, 1)
+
+    ## @brief Skip the remote queries and every push when origin tracks no release branch.
+    # @details REQ-359: an unconfigured `origin`, or one without the configured branches,
+    #          keeps the prepared release local in both scopes; the REQ-358 notice replaces
+    #          the pushes, no push URL or identity query runs, and the work checkout is
+    #          restored. Drives the real `_origin_tracks_release_branches` predicate.
+    # @param self {ReleaseResumeTest} Isolated test instance.
+    # @return {None} Assert REQ-358 and REQ-359 local recovery.
+    def test_resume_without_remote_skips_publication(self):
+        cases = [("unconfigured origin", "", True), ("untracked branches", "origin", False)]
+        for label, remotes, tracked in cases:
+            for dev_release in (False, True):
+                with self.subTest(label=label, dev_release=dev_release):
+                    self.push_mock.reset_mock()
+                    self.checkout_mock.reset_mock()
+                    self.git_mock.reset_mock()
+                    self.branch_mock.return_value = "develop" if dev_release else "master"
+                    self.responses[("remote",)] = remotes
+                    buffer = io.StringIO()
+                    with mock.patch.object(
+                        core, "_remote_branch_exists", return_value=tracked
+                    ), contextlib.redirect_stdout(buffer):
+                        core._resume_release_flow("minor", dev_release=dev_release)
+                    self.push_mock.assert_not_called()
+                    git_calls = [call.args[0] for call in self.git_mock.call_args_list]
+                    self.assertFalse(any(args[:2] == ["remote", "get-url"] for args in git_calls))
+                    self.assertFalse(any(args[0] == "ls-remote" for args in git_calls))
+                    self.checkout_mock.assert_called_once_with(["work"])
+                    self.assertEqual(buffer.getvalue().count("Remote publication skipped"), 1)
+                    self.assertIn(
+                        "--- [release:minor] Remote publication skipped: "
+                        "origin has no develop or master remote-tracking branch ---",
+                        buffer.getvalue(),
+                    )
+                    self.assertIn(
+                        "Release 1.3.0 publication completed successfully.", buffer.getvalue()
+                    )
 
 
 if __name__ == "__main__":

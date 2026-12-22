@@ -11,6 +11,10 @@ from git_alias import core
 class ReleaseFlowTest(unittest.TestCase):
     def setUp(self):
         core.CONFIG.update(core.DEFAULT_CONFIG)
+        # Publication applies by default here; the remote-less scenarios (REQ-357) live in test_release_without_remote.py.
+        self.enterContext(
+            mock.patch.object(core, "_origin_tracks_release_branches", return_value=True)
+        )
 
     ## @brief Verify default patch publication selects the unified master flow.
     # @details Record orchestration only; Git operations remain mocked.
@@ -562,7 +566,7 @@ class ReleaseFlowTest(unittest.TestCase):
             ):
                 action()
 
-        def record_gate():
+        def record_gate(*_args, **_kwargs):
             events.append("gate:_ensure_release_prerequisites")
             return {"master": "master", "develop": "develop", "work": "work"}
 

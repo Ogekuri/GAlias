@@ -10,1371 +10,657 @@
         └── forest.py
 ```
 
-# __init__.py | Python | 13L | 0 symbols | 1 imports | 7 comments
-> Path: `src/git_alias/__init__.py`
+## `src/git_alias/__init__.py` (Python, 13L, 0 symbols)
+> Imports: `.core import main`
 
-## Imports
-```
-from .core import main
-```
+## `src/git_alias/__main__.py` (Python, 11L, 0 symbols)
+> Imports: `sys`, `.core import main`
 
+## `src/git_alias/configuration.py` (Python, 1139L, 42 symbols)
+> Imports: `copy`, `json`, `os`, `re`, `sys`, `tempfile`, `dataclasses import dataclass, field`, `pathlib import Path`, `typing import Any`
 
----
+| Symbol | Kind | Vis | Lines | Brief | Satisfies |
+|---|---|---|---|---|---|
+|`Parameter`|class|pub|22-51|Describe one configurable field or container.|REQ-242, REQ-251|
+|`RULE`|var|pub|54|Version-rule element schema with canonical object fields.||
+|`SCHEMA`|var|pub|70|Canonical ordered schema for every persisted configuration field.|DES-006, DES-010, REQ-186, REQ-191, REQ-192, REQ-242|
+|`TYPE_LABELS`|var|pub|126|Display labels for schema types used by parameter discovery output.|REQ-251|
+|`COMMAND_HELP`|var|pub|131|Management command syntax and descriptions used by both help paths.|REQ-243, REQ-252|
+|`defaults`|fn|pub|177-188|Shared input instructions appended to configuration command help.|REQ-244, REQ-247, REQ-252, REQ-242, REQ-246|
+|`resolve_path`|fn|pub|189-214|Resolve a colon path against the schema without filesystem I/O.|REQ-244, REQ-248, REQ-267, REQ-268|
+|`validate`|fn|pub|215-259|Validate and copy a canonical JSON value.|REQ-207, REQ-245, REQ-248|
+|`parse_value`|fn|pub|260-278|Decode one CLI value using the selected field type.|REQ-245, REQ-248, REQ-252|
+|`read_scope`|fn|pub|279-301|Read one scope without creating files or inserting defaults.|DES-006, REQ-015, REQ-097, REQ-248|
+|`write_scope`|fn|pub|302-329|Atomically replace one validated configuration file.|REQ-014, REQ-097, REQ-253, REQ-254, REQ-272|
+|`descend`|fn|pub|330-346|Traverse existing JSON fields, indices, and map keys.|REQ-244, REQ-246, REQ-248, REQ-268|
+|`change_scope`|fn|pub|347-388|Compute a validated scope replacement without writing.|REQ-245, REQ-247, REQ-248, REQ-269, REQ-270|
+|`_array_index`|fn|priv|389-414|Resolve one array index token with a strict bounds check.|REQ-270|
+|`_mutate_array`|fn|priv|415-457|Append or insert one validated item into an array parameter.|REQ-265, REQ-266|
+|`_split_set_target`|fn|priv|458-475|Split reserved append and insert tokens off a --set path.|REQ-265, REQ-266|
+|`_bootstrap_global`|fn|priv|476-490|Create the global configuration file with defaults when missing.|REQ-272|
+|`_scalar_text`|fn|priv|491-509|Render one value as JSON-style display text.|REQ-250, REQ-274|
+|`_default_note`|fn|priv|510-523|Build the default or custom annotation for one value.|REQ-258|
+|`_is_section`|fn|priv|524-532|Report whether a schema node renders as a named section.||
+|`table`|fn|pub|533-562|Render a rectangular box-drawing table with rounded borders.|REQ-250, REQ-251, REQ-259, REQ-260, REQ-261, REQ-264, REQ-344, REQ-345, REQ-346|
+|`_type_label`|fn|priv|563-572|Resolve the flat discovery label for one schema node.|REQ-251|
+|`_params_type_label`|fn|priv|573-594|Resolve the constrained type label used by --info headers.|REQ-263|
+|`_command_arg`|fn|priv|595-613|Render one example value as a shell-safe command argument.|REQ-252, REQ-263, REQ-264|
+|`TREE_INDENT`|var|pub|618|Fixed four-character indentation unit of one tree depth level.|REQ-275|
+|`TREE_CONTINUATION`|var|pub|624|Continuation prefix rendered below a non-last tree node.|REQ-275|
+|`TREE_BRANCH`|var|pub|628|Connector prefix of a tree node followed by siblings.|REQ-277, REQ-279|
+|`TREE_LAST_BRANCH`|var|pub|632|Connector prefix of the last tree node among its siblings.|REQ-277, REQ-279|
+|`_tree_prefix`|fn|priv|635-651|Resolve the branch and child prefixes of one tree node.|REQ-275, REQ-276|
+|`_append_metadata`|fn|priv|652-673|Append parameter metadata as fixed-depth tree children.|REQ-276, REQ-277|
+|`_values_array`|fn|priv|674-708|Append the --print rendering of one array parameter.|REQ-250, REQ-260, REQ-261, REQ-262, REQ-276, REQ-278|
+|`_values_map`|fn|priv|709-733|Append the --print rendering of one dynamic map parameter.|REQ-250, REQ-259, REQ-262, REQ-276, REQ-278|
+|`_values_node`|fn|priv|734-780|Append the --print rendering of one configuration node.|REQ-250, REQ-257, REQ-258, REQ-259, REQ-275, REQ-276, REQ-278, REQ-279|
+|`render_values_tree`|fn|pub|781-816|Render the effective configuration as an annotated box tree.|DES-009, REQ-250, REQ-257, REQ-258, REQ-259, REQ-260, REQ-261, REQ-262, REQ-275, REQ-276, REQ-278, REQ-279|
+|`_params_node`|fn|priv|817-887|Append the --info documentation rendering of one node.|REQ-251, REQ-263, REQ-264, REQ-275, REQ-276, REQ-277, REQ-278, REQ-279|
+|`_params_array`|fn|priv|888-933|Append the --info documentation of one array parameter.|REQ-251, REQ-264, REQ-277, REQ-278|
+|`render_params_tree`|fn|pub|934-957|Render the schema-derived `--info` parameter documentation tree.|REQ-251, REQ-263, REQ-264, REQ-275, REQ-277, REQ-278, REQ-279|
+|`print_raw`|fn|pub|958-977|Emit exact stored bytes with identification on stderr only.|REQ-097, REQ-249, REQ-274|
+|`_assign_confirmation`|fn|priv|978-1007|Build the English confirmation line for one --set mutation.|REQ-245, REQ-267, REQ-271|
+|`_overwrite_confirmation`|fn|priv|1008-1025|Build the confirmation for a whole array or map overwrite.|REQ-271|
+|`_unset_confirmation`|fn|priv|1026-1062|Build the English confirmation line for one --unset mutation.|REQ-247, REQ-269, REQ-271|
+|`execute`|fn|pub|1063-1139|Execute one standalone configuration command.|REQ-014, REQ-243, REQ-245, REQ-246, REQ-247, REQ-248, REQ-250, REQ-251, REQ-253, REQ-265, REQ-266, REQ-267, REQ-268, REQ-269, REQ-271, REQ-272|
 
-# __main__.py | Python | 11L | 0 symbols | 2 imports | 5 comments
-> Path: `src/git_alias/__main__.py`
+## `src/git_alias/core.py` (Python, 6378L, 305 symbols)
+> Imports: `argparse`, `importlib`, `json`, `os`, `re`, `shlex`, `shutil`, `subprocess`, `sys`, `collections import defaultdict`, `dataclasses import dataclass`, `datetime import datetime`, `pathlib import Path`, `typing import Any`, `urllib.error import HTTPError, URLError`, `urllib.parse import urlparse`, `urllib.request import Request, urlopen`, `git_alias import configuration`, `git_alias import forest`
 
-## Imports
-```
-import sys
-from .core import main
-```
+| Symbol | Kind | Vis | Lines | Brief | Satisfies |
+|---|---|---|---|---|---|
+|`CONFIG_FILENAME`|var|pub|34|Repository-local configuration filename resolved from repository root.|DES-006, DES-009, REQ-014, REQ-017|
+|`GLOBAL_CONFIG_DIRECTORY`|var|pub|40|Global configuration directory under `$HOME`.|CTN-003, DES-006, REQ-186|
+|`GLOBAL_CONFIG_FILENAME`|var|pub|42|Constant `GLOBAL_CONFIG_FILENAME` used by CLI runtime paths and policies.||
+|`UV_TOOL_NAME`|var|pub|49|Astral uv tool and distribution name for self-management flows.|REQ-001, REQ-002, REQ-136|
+|`PYPI_PROJECT_NAME`|var|pub|57|PyPI project name sourcing update checks and self-upgrade installs.|REQ-001, REQ-124, REQ-199|
+|`PYPI_LATEST_VERSION_API`|var|pub|63|PyPI JSON API endpoint resolving the latest published version.|REQ-124, REQ-199|
+|`GITHUB_REPOSITORY`|var|pub|69|Upstream GitHub repository hosting intermediate and test releases.|REQ-201, REQ-202, REQ-204|
+|`GITHUB_LATEST_RELEASE_API`|var|pub|78|GitHub latest-release API endpoint for version reporting and upgrade tag resolution.|REQ-202, REQ-204, REQ-208, REQ-199|
+|`GITHUB_UPGRADE_SOURCE`|var|pub|87|Git source specifier base for GitHub-sourced self-upgrades.|REQ-201, REQ-209|
+|`UV_TOOL_UPGRADE_COMMAND`|var|pub|96|Self-upgrade command installing the latest PyPI release.|REQ-001, REQ-199, REQ-236|
+|`UV_TOOL_UPGRADE_RESOLVER_OPTIONS`|var|pub|121|Resolver options forcing uv to install the latest PyPI release.|REQ-001|
+|`UV_TOOL_FORCE_UPGRADE_OPTIONS`|var|pub|130|Forcing options appended to `uv tool install` for forced self-upgrades.|REQ-236, REQ-237|
+|`UV_TOOL_UNINSTALL_COMMAND`|var|pub|132|Constant `UV_TOOL_UNINSTALL_COMMAND` used by CLI runtime paths and policies.||
+|`VERSION_CHECK_CACHE_FILE`|var|pub|135|Constant `VERSION_CHECK_CACHE_FILE` used by CLI runtime paths and policies.||
+|`VERSION_CHECK_IDLE_DELAY_SECONDS`|var|pub|142|Constant `VERSION_CHECK_IDLE_DELAY_SECONDS` used by CLI runtime paths and policies.||
+|`VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS`|var|pub|144|Constant `VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS` used by CLI runtime paths and policies.||
+|`VERSION_CHECK_TIMEOUT_SECONDS`|var|pub|146|Constant `VERSION_CHECK_TIMEOUT_SECONDS` used by CLI runtime paths and policies.||
+|`VERSION_AVAILABLE_COLOR`|var|pub|148|Constant `VERSION_AVAILABLE_COLOR` used by CLI runtime paths and policies.||
+|`VERSION_ERROR_COLOR`|var|pub|150|Constant `VERSION_ERROR_COLOR` used by CLI runtime paths and policies.||
+|`ANSI_COLOR_RESET`|var|pub|152|Constant `ANSI_COLOR_RESET` used by CLI runtime paths and policies.||
+|`VERSION_REPORT_LABEL_WIDTH`|var|pub|160|Label field width aligning the `--ver`/`--version` report colon separator.|REQ-241|
+|`DEFAULT_VER_RULES`|var|pub|164|Constant `DEFAULT_VER_RULES` used by CLI runtime paths and policies.||
+|`VERSION_CLEANUP_REGEXES`|var|pub|171|Constant `VERSION_CLEANUP_REGEXES` used by CLI runtime paths and policies.||
+|`VERSION_CLEANUP_PATTERNS`|var|pub|182|Constant `VERSION_CLEANUP_PATTERNS` used by CLI runtime paths and policies.||
+|`ANSI_ESCAPE_RE`|var|pub|183|||
+|`DEFAULT_GP_COMMAND`|var|pub|189|Constant `DEFAULT_GP_COMMAND` used by CLI runtime paths and policies.|REQ-191|
+|`DEFAULT_GR_COMMAND`|var|pub|194|Constant `DEFAULT_GR_COMMAND` used by CLI runtime paths and policies.|REQ-191|
+|`GIT_DIFFTOOL_COMMAND`|var|pub|199|Constant `GIT_DIFFTOOL_COMMAND` used by CLI runtime paths and policies.||
+|`DEFAULT_CONFIG`|var|pub|205|Constant `DEFAULT_CONFIG` used by CLI runtime paths and policies.|REQ-191, REQ-192, REQ-242, REQ-253|
+|`CONFIG`|var|pub|209|Constant `CONFIG` used by CLI runtime paths and policies.||
+|`BRANCH_KEYS`|var|pub|212|Constant `BRANCH_KEYS` used by CLI runtime paths and policies.||
+|`LOCAL_CONFIG_KEYS`|var|pub|214|Constant `LOCAL_CONFIG_KEYS` used by CLI runtime paths and policies.||
+|`GLOBAL_CONFIG_KEYS`|var|pub|218|Constant `GLOBAL_CONFIG_KEYS` used by CLI runtime paths and policies.|REQ-186, REQ-192, REQ-242|
+|`MANAGEMENT_HELP`|var|pub|221|Constant `MANAGEMENT_HELP` used by CLI runtime paths and policies.||
+|`get_config_value`|fn|pub|234-237|Execute `get_config_value` runtime logic for Git-Alias CLI.||
+|`get_branch`|fn|pub|242-247|Execute `get_branch` runtime logic for Git-Alias CLI.||
+|`get_editor`|fn|pub|251-254|Execute `get_editor` runtime logic for Git-Alias CLI.||
+|`_load_config_rules`|fn|priv|263-288|Load rule pairs from the active configuration for a rule-bearing config key.|REQ-162, REQ-207|
+|`get_version_rules`|fn|pub|292-295|Execute `get_version_rules` runtime logic for Git-Alias CLI.||
+|`get_cli_version`|fn|pub|299-310|Execute `get_cli_version` runtime logic for Git-Alias CLI.||
+|`_normalize_semver_text`|fn|priv|315-321|Execute `_normalize_semver_text` runtime logic for Git-Alias CLI.||
+|`_format_version_report_line`|fn|priv|334-337|Format one `--ver`/`--version` report line with an aligned label column.|REQ-241|
+|`_print_update_available_warning`|fn|priv|346-348|Emit the standardized bright-green update warning for newer available versions.||
+|`_print_update_check_error`|fn|priv|366-372|Emit a standardized bright-red update-check error message.||
+|`_resolve_release_api_url`|fn|priv|379-383|Resolve the fixed PyPI JSON API URL for update checks.|REQ-124|
+|`_fetch_pypi_latest_version`|fn|priv|398-399|Fetch the latest PyPI release version for the self-upgrade requirement.|REQ-001, REQ-124, REQ-199|
+|`_coerce_unix_timestamp`|fn|priv|430-435|Coerce candidate JSON timestamp values into unix-second integers.||
+|`_write_version_check_state`|fn|priv|444-447|Persist update-check idle-time cache state to JSON file.|REQ-126, REQ-131, REQ-136, REQ-137|
+|`_write_version_check_error_state`|fn|priv|482-484|Persist the canonical extended idle-time state for version-check errors.|REQ-130, REQ-131, REQ-137|
+|`check_for_newer_version`|fn|pub|508-512|Execute `check_for_newer_version` runtime logic for Git-Alias CLI.|REQ-123, REQ-124, REQ-126, REQ-127, REQ-129, REQ-130, REQ-131, REQ-137, REQ-199|
+|`_build_github_upgrade_command`|fn|priv|643-656|Build the uv argv installing the newest GitHub release tag.|REQ-209, REQ-237, REQ-201|
+|`_github_failure_reason`|fn|priv|672-693|Compose a non-empty English failure reason for an intercepted GitHub fetch exception.|REQ-231|
+|`_fetch_github_release_tag_with_reason`|fn|priv|711-712|Fetch the raw latest GitHub release tag together with its failure reason.|REQ-208, REQ-231|
+|`_fetch_github_latest_release_tag`|fn|priv|759-760|Fetch the raw latest GitHub release tag name for upgrade ref selection.|REQ-208, REQ-127, REQ-231|
+|`_fetch_github_latest_version`|fn|priv|787-788|Fetch the latest GitHub release version together with its failure reason.|REQ-202, REQ-204, REQ-230, REQ-231|
+|`get_git_root`|fn|pub|821-844|Resolve the repository root or the current-directory fallback.|DES-001, DES-002, DES-008, PRJ-001, REQ-031, REQ-037, REQ-255|
+|`get_config_path`|fn|pub|849-853|Execute `get_config_path` runtime logic for Git-Alias CLI.||
+|`get_global_config_path`|fn|pub|858-862|Execute `get_global_config_path` runtime logic for Git-Alias CLI.||
+|`_read_config_object`|fn|priv|867-885|Execute `_read_config_object` runtime logic for Git-Alias CLI.||
+|`_apply_config_values`|fn|priv|893-907|Apply schema-validated values to the flat alias configuration.|DES-006, REQ-097, REQ-188, REQ-190, REQ-242|
+|`load_cli_config`|fn|pub|913-925|Execute `load_cli_config` runtime logic for Git-Alias CLI.||
+|`_parse_config_command_parts`|fn|priv|935-946|Parse one configured launcher command line into argv tokens.|REQ-156, REQ-159|
+|`_find_windows_shell_script_path`|fn|priv|955-978|Resolve non-PATHEXT Windows shell-script launcher paths.|CTN-002|
+|`_resolve_windows_shell_command_prefix`|fn|priv|988-997|Resolve a runnable Windows shell-script launcher prefix.|CTN-002|
+|`_validated_config_command_parts`|fn|priv|1008-1021|Validate configured launcher executable availability.|CTN-002, REQ-157, REQ-159|
+|`_is_graphical_environment`|fn|priv|1029-1034|Detect whether the current execution environment is graphical.|REQ-187|
+|`_environment_config_command_parts`|fn|priv|1047-1048|Resolve the environment-selected variant of a paired external command.|REQ-186, REQ-187, REQ-188|
+|`_editor_base_command`|fn|priv|1066-1071|Resolve the editor launcher command after executable validation.|REQ-156, REQ-157, REQ-159, REQ-187|
+|`run_editor_command`|fn|pub|1078-1081|Execute `run_editor_command` runtime logic for Git-Alias CLI.|REQ-158, REQ-159|
+|`_config_command_parts`|fn|priv|1092-1095|Resolve configured graph launcher command parts after validation.|REQ-156, REQ-157, REQ-159, REQ-187|
+|`HELP_TEXTS`|var|pub|1098|Constant `HELP_TEXTS` used by CLI runtime paths and policies.||
+|`RESET_HELP_COMMANDS`|var|pub|1265|Constant `RESET_HELP_COMMANDS` used by CLI runtime paths and policies.||
+|`LSI_DEFAULT_EXCLUDED_DIRS`|var|pub|1271|Default directory/file names excluded from `lsi` output.|REQ-120|
+|`LSI_DEFAULT_EXCLUDED_DIR_SUFFIXES`|var|pub|1308|Default directory-name suffixes excluded from `lsi` output.|REQ-122|
+|`_to_args`|fn|priv|1315-1318|Execute `_to_args` runtime logic for Git-Alias CLI.||
+|`CommandExecutionError`|class|pub|1321-1362|Class `CommandExecutionError` models a typed runtime container/error boundary.||
+|`CommandExecutionError.__init__`|fn|priv|1326-1333|Execute `__init__` runtime logic for Git-Alias CLI.||
+|`CommandExecutionError._format_message`|fn|priv|1337-1347|Execute `_format_message` runtime logic for Git-Alias CLI.||
+|`CommandExecutionError._decode_stream`|fn|priv|1352-1362|Execute `_decode_stream` runtime logic for Git-Alias CLI.||
+|`_run_checked`|fn|priv|1377-1393|Execute `_run_checked` runtime logic for Git-Alias CLI.|REQ-185|
+|`VersionDetectionError`|class|pub|1396-1399|Class `VersionDetectionError` models a typed runtime container/error boundary.||
+|`ReleaseError`|class|pub|1402-1405|Class `ReleaseError` models a typed runtime container/error boundary.||
+|`run_git_cmd`|fn|pub|1413-1417|Execute `run_git_cmd` runtime logic for Git-Alias CLI.||
+|`capture_git_output`|fn|pub|1423-1429|Execute `capture_git_output` runtime logic for Git-Alias CLI.||
+|`run_command`|fn|pub|1435-1438|Execute `run_command` runtime logic for Git-Alias CLI.||
+|`run_git_text`|fn|pub|1445-1462|Execute `run_git_text` runtime logic for Git-Alias CLI.||
+|`run_shell`|fn|pub|1468-1471|Execute `run_shell` runtime logic for Git-Alias CLI.||
+|`_git_status_lines`|fn|priv|1475-1487|Execute `_git_status_lines` runtime logic for Git-Alias CLI.||
+|`has_unstaged_changes`|fn|pub|1492-1503|Execute `has_unstaged_changes` runtime logic for Git-Alias CLI.||
+|`has_staged_changes`|fn|pub|1508-1517|Execute `has_staged_changes` runtime logic for Git-Alias CLI.||
+|`WIP_MESSAGE_RE`|var|pub|1523|Constant `WIP_MESSAGE_RE` used by CLI runtime paths and policies.||
+|`_refresh_remote_refs`|fn|priv|1538-1550|Refresh remote-tracking references for the configured `origin` remote.|REQ-020|
+|`_branch_remote_divergence`|fn|priv|1556-1576|Execute `_branch_remote_divergence` runtime logic for Git-Alias CLI.||
+|`has_remote_branch_updates`|fn|pub|1582-1586|Execute `has_remote_branch_updates` runtime logic for Git-Alias CLI.||
+|`has_remote_develop_updates`|fn|pub|1590-1593|Execute `has_remote_develop_updates` runtime logic for Git-Alias CLI.||
+|`has_remote_master_updates`|fn|pub|1597-1600|Execute `has_remote_master_updates` runtime logic for Git-Alias CLI.||
+|`_head_commit_message`|fn|priv|1604-1610|Execute `_head_commit_message` runtime logic for Git-Alias CLI.||
+|`_head_commit_hash`|fn|priv|1614-1620|Execute `_head_commit_hash` runtime logic for Git-Alias CLI.||
+|`_commit_exists_in_branch`|fn|priv|1626-1638|Execute `_commit_exists_in_branch` runtime logic for Git-Alias CLI.||
+|`_should_amend_existing_commit`|fn|priv|1642-1657|Execute `_should_amend_existing_commit` runtime logic for Git-Alias CLI.||
+|`is_inside_git_repo`|fn|pub|1661-1668|Execute `is_inside_git_repo` runtime logic for Git-Alias CLI.||
+|`TagInfo`|class|pub|1673-1681|Class `TagInfo` models a typed runtime container/error boundary.||
+|`WorktreeInfo`|class|pub|1686-1692|Class `WorktreeInfo` models parsed worktree-to-branch association data.||
+|`DELIM`|var|pub|1695|Constant `DELIM` used by CLI runtime paths and policies.||
+|`RECORD`|var|pub|1698|Constant `RECORD` used by CLI runtime paths and policies.||
+|`SEMVER_RE`|var|pub|1731|Constant `SEMVER_RE` used by CLI runtime paths and policies.||
+|`SECTION_EMOJI`|var|pub|1734|Constant `SECTION_EMOJI` used by CLI runtime paths and policies.||
+|`_tag_semver_tuple`|fn|priv|1752-1755|Execute `_tag_semver_tuple` runtime logic for Git-Alias CLI.||
+|`_latest_supported_tag_name`|fn|priv|1760-1763|Execute `_latest_supported_tag_name` runtime logic for Git-Alias CLI.||
+|`_is_minor_release_tag`|fn|priv|1771-1778|Predicate: tag is a minor release.|REQ-018, REQ-040|
+|`_latest_patch_tag_after`|fn|priv|1787-1788|Locate the chronologically latest patch tag after a given minor release.|REQ-040|
+|`list_tags_sorted_by_date`|fn|pub|1806-1807|Execute `list_tags_sorted_by_date` runtime logic for Git-Alias CLI.||
+|`git_log_subjects`|fn|pub|1837-1848|Execute `git_log_subjects` runtime logic for Git-Alias CLI.||
+|`parse_conventional_commit`|fn|pub|1854-1855|Execute `parse_conventional_commit` runtime logic for Git-Alias CLI.||
+|`_format_changelog_description`|fn|priv|1886-1909|Normalize a commit description for readable changelog entry rendering.|REQ-044, REQ-232, REQ-234, REQ-235|
+|`categorize_commit`|fn|pub|1927-1956|Map a conventional commit message to a changelog section and formatted entry.|REQ-078, REQ-232, REQ-233, REQ-234, REQ-235|
+|`_extract_release_version`|fn|priv|1961-1971|Execute `_extract_release_version` runtime logic for Git-Alias CLI.||
+|`_is_release_marker_commit`|fn|priv|1976-1979|Execute `_is_release_marker_commit` runtime logic for Git-Alias CLI.||
+|`generate_section_for_range`|fn|pub|1988-1993|Execute `generate_section_for_range` runtime logic for Git-Alias CLI.||
+|`_get_remote_name_for_branch`|fn|priv|2041-2049|Resolve the git remote name configured for a given branch.|REQ-046|
+|`_extract_owner_repo`|fn|priv|2057-2080|Resolve the normalized HTTPS base URL from the master branch's configured remote.||
+|`_canonical_origin_base`|fn|priv|2090-2105|Resolve normalized GitHub URL base from the master-branch configured remote.|REQ-043, REQ-046|
+|`get_origin_compare_url`|fn|pub|2112-2113|Execute `get_origin_compare_url` runtime logic for Git-Alias CLI.||
+|`get_release_page_url`|fn|pub|2127-2132|Execute `get_release_page_url` runtime logic for Git-Alias CLI.||
+|`build_history_section`|fn|pub|2140-2144|Execute `build_history_section` runtime logic for Git-Alias CLI.||
+|`generate_changelog_document`|fn|pub|2194-2195|Generate the full CHANGELOG.md document from repository tags and commits.|REQ-018, REQ-040, REQ-041, REQ-043, REQ-068, REQ-069, REQ-070|
+|`VersionRuleContext`|class|pub|2267-2274|||
+|`_normalize_version_rule_pattern`|fn|priv|2282-2292|Normalize a `ver_rules` pattern to the internal pathspec matching form.|REQ-160, REQ-164|
+|`_split_negation_pattern`|fn|priv|2299-2305|Split a `ver_rules` pattern into its negation flag and matching base pattern.|REQ-161|
+|`_version_pathspec_matches`|fn|priv|2313-2323|Evaluate pathspec membership for one repository-relative path.||
+|`_build_version_negation_specs`|fn|priv|2332-2346|Compile exclusion pathspecs from negation `ver_rules` patterns.|REQ-161|
+|`_version_path_is_negated`|fn|priv|2354-2360|Report whether a repository-relative path is excluded by a negation pattern.|REQ-161, REQ-163|
+|`_build_version_file_inventory`|fn|priv|2366-2392|Build a deduplicated repository file inventory for version rule evaluation.||
+|`_collect_version_files`|fn|priv|2403-2421|Collect repository files matched by one `ver_rules` pattern.|REQ-161, REQ-163, REQ-164|
+|`_is_version_path_excluded`|fn|priv|2426-2429|Execute `_is_version_path_excluded` runtime logic for Git-Alias CLI.||
+|`_iter_versions_in_text`|fn|priv|2435-2446|Execute `_iter_versions_in_text` runtime logic for Git-Alias CLI.||
+|`_read_version_file_text`|fn|priv|2453-2454|Read and cache UTF-8 text content for a version-managed file.||
+|`_prepare_version_rule_contexts`|fn|priv|2481-2482|Build reusable per-rule contexts for canonical version evaluation workflows.|REQ-161, REQ-162, REQ-163|
+|`_determine_canonical_version`|fn|priv|2533-2540|Execute `_determine_canonical_version` runtime logic for Git-Alias CLI.||
+|`_parse_semver_tuple`|fn|priv|2593-2599|Execute `_parse_semver_tuple` runtime logic for Git-Alias CLI.||
+|`_replace_versions_in_text`|fn|priv|2606-2621|Execute `_replace_versions_in_text` runtime logic for Git-Alias CLI.||
+|`_current_branch_name`|fn|priv|2625-2637|Execute `_current_branch_name` runtime logic for Git-Alias CLI.||
+|`_ref_exists`|fn|priv|2642-2651|Execute `_ref_exists` runtime logic for Git-Alias CLI.||
+|`_local_branch_exists`|fn|priv|2656-2659|Execute `_local_branch_exists` runtime logic for Git-Alias CLI.||
+|`_remote_branch_exists`|fn|priv|2664-2667|Execute `_remote_branch_exists` runtime logic for Git-Alias CLI.||
+|`_origin_configured`|fn|priv|2674-2677|Report whether `origin` is a configured remote of the current repository.|REQ-355, REQ-357, REQ-359|
+|`_origin_tracks_release_branches`|fn|priv|2687-2692|Report whether `origin` holds any of the given release remote-tracking branches.|REQ-355, REQ-356, REQ-357, REQ-359|
+|`_list_worktree_associations`|fn|priv|2700-2725|Parse worktree porcelain output into deterministic association records.|REQ-139|
+|`_find_worktree_for_branch`|fn|priv|2733-2734|Resolve the association record bound to a local branch name.|REQ-139|
+|`_find_association_for_worktree`|fn|priv|2749-2750|Resolve the association record bound to a target worktree path.|REQ-139|
+|`_parse_bd_target`|fn|priv|2766-2780|Validate branch-delete CLI operands and optional force mode.|REQ-019|
+|`_parse_wtd_target`|fn|priv|2788-2802|Validate worktree-delete CLI operands and optional force mode.|REQ-077|
+|`_preflight_branch_delete`|fn|priv|2812-2843|Preflight branch deletion without mutating repository state.|REQ-138, REQ-140|
+|`_preflight_worktree_delete`|fn|priv|2853-2881|Preflight worktree removal without mutating repository state.|REQ-140, REQ-143|
+|`_print_paired_delete_success`|fn|priv|2889-2893|Print paired branch/worktree deletion evidence.|REQ-142|
+|`_delete_associated_branch_and_worktree`|fn|priv|2904-2905|Execute coordinated deletion for an associated worktree/branch pair.|REQ-140, REQ-141, REQ-142, REQ-145|
+|`_ensure_release_prerequisites`|fn|priv|2943-2974|Enforce release preflight prerequisites with fail-closed remote verification.|REQ-026, REQ-047, REQ-334, REQ-355, REQ-356|
+|`_verify_release_remote_state`|fn|priv|2990-3022|Enforce the `origin` remote prerequisites of the release preflight.|REQ-026, REQ-047, REQ-355, REQ-356|
+|`_bump_semver_version`|fn|priv|3028-3048|Execute `_bump_semver_version` runtime logic for Git-Alias CLI.||
+|`_run_release_step`|fn|priv|3055-3081|Execute `_run_release_step` runtime logic for Git-Alias CLI.||
+|`_create_release_commit_for_flow`|fn|priv|3086-3091|Execute `_create_release_commit_for_flow` runtime logic for Git-Alias CLI.||
+|`_push_release_refs`|fn|priv|3111-3140|Publish selected release references once with recovery diagnostics.|REQ-045, REQ-072, REQ-179, REQ-180, REQ-181, REQ-200|
+|`_resume_release_flow`|fn|priv|3158-3238|Validate and resume publication of an immutable prepared local release.|REQ-045, REQ-176, REQ-177, REQ-178, REQ-179, REQ-200, REQ-358, REQ-359|
+|`_print_publication_skipped`|fn|priv|3249-3255|Print the notice replacing the skipped `origin` publication steps.|REQ-358|
+|`_execute_release_flow`|fn|priv|3291-3412|Execute `_execute_release_flow` runtime logic for Git-Alias CLI.|REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200, REQ-318, REQ-319, REQ-320, REQ-334, REQ-335, REQ-336, REQ-357, REQ-358|
+|`_execute_backup_flow`|fn|priv|3420-3437|Execute `_execute_backup_flow` runtime logic for Git-Alias CLI.|REQ-047, REQ-048, REQ-049|
+|`_run_release_command`|fn|priv|3451-3474|Execute one release workflow command with unified error propagation to CLI exit codes.|REQ-026, REQ-045, REQ-166, REQ-168, REQ-176, REQ-200, REQ-318, REQ-319, REQ-320, REQ-336|
+|`_run_backup_command`|fn|priv|3479-3486|Execute `_run_backup_command` runtime logic for Git-Alias CLI.|REQ-047, REQ-048, REQ-049|
+|`_run_reset_with_help`|fn|priv|3492-3499|Execute `_run_reset_with_help` runtime logic for Git-Alias CLI.||
+|`_reject_extra_arguments`|fn|priv|3505-3511|Execute `_reject_extra_arguments` runtime logic for Git-Alias CLI.||
+|`_release_script_argv`|fn|priv|3523-3530|Resolve one release script configuration key into an executable argv list.|REQ-166, REQ-318|
+|`_parse_release_flags`|fn|priv|3551-3587|Parse release flags and resolve the develop scope or standalone resume.|REQ-166, REQ-176, REQ-200, REQ-318, REQ-322|
+|`_prepare_commit_message`|fn|priv|3593-3603|Execute `_prepare_commit_message` runtime logic for Git-Alias CLI.||
+|`_normalize_conventional_description`|fn|priv|3610-3620|Normalize conventional commit description formatting.||
+|`_build_conventional_message`|fn|priv|3637-3671|Build the canonical conventional commit subject for an alias invocation.|REQ-022, REQ-115, REQ-116, REQ-117, REQ-339, REQ-340, REQ-341|
+|`_run_conventional_commit`|fn|priv|3689-3694|Execute `_run_conventional_commit` runtime logic for Git-Alias CLI.|REQ-022, DES-007|
+|`_execute_commit`|fn|priv|3701-3733|Execute `_execute_commit` runtime logic for Git-Alias CLI.||
+|`_ensure_clean_worktree_and_index`|fn|priv|3741-3757|Validate clean working tree and empty staging before rollback operations.|REQ-133|
+|`_resolve_rollback_target_commit`|fn|priv|3765-3775|Resolve rollback target to an existing commit object.|REQ-134|
+|`_is_commit_ancestor`|fn|priv|3782-3791|Evaluate commit reachability relation via merge-base ancestry check.||
+|`_is_commit_hash_token`|fn|priv|3796-3799|Validate whether a token matches git hexadecimal commit-hash syntax.||
+|`_tag_exists`|fn|priv|3804-3807|Check whether a tag exists in local repository references.||
+|`_abort_rollback_version_restore`|fn|priv|3819-3839|Abort a rollback after a failed version restore and restore pre-rollback state.|REQ-174|
+|`_is_linux_platform`|fn|priv|3844-3847|Determine whether local self-management commands are supported on current host.|REQ-001, REQ-002, REQ-352, REQ-353|
+|`_print_non_linux_management_command`|fn|priv|3854-3856|Print manual self-management command for non-Linux runtimes.|REQ-352, REQ-353|
+|`_build_pypi_upgrade_command`|fn|priv|3882-3883|Build the unforced PyPI self-upgrade argv for the resolved release.|REQ-001|
+|`upgrade_self`|fn|pub|3925-3928|Execute `upgrade_self` runtime logic for Git-Alias CLI.|REQ-001, REQ-352, REQ-201, REQ-208, REQ-209, REQ-210, REQ-236, REQ-237|
+|`_remove_version_check_cache_artifacts`|fn|priv|3970-3991|Remove update-check idle-time cache artifacts before Linux uninstall.|REQ-002|
+|`uninstall_self`|fn|pub|3996-4003|Execute `uninstall_self` runtime logic for Git-Alias CLI.|REQ-002, REQ-353|
+|`cmd_aa`|fn|pub|4008-4015|Execute `cmd_aa` runtime logic for Git-Alias CLI.||
+|`cmd_ra`|fn|pub|4020-4043|Execute `cmd_ra` runtime logic for Git-Alias CLI.||
+|`cmd_ar`|fn|pub|4048-4066|Execute `cmd_ar` runtime logic for Git-Alias CLI.||
+|`cmd_br`|fn|pub|4071-4074|Execute `cmd_br` runtime logic for Git-Alias CLI.||
+|`cmd_bd`|fn|pub|4083-4101|Execute `cmd_bd` runtime logic for Git-Alias CLI.|REQ-019, REQ-138, REQ-139, REQ-140, REQ-141, REQ-142, REQ-144, REQ-145|
+|`cmd_ck`|fn|pub|4106-4109|Execute `cmd_ck` runtime logic for Git-Alias CLI.||
+|`_ensure_commit_ready`|fn|priv|4114-4127|Execute `_ensure_commit_ready` runtime logic for Git-Alias CLI.||
+|`_ensure_commit_ready_with_stage`|fn|priv|4145-4159|Commit-readiness guard with automatic working-tree staging for Git-Alias CLI.|REQ-021, REQ-022, DES-007|
+|`cmd_cm`|fn|pub|4164-4169|Execute `cmd_cm` runtime logic for Git-Alias CLI.||
+|`cmd_wip`|fn|pub|4179-4191|Execute `cmd_wip` runtime logic for Git-Alias CLI.|REQ-021, DES-007|
+|`cmd_release`|fn|pub|4196-4218|Execute `cmd_release` runtime logic for Git-Alias CLI.||
+|`cmd_new`|fn|pub|4223-4226|Execute `cmd_new` runtime logic for Git-Alias CLI.||
+|`cmd_refactor`|fn|pub|4231-4234|Execute `cmd_refactor` runtime logic for Git-Alias CLI.||
+|`cmd_fix`|fn|pub|4239-4242|Execute `cmd_fix` runtime logic for Git-Alias CLI.||
+|`cmd_change`|fn|pub|4247-4250|Execute `cmd_change` runtime logic for Git-Alias CLI.||
+|`cmd_implement`|fn|pub|4255-4258|Execute `cmd_implement` runtime logic for Git-Alias CLI.||
+|`cmd_docs`|fn|pub|4263-4266|Execute `cmd_docs` runtime logic for Git-Alias CLI.||
+|`cmd_style`|fn|pub|4271-4274|Execute `cmd_style` runtime logic for Git-Alias CLI.||
+|`cmd_revert`|fn|pub|4279-4282|Execute `cmd_revert` runtime logic for Git-Alias CLI.||
+|`cmd_rollback`|fn|pub|4300-4376|Execute `cmd_rollback` runtime logic for Git-Alias CLI.|REQ-132, REQ-133, REQ-134, REQ-135, REQ-169, REQ-170, REQ-171, REQ-172, REQ-173, REQ-174, REQ-343|
+|`cmd_misc`|fn|pub|4381-4384|Execute `cmd_misc` runtime logic for Git-Alias CLI.||
+|`cmd_cover`|fn|pub|4389-4392|Execute `cmd_cover` runtime logic for Git-Alias CLI.||
+|`cmd_co`|fn|pub|4397-4400|Execute `cmd_co` runtime logic for Git-Alias CLI.||
+|`_selected_diff_command_parts`|fn|priv|4414-4424|Resolve the environment-selected diff tool argv for extcmd injection.|REQ-187, REQ-188, REQ-190|
+|`_run_configured_diff`|fn|priv|4442-4449|Execute `git difftool -d` with the configured tool injected as extcmd.|REQ-189, REQ-190, REQ-185, REQ-187|
+|`cmd_dc`|fn|pub|4463-4476|Execute `cmd_dc` runtime logic for Git-Alias CLI.|REQ-182, REQ-183, REQ-184, REQ-189|
+|`cmd_dcc`|fn|pub|4483-4486|Execute `cmd_dcc` runtime logic for Git-Alias CLI.|REQ-037, REQ-189|
+|`cmd_dccc`|fn|pub|4493-4496|Execute `cmd_dccc` runtime logic for Git-Alias CLI.|REQ-038, REQ-189|
+|`cmd_de`|fn|pub|4501-4504|Execute `cmd_de` runtime logic for Git-Alias CLI.||
+|`cmd_di`|fn|pub|4509-4512|Execute `cmd_di` runtime logic for Git-Alias CLI.||
+|`cmd_diyou`|fn|pub|4517-4520|Execute `cmd_diyou` runtime logic for Git-Alias CLI.||
+|`cmd_dime`|fn|pub|4525-4528|Execute `cmd_dime` runtime logic for Git-Alias CLI.||
+|`cmd_dwc`|fn|pub|4535-4538|Execute `cmd_dwc` runtime logic for Git-Alias CLI.|REQ-037, REQ-189|
+|`cmd_dw`|fn|pub|4547-4554|Execute `cmd_dw` runtime logic for Git-Alias CLI.|REQ-037, REQ-189|
+|`cmd_dwcc`|fn|pub|4562-4565|Execute `cmd_dwcc` runtime logic for Git-Alias CLI.|REQ-038, REQ-189|
+|`cmd_dcd`|fn|pub|4572-4577|Execute `cmd_dcd` runtime logic for Git-Alias CLI.|REQ-119, REQ-189|
+|`cmd_dcm`|fn|pub|4584-4589|Execute `cmd_dcm` runtime logic for Git-Alias CLI.|REQ-119, REQ-189|
+|`cmd_ddm`|fn|pub|4597-4602|Execute `cmd_ddm` runtime logic for Git-Alias CLI.|REQ-119, REQ-189|
+|`cmd_ed`|fn|pub|4607-4616|Execute `cmd_ed` runtime logic for Git-Alias CLI.||
+|`cmd_fe`|fn|pub|4621-4624|Execute `cmd_fe` runtime logic for Git-Alias CLI.||
+|`cmd_feall`|fn|pub|4629-4632|Execute `cmd_feall` runtime logic for Git-Alias CLI.||
+|`_execute_get_flow`|fn|priv|4644-4718|Execute preflight verifications and fast-forward synchronization flow for `get`.|REQ-146, REQ-148, REQ-149, REQ-150, REQ-151, REQ-152, REQ-153, REQ-154, REQ-155|
+|`cmd_get`|fn|pub|4725-4739|CLI entry-point for the `get` subcommand.|REQ-146, REQ-147, REQ-155|
+|`cmd_gp`|fn|pub|4744-4749|Execute `cmd_gp` runtime logic for Git-Alias CLI.||
+|`cmd_gr`|fn|pub|4754-4759|Execute `cmd_gr` runtime logic for Git-Alias CLI.||
+|`OVERVIEW_COLOR_RESET`|var|pub|4761|Constant `OVERVIEW_COLOR_RESET` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_SECTION_PURPLE`|var|pub|4763|Constant `OVERVIEW_COLOR_SECTION_PURPLE` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_AHEAD`|var|pub|4765|Constant `OVERVIEW_COLOR_AHEAD` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_BEHIND`|var|pub|4767|Constant `OVERVIEW_COLOR_BEHIND` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_LABEL`|var|pub|4769|Constant `OVERVIEW_COLOR_LABEL` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_WHITE`|var|pub|4771|Constant `OVERVIEW_COLOR_WHITE` used by CLI runtime paths and policies.||
+|`OVERVIEW_COLOR_WHITE_BOLD`|var|pub|4773|Constant `OVERVIEW_COLOR_WHITE_BOLD` used by CLI runtime paths and policies.||
+|`OVERVIEW_SECTION_TEMPLATE`|var|pub|4775|Constant `OVERVIEW_SECTION_TEMPLATE` used by CLI runtime paths and policies.||
+|`OVERVIEW_SUBSECTION_TEMPLATE`|var|pub|4777|Constant `OVERVIEW_SUBSECTION_TEMPLATE` used by CLI runtime paths and policies.||
+|`OVERVIEW_DISTANCE_TEMPLATE`|var|pub|4779|Constant `OVERVIEW_DISTANCE_TEMPLATE` used by CLI runtime paths and policies.||
+|`_overview_branch_identifier`|fn|priv|4788-4791|Execute `_overview_branch_identifier` runtime logic for Git-Alias CLI.||
+|`_overview_work_prefix_color`|fn|priv|4805-4812|Execute `_overview_work_prefix_color` runtime logic for Git-Alias CLI.||
+|`_overview_logical_branch_name`|fn|priv|4820-4824|Execute `_overview_logical_branch_name` runtime logic for Git-Alias CLI.||
+|`_overview_current_branch_display`|fn|priv|4843-4848|Execute `_overview_current_branch_display` runtime logic for Git-Alias CLI.||
+|`_overview_ref_is_available`|fn|priv|4870-4879|Execute `_overview_ref_is_available` runtime logic for Git-Alias CLI.||
+|`_overview_ref_latest_subject`|fn|priv|4885-4895|Resolve latest commit subject for an overview ref.||
+|`_overview_discovered_branch_refs`|fn|priv|4900-4922|Collect normalized branch refs from `git branch -a` for overview rendering.||
+|`_overview_branch_summary_lines`|fn|priv|4955-4966|Build section-5 aligned branch summary lines for overview output.|REQ-094, REQ-096, REQ-354|
+|`_overview_relation_state`|fn|priv|5009-5018|Execute `_overview_relation_state` runtime logic for Git-Alias CLI.||
+|`_overview_worktree_state`|fn|priv|5023-5035|Execute `_overview_worktree_state` runtime logic for Git-Alias CLI.||
+|`_overview_distance_text`|fn|priv|5041-5049|Execute `_overview_distance_text` runtime logic for Git-Alias CLI.||
+|`_overview_compare_refs`|fn|priv|5056-5098|Execute `_overview_compare_refs` runtime logic for Git-Alias CLI.||
+|`_overview_ascii_topology_lines`|fn|priv|5133-5144|Build chronological-position topology tree from actual commit positions.|REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-095|
+|`_overview_current_branch_state_lines`|fn|priv|5236-5255|Build normalized section-6 status lines for overview output.|REQ-094|
+|`cmd_o`|fn|pub|5261-5415|Execute `cmd_o` runtime logic for Git-Alias CLI.|REQ-082, REQ-083, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-354|
+|`cmd_str`|fn|pub|5420-5449|Execute `cmd_str` runtime logic for Git-Alias CLI.||
+|`cmd_l`|fn|pub|5458-5464|Execute `cmd_l` runtime logic for Git-Alias CLI.|REQ-098, REQ-099, REQ-111|
+|`cmd_lb`|fn|pub|5469-5472|Execute `cmd_lb` runtime logic for Git-Alias CLI.||
+|`cmd_lg`|fn|pub|5477-5490|Execute `cmd_lg` runtime logic for Git-Alias CLI.||
+|`cmd_lh`|fn|pub|5495-5498|Execute `cmd_lh` runtime logic for Git-Alias CLI.||
+|`LL_GRAPH_PREFIX_RESERVE`|var|pub|5505|Columns reserved for the `git log --graph` lane prefix of `ll`.|REQ-331|
+|`_resolve_ll_wrap_width`|fn|priv|5517-5520|Resolve the `ll` body wrap width from the current console width.|REQ-331|
+|`cmd_ll`|fn|pub|5540-5555|Print the commit history graph rendering every commit in full with wrapped bodies.|REQ-008, REQ-328, REQ-329, REQ-330, REQ-331, REQ-332, REQ-333|
+|`cmd_lm`|fn|pub|5560-5563|Execute `cmd_lm` runtime logic for Git-Alias CLI.||
+|`cmd_ls`|fn|pub|5569-5572|Execute `cmd_ls` runtime logic for Git-Alias CLI.|REQ-079|
+|`cmd_lsi`|fn|pub|5590-5610|Execute `cmd_lsi` runtime logic for Git-Alias CLI.|REQ-080, REQ-121|
+|`cmd_lsa`|fn|pub|5616-5619|Execute `cmd_lsa` runtime logic for Git-Alias CLI.|REQ-081|
+|`cmd_lt`|fn|pub|5625-5643|Execute `cmd_lt` runtime logic for Git-Alias CLI.||
+|`cmd_me`|fn|pub|5648-5651|Execute `cmd_me` runtime logic for Git-Alias CLI.||
+|`cmd_pl`|fn|pub|5656-5659|Execute `cmd_pl` runtime logic for Git-Alias CLI.||
+|`cmd_pt`|fn|pub|5664-5667|Execute `cmd_pt` runtime logic for Git-Alias CLI.||
+|`cmd_pu`|fn|pub|5672-5675|Execute `cmd_pu` runtime logic for Git-Alias CLI.||
+|`cmd_rf`|fn|pub|5680-5683|Execute `cmd_rf` runtime logic for Git-Alias CLI.||
+|`cmd_rmtg`|fn|pub|5688-5698|Execute `cmd_rmtg` runtime logic for Git-Alias CLI.||
+|`cmd_rmloc`|fn|pub|5703-5706|Execute `cmd_rmloc` runtime logic for Git-Alias CLI.||
+|`cmd_rmstg`|fn|pub|5711-5714|Execute `cmd_rmstg` runtime logic for Git-Alias CLI.||
+|`cmd_rmunt`|fn|pub|5719-5722|Execute `cmd_rmunt` runtime logic for Git-Alias CLI.||
+|`cmd_rs`|fn|pub|5727-5730|Execute `cmd_rs` runtime logic for Git-Alias CLI.||
+|`cmd_rssft`|fn|pub|5735-5738|Execute `cmd_rssft` runtime logic for Git-Alias CLI.||
+|`cmd_rsmix`|fn|pub|5743-5746|Execute `cmd_rsmix` runtime logic for Git-Alias CLI.||
+|`cmd_rshrd`|fn|pub|5751-5754|Execute `cmd_rshrd` runtime logic for Git-Alias CLI.||
+|`cmd_rsmrg`|fn|pub|5759-5762|Execute `cmd_rsmrg` runtime logic for Git-Alias CLI.||
+|`cmd_rskep`|fn|pub|5767-5770|Execute `cmd_rskep` runtime logic for Git-Alias CLI.||
+|`cmd_st`|fn|pub|5775-5778|Execute `cmd_st` runtime logic for Git-Alias CLI.||
+|`cmd_tg`|fn|pub|5783-5786|Execute `cmd_tg` runtime logic for Git-Alias CLI.||
+|`cmd_unstg`|fn|pub|5791-5794|Execute `cmd_unstg` runtime logic for Git-Alias CLI.||
+|`cmd_wt`|fn|pub|5804-5807|Dispatch raw `git worktree` subcommands through alias `wt`.|REQ-074|
+|`cmd_wtl`|fn|pub|5817-5820|Dispatch dedicated `git worktree list` behavior through alias `wtl`.|REQ-074, REQ-075|
+|`cmd_wtp`|fn|pub|5825-5828|Execute `cmd_wtp` runtime logic for Git-Alias CLI.||
+|`cmd_wtd`|fn|pub|5837-5863|Execute `cmd_wtd` runtime logic for Git-Alias CLI.|REQ-077, REQ-139, REQ-140, REQ-141, REQ-142, REQ-143, REQ-144, REQ-145|
+|`cmd_ver`|fn|pub|5868-5894|Execute `cmd_ver` runtime logic for Git-Alias CLI.||
+|`cmd_chver`|fn|pub|5912-6000|Change the application version across every version-managed repository file.|REQ-025, REQ-337, REQ-338|
+|`cmd_major`|fn|pub|6015-6021|CLI entry-point for the `major` release subcommand.|REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200|
+|`cmd_minor`|fn|pub|6036-6042|CLI entry-point for the `minor` release subcommand.|REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200|
+|`cmd_patch`|fn|pub|6057-6063|CLI entry-point for the `patch` release subcommand.|REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200|
+|`cmd_backup`|fn|pub|6071-6081|CLI entry-point for the `backup` workflow subcommand.|REQ-047, REQ-048, REQ-049|
+|`cmd_changelog`|fn|pub|6091-6128|CLI entry-point for the `changelog` subcommand.|REQ-018, REQ-040, REQ-041, REQ-043|
+|`COMMANDS`|var|pub|6131|Constant `COMMANDS` used by CLI runtime paths and policies.||
+|`print_command_help`|fn|pub|6220-6227|Execute `print_command_help` runtime logic for Git-Alias CLI.||
+|`print_all_help`|fn|pub|6234-6254|Render management help, schema-derived values, and sorted aliases.|DES-009, REQ-016, REQ-192, REQ-243, REQ-250|
+|`main`|fn|pub|6275-6378|Execute `main` runtime logic for Git-Alias CLI.|REQ-001, REQ-030, REQ-201, REQ-202, REQ-203, REQ-230, REQ-238, REQ-241, REQ-243, REQ-248, REQ-253, REQ-255|
 
+## `src/git_alias/forest.py` (Python, 1629L, 34 symbols)
+> Imports: `os`, `re`, `shutil`, `signal`, `subprocess`, `sys`, `time import localtime, strftime`
 
----
-
-# configuration.py | Python | 1139L | 6 symbols | 9 imports | 51 comments
-> Path: `src/git_alias/configuration.py`
-
-## Imports
-```
-import copy
-import json
-import os
-import re
-import sys
-import tempfile
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
-```
-
-## Definitions
-
-### class `class Parameter` `@dataclass(frozen=True)` (L22-49)
-- @brief Describe one configurable field or container.
-- @details Immutable metadata node; nested dictionaries preserve display order. Construction is O(1); consumers deep-copy defaults before mutation. A dict node with a non-None item declares a dynamic map keyed by arbitrary strings whose values validate against the item schema.
-- @param kind {type} Exact JSON-compatible Python type of the value.
-- @param description {str} English field meaning and input constraints.
-- @param default {Any} Default applied when the key is absent.
-- @param fields {dict[str, Parameter]} Object field schema; empty for scalars and maps.
-- @param item {Parameter | None} Array element schema, or map value schema for dict nodes.
-- @param choices {tuple[tuple[str, str], ...]} Allowed values with meanings.
-- @param example {str} One canonical input example for discovery output.
-- @param empty {bool} Permit an empty string value.
-- @param strip {bool} Strip surrounding whitespace from string values.
-- @return {Parameter} Immutable schema node.
-- @satisfies REQ-242, REQ-251
-
-- var `RULE = Parameter(dict, "Version rule pairing a file selector with an extractor", fields={` (L54)
-- @brief Version-rule element schema with canonical object fields.
-- @details Regex is required for inclusion patterns; negation patterns may omit it.
-- var `SCHEMA = {` (L70)
-- @brief Canonical ordered schema for every persisted configuration field.
-- @details Global keys stay contiguous in REQ-192 order; Local owns repository
-branches, the conventional-commit scope, the release script hooks, and version
-rules. No field defines
-constrained choices or dynamic maps today; the schema and renderers fully
-support both constructs for future fields.
-- @satisfies DES-006, DES-010, REQ-186, REQ-191, REQ-192, REQ-242
-- var `TYPE_LABELS = {str: "String", int: "Integer", float: "Float", bool: "Boolean",` (L126)
-- @brief Display labels for schema types used by parameter discovery output.
-- @details Selection labels constrained fields whose choices are defined.
-- @satisfies REQ-251
-- var `COMMAND_HELP = {` (L131)
-- @brief Management command syntax and descriptions used by both help paths.
-- @satisfies REQ-243, REQ-252
-- var `INPUT_HELP = r"""Paths are case-sensitive and use ':' separators rooted at Global or Local:` (L142)
-- @brief Shared input instructions appended to configuration command help.
-- @satisfies REQ-244, REQ-247, REQ-252
-## Symbol Index
-|Symbol|Kind|Vis|Lines|Sig|
-|---|---|---|---|---|
-|`Parameter`|class|pub|22-49|class Parameter|
-|`RULE`|var|pub|54||
-|`SCHEMA`|var|pub|70||
-|`TYPE_LABELS`|var|pub|126||
-|`COMMAND_HELP`|var|pub|131||
-|`INPUT_HELP`|var|pub|142||
-
-
----
-
-# core.py | Python | 6286L | 72 symbols | 18 imports | 427 comments
-> Path: `src/git_alias/core.py`
-
-## Imports
-```
-import argparse
-import importlib
-import json
-import os
-import re
-import shlex
-import shutil
-import subprocess
-import sys
-from collections import defaultdict
-from dataclasses import dataclass
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
-from git_alias import configuration
-```
-
-## Definitions
-
-- var `CONFIG_FILENAME = ".galias.conf"` (L34)
-- @brief Repository-local configuration filename resolved from repository root.
-- @details Value `.galias.conf` per DES-006/REQ-014; loaded by `load_cli_config`
-and managed by `configuration.execute` for the five DES-006 local
-keys (`master`, `develop`, `work`, `default_commit_module`, `ver_rules`).
-No `.g.conf` fallback exists: backward compatibility is not implemented.
-- @satisfies DES-006, DES-009, REQ-014, REQ-017
-- var `GLOBAL_CONFIG_DIRECTORY = ".config/galias"` (L40)
-- @brief Global configuration directory under `$HOME`.
-- @details Value `.config/galias` after the `galias` distribution rename from
-`git-alias`; combined with `$HOME` by `get_global_config_path` to
-locate `config.json` (CTN-003, DES-006, REQ-186).
-- @satisfies CTN-003, DES-006, REQ-186
-- var `GLOBAL_CONFIG_FILENAME = "config.json"` (L42)
-- @brief Constant `GLOBAL_CONFIG_FILENAME` used by CLI runtime paths and policies.
-- var `UV_TOOL_NAME = "galias"` (L49)
-- @brief Astral uv tool and distribution name for self-management flows.
-- @details Value `galias` after the distribution rename from `git-alias`;
-drives `uv tool install` (REQ-001), `uv tool uninstall` (REQ-002),
-and the `~/.cache/<tool>` update-check cache directory (REQ-136).
-- @satisfies REQ-001, REQ-002, REQ-136
-- var `PYPI_PROJECT_NAME = UV_TOOL_NAME` (L57)
-- @brief PyPI project name sourcing update checks and self-upgrade installs.
-- @details Canonical PyPI distribution identifier equal to `UV_TOOL_NAME`;
-composes the PyPI JSON API endpoint (REQ-124) and names the
-`uv tool install` self-upgrade target (REQ-001). PyPI is the only
-remote source used by default version verification and upgrades
-(REQ-199).
-- @satisfies REQ-001, REQ-124, REQ-199
-- var `PYPI_LATEST_VERSION_API = f"https://pypi.org/pypi/{PYPI_PROJECT_NAME}/json"` (L63)
-- @brief PyPI JSON API endpoint resolving the latest published version.
-- @details Fixed endpoint `https://pypi.org/pypi/galias/json`; the update check
-parses the latest version from its `info.version` JSON field
-(REQ-124) and default checks query no other remote source (REQ-199).
-- @satisfies REQ-124, REQ-199
-- var `GITHUB_REPOSITORY = "Ogekuri/GAlias"` (L69)
-- @brief Upstream GitHub repository hosting intermediate and test releases.
-- @details Value `Ogekuri/GAlias`; composes the GitHub latest-release API
-endpoint (REQ-204) and the git upgrade source (REQ-201). GitHub is
-queried only by REQ-201 upgrades and REQ-202 version reporting.
-- @satisfies REQ-201, REQ-202, REQ-204
-- var `GITHUB_LATEST_RELEASE_API = (` (L78)
-- @brief GitHub latest-release API endpoint for version reporting and upgrade tag resolution.
-- @details Fixed endpoint `https://api.github.com/repos/Ogekuri/GAlias/releases/latest`;
-`_fetch_github_latest_version` parses the release `tag_name` JSON
-field stripping one leading `v` (REQ-204), and
-`_fetch_github_latest_release_tag` returns the same `tag_name`
-verbatim to select the REQ-209 upgrade ref (REQ-208). This endpoint
-never participates in default update checks (REQ-199).
-- @satisfies REQ-202, REQ-204, REQ-208, REQ-199
-- var `GITHUB_UPGRADE_SOURCE = f"git+https://github.com/{GITHUB_REPOSITORY}"` (L87)
-- @brief Git source specifier base for GitHub-sourced self-upgrades.
-- @details Value `git+https://github.com/Ogekuri/GAlias`; consumed only by the
-REQ-201 `--upgrade --develop` (equivalent `--dev`) flow, where
-`_build_github_upgrade_command` appends the REQ-208-resolved
-release tag as `@<tag>` to form the uv `--from` override (REQ-209).
-- @satisfies REQ-201, REQ-209
-- var `UV_TOOL_UPGRADE_COMMAND = (` (L96)
-- @brief Self-upgrade command installing the latest PyPI release.
-- @details Executes `uv tool install galias` with no forcing options so the
-standard install/update process applies (REQ-001); the default
-path carries no `--from` override, keeping PyPI the only default
-upgrade source (REQ-199, REQ-201). The unforced path appends
-`UV_TOOL_UPGRADE_RESOLVER_OPTIONS` and forced upgrades append
-`UV_TOOL_FORCE_UPGRADE_OPTIONS` (REQ-001, REQ-236).
-- @satisfies REQ-001, REQ-199, REQ-236
-- var `UV_TOOL_UPGRADE_RESOLVER_OPTIONS = ("--upgrade",)` (L121)
-- @brief Resolver options forcing uv to install the latest PyPI release.
-- @details Tuple `("--upgrade",)` appended to the self-upgrade argv on the
-unforced PyPI path. `uv tool install galias` alone reuses the
-already-installed tool whenever the recorded requirement `galias`
-is satisfied, so an older installed release survives the command
-(observed defect: PyPI 0.52.2 available, upgrade reported
-`Installed 2 executables: g, galias`, installed version stayed
-0.52.1). `--upgrade` makes uv re-resolve the requirement against the
-index and therefore install the latest release required by REQ-001.
-It is a resolver option, not a REQ-236 forcing option, so the
-unforced path still performs a standard download and installation.
-Not appended to the REQ-236 forced argv, whose
-`--force --reinstall --refresh` options already re-resolve and
-reinstall, nor to the REQ-209 tag-pinned GitHub argv.
-`_build_pypi_upgrade_command` additionally pins the requirement to
-the resolved latest PyPI version so a differently sourced installed
-release is replaced rather than treated as already satisfied.
-- @satisfies REQ-001
-- var `UV_TOOL_FORCE_UPGRADE_OPTIONS = ("--force", "--reinstall", "--refresh")` (L130)
-- @brief Forcing options appended to `uv tool install` for forced self-upgrades.
-- @details Tuple `("--force", "--reinstall", "--refresh")` appended to the
-selected upgrade argv when `--upgrade --force` (optionally with
-`--develop`/`--dev`) requests a forced download plus complete
-reinstallation (REQ-236, REQ-237); never appended on the standard
-unforced install path (REQ-001, REQ-209).
-- @satisfies REQ-236, REQ-237
-- var `UV_TOOL_UNINSTALL_COMMAND = ("uv", "tool", "uninstall", UV_TOOL_NAME)` (L132)
-- @brief Constant `UV_TOOL_UNINSTALL_COMMAND` used by CLI runtime paths and policies.
-- var `VERSION_CHECK_CACHE_FILE = (` (L135)
-- @brief Constant `VERSION_CHECK_CACHE_FILE` used by CLI runtime paths and policies.
-- var `VERSION_CHECK_IDLE_DELAY_SECONDS = 3600` (L142)
-- @brief Constant `VERSION_CHECK_IDLE_DELAY_SECONDS` used by CLI runtime paths and policies.
-- var `VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS = 86400` (L144)
-- @brief Constant `VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS` used by CLI runtime paths and policies.
-- var `VERSION_CHECK_TIMEOUT_SECONDS = 2.0` (L146)
-- @brief Constant `VERSION_CHECK_TIMEOUT_SECONDS` used by CLI runtime paths and policies.
-- var `VERSION_AVAILABLE_COLOR = "\033[92;1m"` (L148)
-- @brief Constant `VERSION_AVAILABLE_COLOR` used by CLI runtime paths and policies.
-- var `VERSION_ERROR_COLOR = "\033[31;1m"` (L150)
-- @brief Constant `VERSION_ERROR_COLOR` used by CLI runtime paths and policies.
-- var `ANSI_COLOR_RESET = "\033[0m"` (L152)
-- @brief Constant `ANSI_COLOR_RESET` used by CLI runtime paths and policies.
-- var `VERSION_REPORT_LABEL_WIDTH = 18` (L160)
-- @brief Label field width aligning the `--ver`/`--version` report colon separator.
-- @details Every `--ver`/`--version` report line left-justifies its label in this
-many characters before appending `: <version>` (REQ-241); 18 characters
-fit the longest label `Current Installed` (17 characters) plus one
-separating blank so every `: ` separator aligns at column 20.
-- @satisfies REQ-241
-- var `DEFAULT_VER_RULES = [` (L164)
-- @brief Constant `DEFAULT_VER_RULES` used by CLI runtime paths and policies.
-- var `VERSION_CLEANUP_REGEXES = [` (L171)
-- @brief Constant `VERSION_CLEANUP_REGEXES` used by CLI runtime paths and policies.
-- var `VERSION_CLEANUP_PATTERNS = [re.compile(pattern) for pattern in VERSION_CLEANUP_REGEXES]` (L182)
-- @brief Constant `VERSION_CLEANUP_PATTERNS` used by CLI runtime paths and policies.
-- var `ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*m")` (L183)
-- var `DEFAULT_GP_COMMAND = configuration.SCHEMA["Global"].fields["gp_command"].default` (L189)
-- @brief Constant `DEFAULT_GP_COMMAND` used by CLI runtime paths and policies.
-- @details Default terminal commit-graph launcher for the `gp` command pair
-(REQ-186); imposed default value `gitui` per REQ-191.
-- @satisfies REQ-191
-- var `DEFAULT_GR_COMMAND = configuration.SCHEMA["Global"].fields["gr_command"].default` (L194)
-- @brief Constant `DEFAULT_GR_COMMAND` used by CLI runtime paths and policies.
-- @details Default terminal tag/decoration-graph launcher for the `gr`
-command pair (REQ-186); imposed default value `tig` per REQ-191.
-- @satisfies REQ-191
-- var `GIT_DIFFTOOL_COMMAND = ("git", "difftool", "-d")` (L199)
-- var `DEFAULT_CONFIG = configuration.defaults("Global") | configuration.defaults("Local")` (L205)
-- @brief Constant `DEFAULT_CONFIG` used by CLI runtime paths and policies.
-- @details O(N) deep copies from the shared schema; flat consumer interface
-preserves existing alias algorithms and imposed command defaults.
-- @satisfies REQ-191, REQ-192, REQ-242, REQ-253
-- var `CONFIG = DEFAULT_CONFIG.copy()` (L209)
-- @brief Constant `CONFIG` used by CLI runtime paths and policies.
-- var `BRANCH_KEYS = ("master", "develop", "work")` (L212)
-- @brief Constant `BRANCH_KEYS` used by CLI runtime paths and policies.
-- var `LOCAL_CONFIG_KEYS = tuple(configuration.SCHEMA["Local"].fields)` (L214)
-- @brief Constant `LOCAL_CONFIG_KEYS` used by CLI runtime paths and policies.
-- var `GLOBAL_CONFIG_KEYS = tuple(configuration.SCHEMA["Global"].fields)` (L218)
-- @brief Constant `GLOBAL_CONFIG_KEYS` used by CLI runtime paths and policies.
-- @details Ordered key inventory derived from the canonical shared schema.
-- @satisfies REQ-186, REQ-192, REQ-242
-- var `MANAGEMENT_HELP = list(configuration.COMMAND_HELP.items()) + [` (L221)
-- @brief Constant `MANAGEMENT_HELP` used by CLI runtime paths and policies.
-### fn `def get_config_value(name)` (L234-235)
-- @brief Execute `get_config_value` runtime logic for Git-Alias CLI.
-- @details Executes `get_config_value` using deterministic CLI control-flow and explicit error propagation.
-- @param name Input parameter consumed by `get_config_value`.
-- @return Result emitted by `get_config_value` according to command contract.
-
-### fn `def get_branch(name)` (L242-245)
-- @brief Execute `get_branch` runtime logic for Git-Alias CLI.
-- @details Executes `get_branch` using deterministic CLI control-flow and explicit error propagation.
-- @param name Input parameter consumed by `get_branch`.
-- @return Result emitted by `get_branch` according to command contract.
-
-### fn `def get_editor()` (L251-252)
-- @brief Execute `get_editor` runtime logic for Git-Alias CLI.
-- @details Executes `get_editor` using deterministic CLI control-flow and explicit error propagation.
-- @return Result emitted by `get_editor` according to command contract.
-
-### fn `def _load_config_rules(key, fallback)` `priv` (L263-286)
-- @brief Load rule pairs from the active configuration for a rule-bearing config key.
-- @details O(N) object traversal; strips fields and drops invalid entries.
-Negation patterns accept absent regex. Internal fallback pairs remain
-unchanged; configured sequence entries are ignored. Only diagnostics use I/O.
-- @param key {str} Configuration key to read from `CONFIG`.
-- @param fallback {List[Tuple[str, str]]} Default rule list used when no valid entry remains.
-- @return {List[Tuple[str, Optional[str]]]} Parsed `(pattern, regex)` rule pairs; negation entries carry `None` regex.
-- @satisfies REQ-162, REQ-207
-
-### fn `def get_version_rules()` (L292-293)
-- @brief Execute `get_version_rules` runtime logic for Git-Alias CLI.
-- @details Executes `get_version_rules` using deterministic CLI control-flow and explicit error propagation.
-- @return Result emitted by `get_version_rules` according to command contract.
-
-### fn `def get_cli_version()` (L299-308)
-- @brief Execute `get_cli_version` runtime logic for Git-Alias CLI.
-- @details Executes `get_cli_version` using deterministic CLI control-flow and explicit error propagation.
-- @return Result emitted by `get_cli_version` according to command contract.
-
-### fn `def _normalize_semver_text(text: str) -> str` `priv` (L315-319)
-- @brief Execute `_normalize_semver_text` runtime logic for Git-Alias CLI.
-- @details Executes `_normalize_semver_text` using deterministic CLI control-flow and explicit error propagation.
-- @param text Input parameter consumed by `_normalize_semver_text`.
-- @return Result emitted by `_normalize_semver_text` according to command contract.
-
-### fn `def _format_version_report_line(label: str, version_text: str) -> str` `priv` (L334-335)
-- @brief Format one `--ver`/`--version` report line with an aligned label column.
-- @details Left-justifies `label` in a `VERSION_REPORT_LABEL_WIDTH`-character field
-and appends `: ` plus `version_text`, implementing the REQ-241 contract
-`<label>: <version>` with every `: ` separator aligned across the three
-`--ver`/`--version` report lines. Pure function: performs no I/O,
-mutates no state, and never raises for string inputs.
-- @param label {str} Report label: `Current Installed`, `Latest @ PyPI`, or `Latest @ GitHub`.
-- @param version_text {str} Version text or degraded value (`unavailable`, `unknown (<reason>)`).
-- @return {str} REQ-241-aligned report line `<label padded to 18>: <version_text>`.
-- @note Complexity: O(len(label) + len(version_text)).
-- @see check_for_newer_version, _fetch_github_latest_version
-- @satisfies REQ-241
-
-### fn `def _print_update_available_warning(current: tuple[int, int, int], latest_text: str,) -> None` `priv` (L346-358)
-- @brief Emit the standardized bright-green update warning for newer available versions.
-- @details Formats the warning using the REQ-123 contract
-`Update available: <latest> (installed: <current>)`,
-applies ANSI bright-green color, and writes to stderr without altering process
-control-flow.
-- @param current Parsed current semantic version tuple `(major, minor, patch)`.
-- @param latest_text Latest available semantic version text.
-- @return None.
-
-### fn `def _print_update_check_error(detail: str) -> None` `priv` (L366-370)
-- @brief Emit a standardized bright-red update-check error message.
-- @details Prefixes diagnostic payload with `Version check failed:` and applies ANSI
-bright-red color formatting while preserving caller control-flow.
-- @param detail Human-readable diagnostic detail.
-- @return None.
-
-### fn `def _resolve_release_api_url(repo_root: Path) -> str` `priv` (L379-381)
-- @brief Resolve the fixed PyPI JSON API URL for update checks.
-- @details Returns the constant PyPI endpoint configured for the program package.
-The `repo_root` parameter is intentionally ignored to keep call sites stable.
-- @param repo_root Repository root placeholder parameter.
-- @return Full PyPI JSON API URL string.
-- @satisfies REQ-124
-
-### fn `def _fetch_pypi_latest_version(timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,) -> str | None` `priv` (L398-422)
-- @brief Fetch the latest PyPI release version for the self-upgrade requirement.
-- @details Performs exactly one HTTP GET against `PYPI_LATEST_VERSION_API`
-(REQ-124, REQ-199), decodes the JSON payload, normalizes the
-`info.version` field through `_normalize_semver_text`, and accepts it
-only when it parses as a semantic version tuple. Every transport,
-payload, or normalization failure returns `None` without raising so
-`upgrade_self` can degrade to the unpinned requirement. Never mutates
-the update-check idle-time cache and never prints diagnostics.
-- @param timeout_seconds {float} Request timeout in seconds (REQ-125).
-- @return {Optional[str]} Latest PyPI semantic version text, or `None` when the
-metadata request, payload decode, or version normalization fails.
-- @note Complexity: O(payload) for one HTTP GET plus one JSON decode.
-- @see upgrade_self, check_for_newer_version
-- @satisfies REQ-001, REQ-124, REQ-199
-
-### fn `def _coerce_unix_timestamp(value: object) -> int | None` `priv` (L430-433)
-- @brief Coerce candidate JSON timestamp values into unix-second integers.
-- @details Accepts numeric values (`int`/`float`) and converts them to integer unix
-seconds; all non-numeric values are rejected.
-- @param value Candidate timestamp value loaded from JSON cache payload.
-- @return Parsed unix timestamp integer when numeric; otherwise `None`.
-
-### fn `def _write_version_check_state(*, last_check_unix: int, idle_until_unix: int,) -> None` `priv` (L444-470)
-- @brief Persist update-check idle-time cache state to JSON file.
-- @details Writes canonical fields `last_check_unix`, `last_check_human`,
-`idle_until_unix`, and `idle_until_human` using second-precision
-timestamps and emits standardized error diagnostics on I/O or timestamp failures.
-- @param last_check_unix Unix timestamp of last successful version check.
-- @param idle_until_unix Unix timestamp until next remote check is disabled.
-- @return None.
-- @satisfies REQ-126 REQ-131 REQ-136 REQ-137
-
-### fn `def _write_version_check_error_state(cache_data: dict[str, object], now_unix: int,) -> None` `priv` (L482-492)
-- @brief Persist the canonical extended idle-time state for version-check errors.
-- @details Reuses cached `last_check_unix` when available, normalizes missing or
-invalid cached values to `0`, and writes `idle_until_unix = now_unix +
-VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS` to suppress repeated failing
-version checks across all terminal error branches.
-- @param cache_data Parsed idle-time JSON object from prior state.
-- @param now_unix Current unix timestamp captured by the active release-check attempt.
-- @return None.
-- @satisfies REQ-130 REQ-131 REQ-137
-
-### fn `def check_for_newer_version(*, repo_root: Path | None = None, timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS, ignore_idle_cache: bool = False,) -> str | None` (L508-626)
-- @brief Execute `check_for_newer_version` runtime logic for Git-Alias CLI.
-- @details Executes `check_for_newer_version` using deterministic CLI control-flow,
-explicit error propagation, a fixed 3600-second idle window after
-successful release checks, and a fixed 86400-second idle window after
-terminal version-check errors while rewriting the idle-time JSON before
-returning control on every error path. The remote source is exclusively
-the PyPI JSON API `info.version` field (REQ-124, REQ-199).
-- @param repo_root Input parameter consumed by `check_for_newer_version`.
-- @param timeout_seconds Input parameter consumed by `check_for_newer_version`.
-- @param ignore_idle_cache When `True`, bypasses `idle_until_unix` gating and forces an online check.
-- @return {Optional[str]} Latest PyPI version text on success; None when the
-check is skipped, unavailable, or failed.
-- @satisfies REQ-123 REQ-124 REQ-126 REQ-127 REQ-129 REQ-130 REQ-131 REQ-137 REQ-199
-
-### fn `def _build_github_upgrade_command(tag: str, force: bool = False) -> tuple[str, ...]` `priv` (L643-654)
-- @brief Build the uv argv installing the newest GitHub release tag.
-- @details Composes the REQ-209 self-upgrade command by appending the
-REQ-208-resolved release tag to `GITHUB_UPGRADE_SOURCE` as the
-pip/uv direct-URL reference `git+https://github.com/Ogekuri/GAlias@<tag>`,
-so Astral uv installs the tool from the newest tagged release
-regardless of the branch containing it (REQ-201). With `force`
-enabled, `UV_TOOL_FORCE_UPGRADE_OPTIONS` is inserted before the
-`--from` override so the install becomes a forced download plus
-complete reinstallation (REQ-237); the unforced path carries no
-forcing options (REQ-209).
-- @param tag {str} Raw GitHub release tag name (REQ-208), including any leading `v`.
-- @param force {bool} When True, prepend the uv forcing options (REQ-237).
-- @return {Tuple[str, ...]} `uv tool install [--force --reinstall --refresh] --from <source>@<tag> galias` argv.
-- @satisfies REQ-209, REQ-237, REQ-201
-
-### fn `def _github_failure_reason(exc: BaseException) -> str` `priv` (L672-691)
-- @brief Compose a non-empty English failure reason for an intercepted GitHub fetch exception.
-- @details Intercepts transport and payload failures raised by the GitHub
-latest-release fetch and derives a deterministic diagnostic:
-`HTTPError` instances render `HTTP <code>: <reason phrase>:
-<api message>`, appending the API-provided JSON `message` field
-when the error body decodes to a JSON object containing a
-non-empty `message` string; `URLError` instances render the
-bare socket reason; every other exception renders its text,
-falling back to the exception class name when the text is blank.
-Never mutates state and never raises: the error-body read is
-guarded so reason derivation stays total.
-- @param exc {BaseException} Exception intercepted by the GitHub fetch guard.
-- @return {str} Non-empty English failure reason (REQ-231).
-- @note Complexity: O(1) excluding the single error-body read.
-- @satisfies REQ-231
-
-### fn `def _fetch_github_release_tag_with_reason(timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,) -> tuple[str | None, str | None]` `priv` (L711-744)
-- @brief Fetch the raw latest GitHub release tag together with its failure reason.
-- @details Performs exactly one HTTP GET against `GITHUB_LATEST_RELEASE_API`
-(REQ-208), decodes the JSON payload, and returns the `tag_name`
-field verbatim including any leading `v`, so the value can be
-appended to `GITHUB_UPGRADE_SOURCE` as a git ref (REQ-209).
-Every transport or payload failure is intercepted and converted
-by `_github_failure_reason` into a non-empty English reason
-(REQ-231); no diagnostic is emitted and no exception is raised,
-keeping REQ-127 reporting at the caller boundary. Never mutates
-the PyPI idle-time cache.
-- @param timeout_seconds {float} Request timeout in seconds (REQ-125).
-- @return {Tuple[Optional[str], Optional[str]]} `(tag_name, failure_reason)`;
-`failure_reason` is None on success; `tag_name` is None on transport
-or decode failure and empty string when the payload lacks a
-`tag_name` field.
-- @note Complexity: O(payload) for one HTTP GET plus one JSON decode.
-- @satisfies REQ-208, REQ-231
-
-### fn `def _fetch_github_latest_release_tag(timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,) -> str | None` `priv` (L759-768)
-- @brief Fetch the raw latest GitHub release tag name for upgrade ref selection.
-- @details Delegates transport, decoding, and reason derivation to
-`_fetch_github_release_tag_with_reason` (REQ-208). On transport or
-decode failure it prints the standardized bright-red update-check
-diagnostic (REQ-127) carrying the REQ-231 failure reason and
-returns None without raising; the fetch never mutates the PyPI
-idle-time cache.
-- @param timeout_seconds {float} Request timeout in seconds (REQ-125).
-- @return {Optional[str]} Raw `tag_name` text; None on transport or decode
-failure; empty string when the payload lacks a `tag_name` field.
-- @see _fetch_github_release_tag_with_reason, _github_failure_reason
-- @satisfies REQ-208, REQ-127, REQ-231
-
-### fn `def _fetch_github_latest_version(timeout_seconds: float = VERSION_CHECK_TIMEOUT_SECONDS,) -> tuple[str | None, str | None]` `priv` (L787-802)
-- @brief Fetch the latest GitHub release version together with its failure reason.
-- @details Delegates transport and payload decoding to
-`_fetch_github_release_tag_with_reason` (REQ-204), strips one
-leading `v` from the raw `tag_name`, and normalizes the result as
-a semantic version. Failure paths print the standardized
-bright-red update-check diagnostic (REQ-127) and return a
-non-empty REQ-231 failure reason so `main` renders
-`GitHub latest: unknown (<reason>)` (REQ-230); the fetch is
-report-only (REQ-202) and never mutates the PyPI idle-time cache.
-- @param timeout_seconds {float} Request timeout in seconds (REQ-125).
-- @return {Tuple[Optional[str], Optional[str]]} `(version, failure_reason)`;
-normalized latest GitHub release version with None reason on
-success; None version with non-empty reason on any request,
-payload, or semver failure.
-- @note Complexity: O(payload) for one HTTP GET plus one JSON decode.
-- @satisfies REQ-202, REQ-204, REQ-230, REQ-231
-
-### fn `def get_git_root()` (L821-842)
-- @brief Resolve the repository root or the current-directory fallback.
-- @details Runs `git rev-parse --show-toplevel` through `_run_checked` and
-returns the reported toplevel when the command succeeds; otherwise falls
-back to the process working directory so configuration resolution keeps
-working outside repositories (REQ-255). When the working directory cannot
-be read (deleted or inaccessible CWD, e.g. a removed worktree), prints an
-explicit English diagnostic to stderr and terminates with status 1 so no
-raw Python traceback escapes the CLI entrypoint (DES-002). Every command
-shares this resolution path through `main`, so the explicit-error contract
-covers all aliases uniformly.
-- @return {Path} Absolute repository toplevel path, or the current working
-directory when no repository is detectable.
-- @exception SystemExit Exit code 1 when `os.getcwd()` fails with an
-`OSError` (unreadable or deleted current working directory).
-- @note Complexity: O(1) plus one `git rev-parse` subprocess.
-- @satisfies DES-001, DES-002, DES-008, PRJ-001, REQ-031, REQ-037, REQ-255
-
-### fn `def get_config_path(root=None)` (L849-851)
-- @brief Execute `get_config_path` runtime logic for Git-Alias CLI.
-- @details Executes `get_config_path` using deterministic CLI control-flow and explicit error propagation.
-- @param root Input parameter consumed by `get_config_path`.
-- @return Result emitted by `get_config_path` according to command contract.
-
-### fn `def get_global_config_path(home=None)` (L858-860)
-- @brief Execute `get_global_config_path` runtime logic for Git-Alias CLI.
-- @details Executes `get_global_config_path` using deterministic CLI control-flow and explicit error propagation.
-- @param home Input parameter consumed by `get_global_config_path`.
-- @return Result emitted by `get_global_config_path` according to command contract.
-
-### fn `def _read_config_object(config_path)` `priv` (L867-883)
-- @brief Execute `_read_config_object` runtime logic for Git-Alias CLI.
-- @details Executes `_read_config_object` using deterministic CLI control-flow and explicit error propagation.
-- @param config_path Input parameter consumed by `_read_config_object`.
-- @return Result emitted by `_read_config_object` according to command contract.
-
-### fn `def _apply_config_values(data, keys)` `priv` (L893-905)
-- @brief Apply schema-validated values to the flat alias configuration.
-- @details O(N) validation; invalid values leave defaults active and emit
-diagnostics. Version-rule entry filtering remains in _load_config_rules.
-- @param data {dict[str, Any]} Decoded configuration object.
-- @param keys {tuple[str, ...]} Allowed scope key inventory.
-- @return {None} Mutates CONFIG; never writes files.
-- @satisfies DES-006, REQ-097, REQ-188, REQ-190, REQ-242
-
-### fn `def load_cli_config(root=None, home=None)` (L913-923)
-- @brief Execute `load_cli_config` runtime logic for Git-Alias CLI.
-- @details Executes `load_cli_config` using deterministic CLI control-flow and explicit error propagation.
-- @param root Input parameter consumed by `load_cli_config`.
-- @param home Input parameter consumed by `load_cli_config`.
-- @return Result emitted by `load_cli_config` according to command contract.
-
-### fn `def _parse_config_command_parts(command_line: str, config_key: str) -> list[str]` `priv` (L935-944)
-- @brief Parse one configured launcher command line into argv tokens.
-- @details Applies shell-like tokenization to the configured command line,
-rejects malformed quoting, and rejects empty argv sequences before process
-execution dispatch.
-- @param command_line `str` — configured launcher command line.
-- @param config_key `str` — configuration key used in error messages.
-- @return `List[str]` — parsed argv tokens.
-- @exception RuntimeError Raised when the configured command line is invalid or empty.
-- @satisfies REQ-156, REQ-159
-
-### fn `def _find_windows_shell_script_path(executable: str) -> str | None` `priv` (L955-976)
-- @brief Resolve non-PATHEXT Windows shell-script launcher paths.
-- @details Searches the configured `PATH` for an exact filename match when the
-launcher is a Git Bash style script such as `gitk` with no executable
-extension. This bypasses `shutil.which(...)` limitations on Windows for
-shell-script launchers not covered by `PATHEXT`.
-- @param executable `str` — configured launcher token before argument parsing.
-- @return `Optional[str]` — POSIX-normalized script path when found; otherwise `None`.
-- @satisfies CTN-002
-
-### fn `def _resolve_windows_shell_command_prefix(executable: str) -> list[str] | None` `priv` (L988-995)
-- @brief Resolve a runnable Windows shell-script launcher prefix.
-- @details Converts Git Bash style PATH entries such as `gitk` into a subprocess
-argv prefix executable by Python on Windows. When a shell-script launcher is
-detected, the command is executed through `sh` or `bash` so `subprocess.run`
-does not fail with native Win32 executable lookup errors.
-- @param executable `str` — configured launcher token before argument parsing.
-- @return `Optional[List[str]]` — argv prefix `[shell_path, script_path]` when a
-Windows shell-script launcher is available; otherwise `None`.
-- @satisfies CTN-002
-
-### fn `def _validated_config_command_parts(key: str, default_command: str) -> list[str]` `priv` (L1008-1019)
-- @brief Validate configured launcher executable availability.
-- @details Resolves the first argv token against the current-platform PATH
-lookup rules and aborts command execution when the executable is unavailable.
-On Windows, Git Bash shell-script launchers without executable extensions are
-executed through `sh`/`bash` when present in `PATH`.
-- @param key `str` — configuration key containing the launcher command line.
-- @param default_command `str` — fallback command line when config is empty.
-- @return `List[str]` — validated argv tokens ready for subprocess execution.
-- @exception RuntimeError Raised when the configured command is invalid or the executable is unavailable.
-- @satisfies CTN-002, REQ-157, REQ-159
-
-### fn `def _is_graphical_environment() -> bool` `priv` (L1029-1032)
-- @brief Detect whether the current execution environment is graphical.
-- @details Implements the REQ-187 environment classification: non-POSIX
-platforms are graphical desktop sessions; POSIX platforms are
-graphical only when `DISPLAY` or `WAYLAND_DISPLAY` is set non-empty.
-- @return `bool` True for graphical environments; False for terminal environments.
-- @note Complexity: O(1) environment inspection; no subprocess execution.
-- @satisfies REQ-187
-
-### fn `def _environment_config_command_parts(command_key: str, default_command: str) -> list[str]` `priv` (L1047-1056)
-- @brief Resolve the environment-selected variant of a paired external command.
-- @details Implements REQ-186/REQ-187/REQ-188 dual-command resolution:
-graphical environments select `<command_key>_gfx` when its configured
-value is non-empty; every other case uses `<command_key`; empty or
-absent `_gfx` values fall back to the terminal command. The selected
-command line is validated through `_validated_config_command_parts`.
-- @param command_key {str} Terminal command configuration key (e.g. `gp_command`).
-- @param default_command {str} Fallback command line when the key value is empty.
-- @return {List[str]} Validated argv tokens of the environment-selected command.
-- @exception RuntimeError Raised when the selected command is invalid or unavailable.
-- @note Complexity: O(1) excluding PATH lookup inside validation.
-- @satisfies REQ-186, REQ-187, REQ-188
-
-### fn `def _editor_base_command() -> list[str]` `priv` (L1066-1069)
-- @brief Resolve the editor launcher command after executable validation.
-- @details Returns the environment-selected validated editor argv sequence used
-by the `ed` alias, choosing `edit_command_gfx` in graphical
-environments per REQ-187/REQ-188.
-- @return `List[str] — validated editor argv tokens.
-- @exception RuntimeError Raised when the selected editor command is invalid or unavailable.
-- @satisfies REQ-156, REQ-157, REQ-159, REQ-187
-
-### fn `def run_editor_command(args)` (L1078-1079)
-- @brief Execute `run_editor_command` runtime logic for Git-Alias CLI.
-- @details Executes `run_editor_command` using deterministic CLI control-flow and explicit error propagation.
-- @param args Input parameter consumed by `run_editor_command`.
-- @return Result emitted by `run_editor_command` according to command contract.
-- @exception RuntimeError Raised when the configured editor launcher is invalid or unavailable.
-- @satisfies REQ-158, REQ-159
-
-### fn `def _config_command_parts(key: str, default_command: str) -> list[str]` `priv` (L1092-1093)
-- @brief Resolve configured graph launcher command parts after validation.
-- @details Normalizes the configured command line, selects the environment
-variant (`<key>_gfx` in graphical environments per REQ-187/REQ-188),
-validates the executable on the current platform, and returns argv
-tokens without fallback execution.
-- @param key Input parameter consumed by `_config_command_parts`.
-- @param default_command Input parameter consumed by `_config_command_parts`.
-- @return Result emitted by `_config_command_parts` according to command contract.
-- @exception RuntimeError Raised when the configured launcher is invalid or unavailable.
-- @satisfies REQ-156, REQ-157, REQ-159, REQ-187
-
-- var `HELP_TEXTS = {` (L1098)
-- @brief Constant `HELP_TEXTS` used by CLI runtime paths and policies.
-- var `RESET_HELP = """` (L1183)
-- @brief Constant `RESET_HELP` used by CLI runtime paths and policies.
-## Symbol Index
-|Symbol|Kind|Vis|Lines|Sig|
-|---|---|---|---|---|
-|`CONFIG_FILENAME`|var|pub|34||
-|`GLOBAL_CONFIG_DIRECTORY`|var|pub|40||
-|`GLOBAL_CONFIG_FILENAME`|var|pub|42||
-|`UV_TOOL_NAME`|var|pub|49||
-|`PYPI_PROJECT_NAME`|var|pub|57||
-|`PYPI_LATEST_VERSION_API`|var|pub|63||
-|`GITHUB_REPOSITORY`|var|pub|69||
-|`GITHUB_LATEST_RELEASE_API`|var|pub|78||
-|`GITHUB_UPGRADE_SOURCE`|var|pub|87||
-|`UV_TOOL_UPGRADE_COMMAND`|var|pub|96||
-|`UV_TOOL_UPGRADE_RESOLVER_OPTIONS`|var|pub|121||
-|`UV_TOOL_FORCE_UPGRADE_OPTIONS`|var|pub|130||
-|`UV_TOOL_UNINSTALL_COMMAND`|var|pub|132||
-|`VERSION_CHECK_CACHE_FILE`|var|pub|135||
-|`VERSION_CHECK_IDLE_DELAY_SECONDS`|var|pub|142||
-|`VERSION_CHECK_ERROR_IDLE_DELAY_SECONDS`|var|pub|144||
-|`VERSION_CHECK_TIMEOUT_SECONDS`|var|pub|146||
-|`VERSION_AVAILABLE_COLOR`|var|pub|148||
-|`VERSION_ERROR_COLOR`|var|pub|150||
-|`ANSI_COLOR_RESET`|var|pub|152||
-|`VERSION_REPORT_LABEL_WIDTH`|var|pub|160||
-|`DEFAULT_VER_RULES`|var|pub|164||
-|`VERSION_CLEANUP_REGEXES`|var|pub|171||
-|`VERSION_CLEANUP_PATTERNS`|var|pub|182||
-|`ANSI_ESCAPE_RE`|var|pub|183||
-|`DEFAULT_GP_COMMAND`|var|pub|189||
-|`DEFAULT_GR_COMMAND`|var|pub|194||
-|`GIT_DIFFTOOL_COMMAND`|var|pub|199||
-|`DEFAULT_CONFIG`|var|pub|205||
-|`CONFIG`|var|pub|209||
-|`BRANCH_KEYS`|var|pub|212||
-|`LOCAL_CONFIG_KEYS`|var|pub|214||
-|`GLOBAL_CONFIG_KEYS`|var|pub|218||
-|`MANAGEMENT_HELP`|var|pub|221||
-|`get_config_value`|fn|pub|234-235|def get_config_value(name)|
-|`get_branch`|fn|pub|242-245|def get_branch(name)|
-|`get_editor`|fn|pub|251-252|def get_editor()|
-|`_load_config_rules`|fn|priv|263-286|def _load_config_rules(key, fallback)|
-|`get_version_rules`|fn|pub|292-293|def get_version_rules()|
-|`get_cli_version`|fn|pub|299-308|def get_cli_version()|
-|`_normalize_semver_text`|fn|priv|315-319|def _normalize_semver_text(text: str) -> str|
-|`_format_version_report_line`|fn|priv|334-335|def _format_version_report_line(label: str, version_text:...|
-|`_print_update_available_warning`|fn|priv|346-358|def _print_update_available_warning(current: tuple[int, i...|
-|`_print_update_check_error`|fn|priv|366-370|def _print_update_check_error(detail: str) -> None|
-|`_resolve_release_api_url`|fn|priv|379-381|def _resolve_release_api_url(repo_root: Path) -> str|
-|`_fetch_pypi_latest_version`|fn|priv|398-422|def _fetch_pypi_latest_version(timeout_seconds: float = V...|
-|`_coerce_unix_timestamp`|fn|priv|430-433|def _coerce_unix_timestamp(value: object) -> int | None|
-|`_write_version_check_state`|fn|priv|444-470|def _write_version_check_state(*, last_check_unix: int, i...|
-|`_write_version_check_error_state`|fn|priv|482-492|def _write_version_check_error_state(cache_data: dict[str...|
-|`check_for_newer_version`|fn|pub|508-626|def check_for_newer_version(*, repo_root: Path | None = N...|
-|`_build_github_upgrade_command`|fn|priv|643-654|def _build_github_upgrade_command(tag: str, force: bool =...|
-|`_github_failure_reason`|fn|priv|672-691|def _github_failure_reason(exc: BaseException) -> str|
-|`_fetch_github_release_tag_with_reason`|fn|priv|711-744|def _fetch_github_release_tag_with_reason(timeout_seconds...|
-|`_fetch_github_latest_release_tag`|fn|priv|759-768|def _fetch_github_latest_release_tag(timeout_seconds: flo...|
-|`_fetch_github_latest_version`|fn|priv|787-802|def _fetch_github_latest_version(timeout_seconds: float =...|
-|`get_git_root`|fn|pub|821-842|def get_git_root()|
-|`get_config_path`|fn|pub|849-851|def get_config_path(root=None)|
-|`get_global_config_path`|fn|pub|858-860|def get_global_config_path(home=None)|
-|`_read_config_object`|fn|priv|867-883|def _read_config_object(config_path)|
-|`_apply_config_values`|fn|priv|893-905|def _apply_config_values(data, keys)|
-|`load_cli_config`|fn|pub|913-923|def load_cli_config(root=None, home=None)|
-|`_parse_config_command_parts`|fn|priv|935-944|def _parse_config_command_parts(command_line: str, config...|
-|`_find_windows_shell_script_path`|fn|priv|955-976|def _find_windows_shell_script_path(executable: str) -> s...|
-|`_resolve_windows_shell_command_prefix`|fn|priv|988-995|def _resolve_windows_shell_command_prefix(executable: str...|
-|`_validated_config_command_parts`|fn|priv|1008-1019|def _validated_config_command_parts(key: str, default_com...|
-|`_is_graphical_environment`|fn|priv|1029-1032|def _is_graphical_environment() -> bool|
-|`_environment_config_command_parts`|fn|priv|1047-1056|def _environment_config_command_parts(command_key: str, d...|
-|`_editor_base_command`|fn|priv|1066-1069|def _editor_base_command() -> list[str]|
-|`run_editor_command`|fn|pub|1078-1079|def run_editor_command(args)|
-|`_config_command_parts`|fn|priv|1092-1093|def _config_command_parts(key: str, default_command: str)...|
-|`HELP_TEXTS`|var|pub|1098||
-|`RESET_HELP`|var|pub|1183||
-
+| Symbol | Kind | Vis | Lines | Brief | Satisfies |
+|---|---|---|---|---|---|
+|`_maxof`|fn|priv|131-141|Compiled matcher for ANSI SGR escape sequences.||
+|`_round_down2`|fn|priv|142-153|Round down to the nearest even number.||
+|`_str_expand`|fn|priv|154-166|Expand string to at least the given length with spaces.||
+|`_remove_trailing_blanks`|fn|priv|167-177|Remove trailing None entries from vine array in place.||
+|`_trgen`|fn|priv|193-198|Build a character translation function for graph control codes.||
+|`translate`|fn|pub|205-212|Translate graph control markers into configured symbol glyphs.||
+|`_git_command`|fn|priv|221-239|Execute a git command and return stripped stdout.||
+|`_git_command_output_pipe`|fn|priv|245-246|Open a git command subprocess with piped stdout for streaming.||
+|`_get_status`|fn|priv|262-335|Determine working tree dirty flags and mid-flow state indicators.|REQ-106, REQ-107|
+|`_get_next_pick`|fn|priv|341-357|Parse rebase-todo file lines to find the next pick target.||
+|`_get_refs`|fn|priv|364-365|Build a SHA-to-ref mapping from repository references and HEAD state.|REQ-108|
+|`_vine_branch`|fn|priv|484-495|Draw branch fan topology when a commit SHA appears in multiple vine columns.|REQ-109|
+|`_vine_commit`|fn|priv|536-585|Draw commit node on the vine graph.|REQ-109|
+|`_vine_merge`|fn|priv|620-633|Draw merge fan topology and update vine state across commit parents.|REQ-109|
+|`_vis_commit`|fn|priv|768-781|Post-process commit control string.||
+|`_vis_fan`|fn|priv|782-856|Transform control string for branch/merge fan visualization.||
+|`_overpass_replace`|fn|priv|818-820|Expand matched overpass control segments to contiguous overpass markers.||
+|`_vis_fan2L`|fn|priv|857-871|Transform left side of fan visualization.||
+|`_vis_fan2R`|fn|priv|872-887|Transform right side of fan visualization.||
+|`_vis_xfrm`|fn|priv|920-925|Convert graph control-string tokens into styled Unicode output.|REQ-101|
+|`_vis_post`|fn|priv|973-981|Post-process graph control strings with style transform and branch coloring.||
+|`_update_branch_colors`|fn|priv|1050-1053|Update branch-color assignments using current vine control-string content.|REQ-110|
+|`_get_line_block`|fn|priv|1097-1098|Read one commit-log line plus bounded lookahead for subvine processing.||
+|`_ReverseOutput`|class|priv|1120-1158|Buffer that collects output and writes it in reverse line order.||
+|`_ReverseOutput.__init__`|fn|priv|1127-1134|Buffer that collects output and writes it in reverse line order.||
+|`_ReverseOutput.write`|fn|pub|1135-1141|Accumulate text for later reversed output.||
+|`_ReverseOutput.flush`|fn|pub|1142-1146|No-op flush for buffered mode.||
+|`_ReverseOutput.close`|fn|pub|1147-1158|Write buffered content in reverse line order to the stream.||
+|`_resolve_terminal_columns`|fn|priv|1169-1172|Resolve terminal column width for default non-wrapping rendering.|REQ-100|
+|`_truncate_line_to_terminal_width`|fn|priv|1180-1207|Truncate one rendered line to a visible terminal-width budget.|REQ-100|
+|`_write_rendered_line`|fn|priv|1216-1219|Write one rendered line with optional terminal-width truncation.|REQ-100, REQ-104|
+|`_process`|fn|priv|1278-1297|Stream git log commits, render vine graph lines, and emit final output.|REQ-099, REQ-100, REQ-109|
+|`_lines_iter`|fn|priv|1314-1317|Yield streamed git-log lines from subprocess stdout.||
+|`run`|fn|pub|1459-1629|Execute the tree visualization command.|REQ-098, REQ-099, REQ-100, REQ-104, REQ-111|
 
 ---
 
-# forest.py | Python | 1629L | 34 symbols | 7 imports | 348 comments
-> Path: `src/git_alias/forest.py`
+## Requirement Traceability Index
 
-## Imports
-```
-import os
-import re
-import shutil
-import signal
-import subprocess
-import sys
-from time import localtime, strftime
-```
-
-## Definitions
-
-### fn `def _maxof(x: int, y: int) -> int` `priv` (L131-139)
-- @brief Compiled matcher for ANSI SGR escape sequences.
-- @brief Return the greater of two integers.
-- @details Performs a single conditional comparison and returns the larger operand.
-- @param x {int} First operand.
-- @param y {int} Second operand.
-- @return {int} max(x, y).
-
-### fn `def _round_down2(i: int) -> int` `priv` (L142-151)
-- @brief Round down to the nearest even number.
-- @details Preserves negative values; for non-negative values clears the least-significant bit.
-- @param i {int} Input integer.
-- @return {int} Nearest even number <= i; returns i unchanged if negative.
-
-### fn `def _str_expand(s: str, length: int) -> str` `priv` (L154-164)
-- @brief Expand string to at least the given length with spaces.
-- @details Appends trailing spaces only when the current length is smaller than the target.
-- @param s {str} Input string.
-- @param length {int} Minimum required length.
-- @return {str} String padded with trailing spaces if shorter than length.
-
-### fn `def _remove_trailing_blanks(vine: list) -> None` `priv` (L167-175)
-- @brief Remove trailing None entries from vine array in place.
-- @details Pops elements from the tail while the last slot is `None`.
-- @param vine {list} Column array of expected parent commit IDs.
-- @return None. Mutates vine in place.
-
-### fn `def _trgen(sym_commit: str, sym_merge: str, sym_overpass: str, sym_root: str, sym_tip: str,)` `priv` (L193-213)
-- @brief Build a character translation function for graph control codes.
-- @brief Translate graph control markers into configured symbol glyphs.
-- @details Maps single-character control codes C/M/O/r/t to the configured graph symbols.
-Uses a chained replace pipeline because `str.translate` does not support
-multi-codepoint replacement targets.
-- @param sym_commit {str} Replacement for 'C' (commit marker).
-- @param sym_merge {str} Replacement for 'M' (merge marker).
-- @param sym_overpass {str} Replacement for 'O' (overpass marker).
-- @param sym_root {str} Replacement for 'r' (root marker).
-- @param sym_tip {str} Replacement for 't' (tip marker).
-- @return {Callable[[str], str]} Translator closure that maps control strings to rendered symbols.
-
-### fn `def translate(s: str) -> str` (L205-211)
-- @brief Translate graph control markers into configured symbol glyphs.
-- @details Applies deterministic single-character substitutions for commit, merge,
-overpass, root, and tip tokens.
-- @param s {str} Graph control-string segment to transform.
-- @return {str} Transformed control string with configured symbols.
-
-### fn `def _git_command(args: list[str], cwd: str | None = None) -> str` `priv` (L221-237)
-- @brief Execute a git command and return stripped stdout.
-- @details Invokes `subprocess.run(..., check=True)` and propagates non-zero exits as `CalledProcessError`.
-- @param args {List[str]} Git sub-command and arguments.
-- @param cwd {Optional[str]} Working directory override.
-- @return {str} Stripped stdout text.
-- @throws {subprocess.CalledProcessError} On non-zero git exit.
-
-### fn `def _git_command_output_pipe(args: list[str], cwd: str | None = None) -> subprocess.Popen` `priv` (L245-254)
-- @brief Open a git command subprocess with piped stdout for streaming.
-- @details Spawns `git <args>` with text-mode stdout/stderr pipes and optional working-directory override.
-- @param args {List[str]} Git sub-command tokens forwarded without transformation.
-- @param cwd {Optional[str]} Optional command working directory.
-- @return {subprocess.Popen} Process handle with readable stdout pipe.
-
-### fn `def _get_status(repo_path: str, git_dir: str) -> str` `priv` (L262-333)
-- @brief Determine working tree dirty flags and mid-flow state indicators.
-- @details Checks for unstaged, staged, stash, and untracked changes, then probes git internal state files for rebase/merge/cherry-pick/revert/bisect.
-- @param repo_path {str} Path to .git directory (or gitdir for worktrees).
-- @param git_dir {str} GIT_DIR value used for git commands.
-- @return {str} Status string like " *+$%|REBASE-i" or empty.
-- @satisfies REQ-106, REQ-107
-
-### fn `def _get_next_pick(lines: list[str], start: int) -> str | None` `priv` (L341-355)
-- @brief Parse rebase-todo file lines to find the next pick target.
-- @details Skips comments/blank lines and returns the second token from the first actionable row.
-- @param lines {List[str]} Lines from git-rebase-todo.
-- @param start {int} Starting line index.
-- @return {Optional[str]} Short SHA of next pick target, or None.
-
-### fn `def _get_refs(show_rebase: bool = True,) -> dict[str, list[str]]` `priv` (L364-446)
-- @brief Build a SHA-to-ref mapping from repository references and HEAD state.
-- @details Parses `git show-ref`, resolves annotated tags to target commits, and conditionally
-augments the map with active rebase markers (`rebase/next`, `rebase/onto`, `rebase/new`).
-- @param show_rebase {bool} Enables inclusion of rebase markers when true.
-- @return {Dict[str, List[str]]} Map from full commit SHA to rendered ref labels.
-- @satisfies REQ-108
-
-### fn `def _vine_branch(vine: list, rev: str, color: dict[str, str], hash_width: int, date_width: int, graph_margin_left: int, style: int, reverse_order: bool, graph_symbol_tr, branch_colors_now: list[str], branch_colors_ref: list[str],) -> str | None` `priv` (L484-533)
-- @brief Draw branch fan topology when a commit SHA appears in multiple vine columns.
-- @brief Execute `_vine_branch` graph-processing logic for Foresta rendering.
-- @details Scans vine slots for duplicate commit references, emits a branch fan line when needed,
-and preserves branch-color continuity via `_vis_post`.
-- @details Executes `_vine_branch` as deterministic commit-graph transformation/output logic.
-- @param vine {list} Mutable vine columns storing expected parent SHAs.
-- @param rev {str} Current commit SHA.
-- @param color {Dict[str,str]} ANSI color token map.
-- @param hash_width {int} Width of abbreviated hash column.
-- @param date_width {int} Width of formatted date column.
-- @param graph_margin_left {int} Left-side graph margin.
-- @param style {int} Active graph style identifier.
-- @param reverse_order {bool} Indicates reverse rendering order.
-- @param graph_symbol_tr {Callable[[str], str]} Graph control-code translator.
-- @param branch_colors_now {List[str]} Current branch color assignments.
-- @param branch_colors_ref {List[str]} Allowed branch color palette.
-- @param vine Input parameter consumed by `_vine_branch`.
-- @param rev Input parameter consumed by `_vine_branch`.
-- @param color Input parameter consumed by `_vine_branch`.
-- @param hash_width Input parameter consumed by `_vine_branch`.
-- @param date_width Input parameter consumed by `_vine_branch`.
-- @param graph_margin_left Input parameter consumed by `_vine_branch`.
-- @param style Input parameter consumed by `_vine_branch`.
-- @param reverse_order Input parameter consumed by `_vine_branch`.
-- @param graph_symbol_tr Input parameter consumed by `_vine_branch`.
-- @param branch_colors_now Input parameter consumed by `_vine_branch`.
-- @param branch_colors_ref Input parameter consumed by `_vine_branch`.
-- @return {Optional[str]} Rendered branch line or None if no duplicate SHA columns exist.
-- @return Result emitted by `_vine_branch` according to command contract.
-- @satisfies REQ-109
-
-### fn `def _vine_commit(vine: list, rev: str, parents: list[str]) -> str` `priv` (L536-583)
-- @brief Draw commit node on the vine graph.
-- @details Places the commit at its vine position or allocates a new tip slot. Differentiates commit types: 'C' regular, 'r' root (no parents), M' merge (multiple parents), 't' tip (new branch head).
-- @param vine {list} Column array of expected parent IDs.
-- @param rev {str} Current commit SHA.
-- @param parents {List[str]} Parent commit SHAs.
-- @return {str} Control string representing the commit line.
-- @satisfies REQ-109
-
-### fn `def _vine_merge(vine: list, rev: str, next_sha: list[str | None], parents: list, color: dict[str, str], hash_width: int, date_width: int, graph_margin_left: int, style: int, reverse_order: bool, graph_symbol_tr, branch_colors_now: list[str], branch_colors_ref: list[str],) -> str | None` `priv` (L620-760)
-- @brief Draw merge fan topology and update vine state across commit parents.
-- @brief Execute `_vine_merge` graph-processing logic for Foresta rendering.
-- @details For single-parent commits the vine is only advanced; for merge commits a fan visualization
-is generated, using lookahead heuristics to preserve adjacent branch continuity.
-- @details Executes `_vine_merge` as deterministic commit-graph transformation/output logic.
-- @param vine {list} Mutable vine columns storing expected parent SHAs.
-- @param rev {str} Current commit SHA.
-- @param next_sha {List[Optional[str]]} Lookahead SHAs used for branch-placement heuristics.
-- @param parents {list} Mutable parent SHA list for merge fan rendering.
-- @param color {Dict[str,str]} ANSI color token map.
-- @param hash_width {int} Width of abbreviated hash column.
-- @param date_width {int} Width of formatted date column.
-- @param graph_margin_left {int} Left-side graph margin.
-- @param style {int} Active graph style identifier.
-- @param reverse_order {bool} Indicates reverse rendering order.
-- @param graph_symbol_tr {Callable[[str], str]} Graph control-code translator.
-- @param branch_colors_now {List[str]} Current branch color assignments.
-- @param branch_colors_ref {List[str]} Allowed branch color palette.
-- @param vine Input parameter consumed by `_vine_merge`.
-- @param rev Input parameter consumed by `_vine_merge`.
-- @param next_sha Input parameter consumed by `_vine_merge`.
-- @param parents Input parameter consumed by `_vine_merge`.
-- @param color Input parameter consumed by `_vine_merge`.
-- @param hash_width Input parameter consumed by `_vine_merge`.
-- @param date_width Input parameter consumed by `_vine_merge`.
-- @param graph_margin_left Input parameter consumed by `_vine_merge`.
-- @param style Input parameter consumed by `_vine_merge`.
-- @param reverse_order Input parameter consumed by `_vine_merge`.
-- @param graph_symbol_tr Input parameter consumed by `_vine_merge`.
-- @param branch_colors_now Input parameter consumed by `_vine_merge`.
-- @param branch_colors_ref Input parameter consumed by `_vine_merge`.
-- @return {Optional[str]} Rendered merge line or None when no explicit merge line is emitted.
-- @return Result emitted by `_vine_merge` according to command contract.
-- @satisfies REQ-109
-
-### fn `def _vis_commit(s: str, f: str | None = None) -> str` `priv` (L768-779)
-- @brief Post-process commit control string.
-- @details Trims trailing spaces and appends the optional suffix segment when provided.
-- @param s {str} Raw control string from vine_commit.
-- @param f {Optional[str]} Optional suffix.
-- @return {str} Trimmed control string.
-
-### fn `def _vis_fan(s: str, fan_type: str) -> str` `priv` (L782-854)
-- @brief Transform control string for branch/merge fan visualization.
-- @details Converts 's' fan markers into directional edge characters, resolves overpass sequences, and performs left/right edge transforms. Normalizes interior spaces between fan markers (`S`/`s`) to preserve continuous connector rendering.
-- @param s {str} Raw control string.
-- @param fan_type {str} Either "branch" or "merge".
-- @return {str} Transformed control string.
-
-### fn `def _overpass_replace(m)` `priv` (L818-819)
-- @brief Expand matched overpass control segments to contiguous overpass markers.
-- @details Converts regex match groups for `O[DO]+O` into equal-length `O...O` spans.
-- @param m {re.Match[str]} Regex match object for the overpass control segment.
-- @return {str} Replacement string composed only of `O` markers.
-
-### fn `def _vis_fan2L(left: str) -> str` `priv` (L857-869)
-- @brief Transform left side of fan visualization.
-- @details Converts the first `s` marker to `e` and remaining `s` markers to `f`, preserving any leading spacing used for vine alignment.
-- @param left {str} Left portion of control string.
-- @return {str} Transformed left portion.
-
-### fn `def _vis_fan2R(right: str) -> str` `priv` (L872-885)
-- @brief Transform right side of fan visualization.
-- @details Converts the rightmost `s` marker to `g` and remaining `s` markers to `f`, preserving trailing spacing used for vine alignment.
-- @param right {str} Right portion of control string.
-- @return {str} Transformed right portion.
-
-### fn `def _vis_xfrm(s: str, spc: bool, style: int, reverse_order: bool, graph_symbol_tr,) -> str` `priv` (L920-947)
-- @brief Convert graph control-string tokens into styled Unicode output.
-- @details Applies optional space-filling after commit markers, reverse-order fan transformation,
-style-specific Unicode translation, and final graph-symbol replacement.
-- @param s {str} Graph control-string line.
-- @param spc {bool} Enables post-commit-space fill when true.
-- @param style {int} Style selector (`1`, `2`, `10`, `15`).
-- @param reverse_order {bool} Enables reverse fan transformation when true.
-- @param graph_symbol_tr {Callable[[str], str]} Control-to-symbol translator function.
-- @return {str} Rendered graph line with selected style and symbols.
-- @satisfies REQ-101
-
-### fn `def _vis_post(s: str, f: str | None, style: int, reverse_order: bool, graph_symbol_tr, color: dict[str, str], branch_colors_now: list[str], branch_colors_ref: list[str],) -> str` `priv` (L973-1039)
-- @brief Post-process graph control strings with style transform and branch coloring.
-- @brief Execute `_vis_post` graph-processing logic for Foresta rendering.
-- @details Applies `_vis_xfrm` to graph/control suffix segments, preserves ANSI spans, and injects
-branch-color-specific commit glyph coloring based on tracked branch state.
-- @details Executes `_vis_post` as deterministic commit-graph transformation/output logic.
-- @param s {str} Primary graph control string.
-- @param f {Optional[str]} Optional suffix containing refs/message text.
-- @param style {int} Active graph style identifier.
-- @param reverse_order {bool} Indicates reverse rendering order.
-- @param graph_symbol_tr {Callable[[str], str]} Graph control-code translator.
-- @param color {Dict[str,str]} ANSI color token map (empty in no-color mode).
-- @param branch_colors_now {List[str]} Current branch color assignments.
-- @param branch_colors_ref {List[str]} Allowed branch color palette.
-- @param s Input parameter consumed by `_vis_post`.
-- @param f Input parameter consumed by `_vis_post`.
-- @param style Input parameter consumed by `_vis_post`.
-- @param reverse_order Input parameter consumed by `_vis_post`.
-- @param graph_symbol_tr Input parameter consumed by `_vis_post`.
-- @param color Input parameter consumed by `_vis_post`.
-- @param branch_colors_now Input parameter consumed by `_vis_post`.
-- @param branch_colors_ref Input parameter consumed by `_vis_post`.
-- @return {str} Final rendered line with style transformation and ANSI colors.
-- @return Result emitted by `_vis_post` according to command contract.
-
-### fn `def _update_branch_colors(s: str, branch_colors_now: list[str], branch_colors_ref: list[str],) -> None` `priv` (L1050-1082)
-- @brief Update branch-color assignments using current vine control-string content.
-- @details Scans even vine slots for branch indicators (`e`, `f`, `g`, `t`) and assigns colors
-from the reference palette while avoiding immediate neighbor color collisions.
-- @param s {str} Vine control string for the current rendered line.
-- @param branch_colors_now {List[str]} Mutable current branch-color assignments.
-- @param branch_colors_ref {List[str]} Fixed branch-color palette.
-- @return None. Mutates `branch_colors_now` in place.
-- @satisfies REQ-110
-
-### fn `def _get_line_block(lines_iter, buffer: list, max_count: int) -> tuple[str | None, list[str | None]]` `priv` (L1097-1112)
-- @brief Read one commit-log line plus bounded lookahead for subvine processing.
-- @details Maintains a rolling prefetch buffer and returns the current line with up to
-`max_count - 1` subsequent entries for merge lookahead heuristics.
-- @param lines_iter {Iterator[str]} Iterator yielding raw git-log lines.
-- @param buffer {list} Mutable rolling prefetch buffer.
-- @param max_count {int} Maximum total items in returned block.
-- @return {Tuple[Optional[str], List[Optional[str]]]} Current line and lookahead list.
-
-### class `class _ReverseOutput` `priv` (L1120-1156)
-- @brief Buffer that collects output and writes it in reverse line order.
-- @details Used when --reverse is specified. Accumulates all printed output and flushes in reverse order on close().
-- fn `def __init__(self, stream)` `priv` (L1127-1133)
-  - @brief Buffer that collects output and writes it in reverse line order.
-  - @brief Initialize reverse output buffer.
-  - @details Used when --reverse is specified. Accumulates all printed output
-and flushes in reverse order on close().
-  - @param stream Output stream to write reversed content to.
-- fn `def write(self, text: str) -> None` (L1135-1140)
-  - @brief Accumulate text for later reversed output.
-  - @param text {str} Text to buffer.
-- fn `def flush(self) -> None` (L1142-1145)
-  - @brief No-op flush for buffered mode.
-- fn `def close(self) -> None` (L1147-1156)
-  - @brief No-op flush for buffered mode.
-  - @brief Write buffered content in reverse line order to the stream.
-
-### fn `def _resolve_terminal_columns() -> int` `priv` (L1169-1170)
-- @brief Resolve terminal column width for default non-wrapping rendering.
-- @details Reads active terminal size using `shutil.get_terminal_size` and enforces
-a minimum width of one printable column.
-- @return {int} Terminal columns used for line truncation.
-- @satisfies REQ-100
-
-### fn `def _truncate_line_to_terminal_width(line: str, terminal_columns: int) -> str` `priv` (L1180-1205)
-- @brief Truncate one rendered line to a visible terminal-width budget.
-- @details Preserves ANSI escape sequences as zero-width tokens, truncates only
-printable glyph columns, and preserves trailing newline semantics.
-- @param line {str} Rendered output line with optional ANSI escape sequences.
-- @param terminal_columns {int} Maximum number of visible printable columns.
-- @return {str} Width-bounded line preserving ANSI tokens and newline suffix.
-- @satisfies REQ-100
-
-### fn `def _write_rendered_line(output_stream, line: str, terminal_columns: int | None,) -> None` `priv` (L1216-1224)
-- @brief Write one rendered line with optional terminal-width truncation.
-- @details Applies width truncation only when `terminal_columns` is provided;
-otherwise writes the full input line.
-- @param output_stream {IO[str]} Destination stream.
-- @param line {str} Rendered output line.
-- @param terminal_columns {Optional[int]} Width budget or `None` for wrapping.
-- @return None.
-- @satisfies REQ-100, REQ-104
-
-### fn `def _process(refs: dict[str, list[str]], status: str, show_status: bool, pretty_fmt: str, argv: list[str], color: dict[str, str], hash_width: int, date_width: int, date_format: str, graph_margin_left: int, graph_margin_right: int, subvine_depth: int, style: int, reverse_order: bool, graph_symbol_tr, output_stream, branch_colors_now: list[str], branch_colors_ref: list[str], terminal_columns: int | None,) -> None` `priv` (L1278-1451)
-- @brief Stream git log commits, render vine graph lines, and emit final output.
-- @brief Execute `_process` graph-processing logic for Foresta rendering.
-- @details Opens a `git log` pipe, iterates commits, executes vine_branch/vine_commit/vine_merge
-rendering stages, and writes normalized lines to the configured output stream.
-- @details Executes `_process` as deterministic commit-graph transformation/output logic.
-- @param refs {Dict[str,List[str]]} SHA-to-reference mapping.
-- @param status {str} Working-tree status token set.
-- @param show_status {bool} Enables status markers in HEAD decorations.
-- @param pretty_fmt {str} Git pretty-format expression.
-- @param argv {List[str]} Additional passthrough arguments for `git log`.
-- @param color {Dict[str,str]} ANSI color token map.
-- @param hash_width {int} Width of hash output column.
-- @param date_width {int} Width of date output column.
-- @param date_format {str} Datetime format string for commit dates.
-- @param graph_margin_left {int} Left graph margin width.
-- @param graph_margin_right {int} Right graph margin width.
-- @param subvine_depth {int} Maximum subvine lookahead depth.
-- @param style {int} Active graph style identifier.
-- @param reverse_order {bool} Enables reverse commit-output ordering.
-- @param graph_symbol_tr {Callable[[str], str]} Graph symbol translator function.
-- @param output_stream {IO[str]} Destination stream for rendered lines.
-- @param branch_colors_now {List[str]} Mutable current branch-color state.
-- @param branch_colors_ref {List[str]} Fixed branch-color palette.
-- @param terminal_columns {Optional[int]} Visible-width budget; `None` disables truncation.
-- @param refs Input parameter consumed by `_process`.
-- @param status Input parameter consumed by `_process`.
-- @param show_status Input parameter consumed by `_process`.
-- @param pretty_fmt Input parameter consumed by `_process`.
-- @param argv Input parameter consumed by `_process`.
-- @param color Input parameter consumed by `_process`.
-- @param hash_width Input parameter consumed by `_process`.
-- @param date_width Input parameter consumed by `_process`.
-- @param date_format Input parameter consumed by `_process`.
-- @param graph_margin_left Input parameter consumed by `_process`.
-- @param graph_margin_right Input parameter consumed by `_process`.
-- @param subvine_depth Input parameter consumed by `_process`.
-- @param style Input parameter consumed by `_process`.
-- @param reverse_order Input parameter consumed by `_process`.
-- @param graph_symbol_tr Input parameter consumed by `_process`.
-- @param output_stream Input parameter consumed by `_process`.
-- @param branch_colors_now Input parameter consumed by `_process`.
-- @param branch_colors_ref Input parameter consumed by `_process`.
-- @param terminal_columns Input parameter consumed by `_process`.
-- @return None.
-- @return Result emitted by `_process` according to command contract.
-- @satisfies REQ-099, REQ-100, REQ-109
-
-### fn `def _lines_iter()` `priv` (L1314-1316)
-- @brief Yield streamed git-log lines from subprocess stdout.
-- @details Wraps `proc.stdout` iteration to keep generator creation local to `_process`.
-- @return {Iterator[str]} Iterator emitting raw log lines including trailing newlines.
-
-### fn `def run(extra_args: list[str] | None = None) -> None` (L1459-1629)
-- @brief Execute the tree visualization command.
-- @details Parses command-line options, configures the visualization engine, and runs the main processing loop. Unrecognized options are passed through to git log.
-- @param extra_args {Optional[List[str]]} CLI arguments from the dispatcher.
-- @return None. Output written to stdout.
-- @satisfies REQ-098, REQ-099, REQ-100, REQ-104, REQ-111
-
-## Symbol Index
-|Symbol|Kind|Vis|Lines|Sig|
-|---|---|---|---|---|
-|`_maxof`|fn|priv|131-139|def _maxof(x: int, y: int) -> int|
-|`_round_down2`|fn|priv|142-151|def _round_down2(i: int) -> int|
-|`_str_expand`|fn|priv|154-164|def _str_expand(s: str, length: int) -> str|
-|`_remove_trailing_blanks`|fn|priv|167-175|def _remove_trailing_blanks(vine: list) -> None|
-|`_trgen`|fn|priv|193-213|def _trgen(sym_commit: str, sym_merge: str, sym_overpass:...|
-|`translate`|fn|pub|205-211|def translate(s: str) -> str|
-|`_git_command`|fn|priv|221-237|def _git_command(args: list[str], cwd: str | None = None)...|
-|`_git_command_output_pipe`|fn|priv|245-254|def _git_command_output_pipe(args: list[str], cwd: str | ...|
-|`_get_status`|fn|priv|262-333|def _get_status(repo_path: str, git_dir: str) -> str|
-|`_get_next_pick`|fn|priv|341-355|def _get_next_pick(lines: list[str], start: int) -> str |...|
-|`_get_refs`|fn|priv|364-446|def _get_refs(show_rebase: bool = True,) -> dict[str, lis...|
-|`_vine_branch`|fn|priv|484-533|def _vine_branch(vine: list, rev: str, color: dict[str, s...|
-|`_vine_commit`|fn|priv|536-583|def _vine_commit(vine: list, rev: str, parents: list[str]...|
-|`_vine_merge`|fn|priv|620-760|def _vine_merge(vine: list, rev: str, next_sha: list[str ...|
-|`_vis_commit`|fn|priv|768-779|def _vis_commit(s: str, f: str | None = None) -> str|
-|`_vis_fan`|fn|priv|782-854|def _vis_fan(s: str, fan_type: str) -> str|
-|`_overpass_replace`|fn|priv|818-819|def _overpass_replace(m)|
-|`_vis_fan2L`|fn|priv|857-869|def _vis_fan2L(left: str) -> str|
-|`_vis_fan2R`|fn|priv|872-885|def _vis_fan2R(right: str) -> str|
-|`_vis_xfrm`|fn|priv|920-947|def _vis_xfrm(s: str, spc: bool, style: int, reverse_orde...|
-|`_vis_post`|fn|priv|973-1039|def _vis_post(s: str, f: str | None, style: int, reverse_...|
-|`_update_branch_colors`|fn|priv|1050-1082|def _update_branch_colors(s: str, branch_colors_now: list...|
-|`_get_line_block`|fn|priv|1097-1112|def _get_line_block(lines_iter, buffer: list, max_count: ...|
-|`_ReverseOutput`|class|priv|1120-1156|class _ReverseOutput|
-|`_ReverseOutput.__init__`|fn|priv|1127-1133|def __init__(self, stream)|
-|`_ReverseOutput.write`|fn|pub|1135-1140|def write(self, text: str) -> None|
-|`_ReverseOutput.flush`|fn|pub|1142-1145|def flush(self) -> None|
-|`_ReverseOutput.close`|fn|pub|1147-1156|def close(self) -> None|
-|`_resolve_terminal_columns`|fn|priv|1169-1170|def _resolve_terminal_columns() -> int|
-|`_truncate_line_to_terminal_width`|fn|priv|1180-1205|def _truncate_line_to_terminal_width(line: str, terminal_...|
-|`_write_rendered_line`|fn|priv|1216-1224|def _write_rendered_line(output_stream, line: str, termin...|
-|`_process`|fn|priv|1278-1451|def _process(refs: dict[str, list[str]], status: str, sho...|
-|`_lines_iter`|fn|priv|1314-1316|def _lines_iter()|
-|`run`|fn|pub|1459-1629|def run(extra_args: list[str] | None = None) -> None|
-
-
----
-
-## Traceability Index (SRS -> Symbols)
-
-| Requirement ID | Symbols |
+| Requirement | Implementing Symbols |
 |---|---|
-| **CTN-002** | `src/git_alias/core.py:_find_windows_shell_script_path (L955)`, `src/git_alias/core.py:_resolve_windows_shell_command_prefix (L988)`, `src/git_alias/core.py:_validated_config_command_parts (L1008)` |
-| **CTN-003** | `src/git_alias/core.py:GLOBAL_CONFIG_DIRECTORY (L40)` |
-| **DES-001** | `src/git_alias/core.py:get_git_root (L821)` |
-| **DES-002** | `src/git_alias/core.py:get_git_root (L821)` |
-| **DES-006** | `src/git_alias/configuration.py:SCHEMA (L70)`, `src/git_alias/configuration.py:read_scope (L279)`, `src/git_alias/core.py (file)`, `src/git_alias/core.py:GLOBAL_CONFIG_DIRECTORY (L40)`, `src/git_alias/core.py:_apply_config_values (L893)` |
-| **DES-007** | `src/git_alias/core.py (file)` |
-| **DES-008** | `src/git_alias/core.py:get_git_root (L821)` |
-| **DES-009** | `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/core.py (file)` |
-| **DES-010** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:SCHEMA (L70)` |
-| **PRJ-001** | `src/git_alias/core.py:get_git_root (L821)` |
-| **REQ-001** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:UV_TOOL_NAME (L49)`, `src/git_alias/core.py:PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py:UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py:UV_TOOL_UPGRADE_RESOLVER_OPTIONS (L121)`, `src/git_alias/core.py:_fetch_pypi_latest_version (L398)` |
-| **REQ-002** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:UV_TOOL_NAME (L49)` |
-| **REQ-008** | `src/git_alias/core.py (file)` |
-| **REQ-014** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:write_scope (L302)`, `src/git_alias/configuration.py:execute (L1063)`, `src/git_alias/core.py (file)` |
-| **REQ-015** | `src/git_alias/configuration.py:read_scope (L279)` |
-| **REQ-016** | `src/git_alias/core.py (file)` |
-| **REQ-017** | `src/git_alias/core.py (file)` |
-| **REQ-018** | `src/git_alias/core.py (file)` |
-| **REQ-019** | `src/git_alias/core.py (file)` |
-| **REQ-020** | `src/git_alias/core.py (file)` |
-| **REQ-021** | `src/git_alias/core.py (file)` |
-| **REQ-022** | `src/git_alias/core.py (file)` |
-| **REQ-025** | `src/git_alias/core.py (file)` |
-| **REQ-026** | `src/git_alias/core.py (file)` |
-| **REQ-030** | `src/git_alias/core.py (file)` |
-| **REQ-031** | `src/git_alias/core.py:get_git_root (L821)` |
-| **REQ-037** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:get_git_root (L821)` |
-| **REQ-038** | `src/git_alias/core.py (file)` |
-| **REQ-040** | `src/git_alias/core.py (file)` |
-| **REQ-041** | `src/git_alias/core.py (file)` |
-| **REQ-043** | `src/git_alias/core.py (file)` |
-| **REQ-044** | `src/git_alias/core.py (file)` |
-| **REQ-045** | `src/git_alias/core.py (file)` |
-| **REQ-046** | `src/git_alias/core.py (file)` |
-| **REQ-047** | `src/git_alias/core.py (file)` |
-| **REQ-048** | `src/git_alias/core.py (file)` |
-| **REQ-049** | `src/git_alias/core.py (file)` |
-| **REQ-068** | `src/git_alias/core.py (file)` |
-| **REQ-069** | `src/git_alias/core.py (file)` |
-| **REQ-070** | `src/git_alias/core.py (file)` |
-| **REQ-072** | `src/git_alias/core.py (file)` |
-| **REQ-074** | `src/git_alias/core.py (file)` |
-| **REQ-075** | `src/git_alias/core.py (file)` |
-| **REQ-077** | `src/git_alias/core.py (file)` |
-| **REQ-078** | `src/git_alias/core.py (file)` |
-| **REQ-079** | `src/git_alias/core.py (file)` |
-| **REQ-080** | `src/git_alias/core.py (file)` |
-| **REQ-081** | `src/git_alias/core.py (file)` |
-| **REQ-082** | `src/git_alias/core.py (file)` |
-| **REQ-083** | `src/git_alias/core.py (file)` |
-| **REQ-084** | `src/git_alias/core.py (file)` |
-| **REQ-085** | `src/git_alias/core.py (file)` |
-| **REQ-086** | `src/git_alias/core.py (file)` |
-| **REQ-087** | `src/git_alias/core.py (file)` |
-| **REQ-088** | `src/git_alias/core.py (file)` |
-| **REQ-089** | `src/git_alias/core.py (file)` |
-| **REQ-090** | `src/git_alias/core.py (file)` |
-| **REQ-091** | `src/git_alias/core.py (file)` |
-| **REQ-092** | `src/git_alias/core.py (file)` |
-| **REQ-093** | `src/git_alias/core.py (file)` |
-| **REQ-094** | `src/git_alias/core.py (file)` |
-| **REQ-095** | `src/git_alias/core.py (file)` |
-| **REQ-096** | `src/git_alias/core.py (file)` |
-| **REQ-097** | `src/git_alias/configuration.py:read_scope (L279)`, `src/git_alias/configuration.py:write_scope (L302)`, `src/git_alias/configuration.py:print_raw (L958)`, `src/git_alias/core.py:_apply_config_values (L893)` |
-| **REQ-098** | `src/git_alias/core.py (file)`, `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:run (L1459)` |
-| **REQ-099** | `src/git_alias/core.py (file)`, `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_process (L1278)`, `src/git_alias/forest.py:run (L1459)` |
-| **REQ-100** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_resolve_terminal_columns (L1169)`, `src/git_alias/forest.py:_truncate_line_to_terminal_width (L1180)`, `src/git_alias/forest.py:_write_rendered_line (L1216)`, `src/git_alias/forest.py:_process (L1278)`, `src/git_alias/forest.py:run (L1459)` |
-| **REQ-101** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_vis_xfrm (L920)` |
-| **REQ-102** | `src/git_alias/forest.py (file)` |
-| **REQ-103** | `src/git_alias/forest.py (file)` |
-| **REQ-104** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_write_rendered_line (L1216)`, `src/git_alias/forest.py:run (L1459)` |
-| **REQ-105** | `src/git_alias/forest.py (file)` |
-| **REQ-106** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_get_status (L262)` |
-| **REQ-107** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_get_status (L262)` |
-| **REQ-108** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_get_refs (L364)` |
-| **REQ-109** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_vine_branch (L484)`, `src/git_alias/forest.py:_vine_commit (L536)`, `src/git_alias/forest.py:_vine_merge (L620)`, `src/git_alias/forest.py:_process (L1278)` |
-| **REQ-110** | `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:_update_branch_colors (L1050)` |
-| **REQ-111** | `src/git_alias/core.py (file)`, `src/git_alias/forest.py (file)`, `src/git_alias/forest.py:run (L1459)` |
-| **REQ-115** | `src/git_alias/core.py (file)` |
-| **REQ-116** | `src/git_alias/core.py (file)` |
-| **REQ-117** | `src/git_alias/core.py (file)` |
-| **REQ-119** | `src/git_alias/core.py (file)` |
-| **REQ-120** | `src/git_alias/core.py (file)` |
-| **REQ-121** | `src/git_alias/core.py (file)` |
-| **REQ-122** | `src/git_alias/core.py (file)` |
-| **REQ-123** | `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-124** | `src/git_alias/core.py:PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py:PYPI_LATEST_VERSION_API (L63)`, `src/git_alias/core.py:_resolve_release_api_url (L379)`, `src/git_alias/core.py:_fetch_pypi_latest_version (L398)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-126** | `src/git_alias/core.py:_write_version_check_state (L444)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-127** | `src/git_alias/core.py:check_for_newer_version (L508)`, `src/git_alias/core.py:_fetch_github_latest_release_tag (L759)` |
-| **REQ-129** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-130** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_write_version_check_error_state (L482)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-131** | `src/git_alias/core.py:_write_version_check_state (L444)`, `src/git_alias/core.py:_write_version_check_error_state (L482)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-132** | `src/git_alias/core.py (file)` |
-| **REQ-133** | `src/git_alias/core.py (file)` |
-| **REQ-134** | `src/git_alias/core.py (file)` |
-| **REQ-135** | `src/git_alias/core.py (file)` |
-| **REQ-136** | `src/git_alias/core.py:UV_TOOL_NAME (L49)`, `src/git_alias/core.py:_write_version_check_state (L444)` |
-| **REQ-137** | `src/git_alias/core.py:_write_version_check_state (L444)`, `src/git_alias/core.py:_write_version_check_error_state (L482)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-138** | `src/git_alias/core.py (file)` |
-| **REQ-139** | `src/git_alias/core.py (file)` |
-| **REQ-140** | `src/git_alias/core.py (file)` |
-| **REQ-141** | `src/git_alias/core.py (file)` |
-| **REQ-142** | `src/git_alias/core.py (file)` |
-| **REQ-143** | `src/git_alias/core.py (file)` |
-| **REQ-144** | `src/git_alias/core.py (file)` |
-| **REQ-145** | `src/git_alias/core.py (file)` |
-| **REQ-146** | `src/git_alias/core.py (file)` |
-| **REQ-147** | `src/git_alias/core.py (file)` |
-| **REQ-148** | `src/git_alias/core.py (file)` |
-| **REQ-149** | `src/git_alias/core.py (file)` |
-| **REQ-150** | `src/git_alias/core.py (file)` |
-| **REQ-151** | `src/git_alias/core.py (file)` |
-| **REQ-152** | `src/git_alias/core.py (file)` |
-| **REQ-153** | `src/git_alias/core.py (file)` |
-| **REQ-154** | `src/git_alias/core.py (file)` |
-| **REQ-155** | `src/git_alias/core.py (file)` |
-| **REQ-156** | `src/git_alias/core.py:_parse_config_command_parts (L935)`, `src/git_alias/core.py:_editor_base_command (L1066)`, `src/git_alias/core.py:_config_command_parts (L1092)` |
-| **REQ-157** | `src/git_alias/core.py:_validated_config_command_parts (L1008)`, `src/git_alias/core.py:_editor_base_command (L1066)`, `src/git_alias/core.py:_config_command_parts (L1092)` |
-| **REQ-158** | `src/git_alias/core.py:run_editor_command (L1078)` |
-| **REQ-159** | `src/git_alias/core.py:_parse_config_command_parts (L935)`, `src/git_alias/core.py:_validated_config_command_parts (L1008)`, `src/git_alias/core.py:_editor_base_command (L1066)`, `src/git_alias/core.py:run_editor_command (L1078)`, `src/git_alias/core.py:_config_command_parts (L1092)` |
-| **REQ-160** | `src/git_alias/core.py (file)` |
-| **REQ-161** | `src/git_alias/core.py (file)` |
-| **REQ-162** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_load_config_rules (L263)` |
-| **REQ-163** | `src/git_alias/core.py (file)` |
-| **REQ-164** | `src/git_alias/core.py (file)` |
-| **REQ-166** | `src/git_alias/core.py (file)` |
-| **REQ-167** | `src/git_alias/core.py (file)` |
-| **REQ-168** | `src/git_alias/core.py (file)` |
-| **REQ-169** | `src/git_alias/core.py (file)` |
-| **REQ-170** | `src/git_alias/core.py (file)` |
-| **REQ-171** | `src/git_alias/core.py (file)` |
-| **REQ-172** | `src/git_alias/core.py (file)` |
-| **REQ-173** | `src/git_alias/core.py (file)` |
-| **REQ-174** | `src/git_alias/core.py (file)` |
-| **REQ-176** | `src/git_alias/core.py (file)` |
-| **REQ-177** | `src/git_alias/core.py (file)` |
-| **REQ-178** | `src/git_alias/core.py (file)` |
-| **REQ-179** | `src/git_alias/core.py (file)` |
-| **REQ-180** | `src/git_alias/core.py (file)` |
-| **REQ-181** | `src/git_alias/core.py (file)` |
-| **REQ-182** | `src/git_alias/core.py (file)` |
-| **REQ-183** | `src/git_alias/core.py (file)` |
-| **REQ-184** | `src/git_alias/core.py (file)` |
-| **REQ-185** | `src/git_alias/core.py (file)` |
-| **REQ-186** | `src/git_alias/configuration.py:SCHEMA (L70)`, `src/git_alias/core.py:GLOBAL_CONFIG_DIRECTORY (L40)`, `src/git_alias/core.py:GLOBAL_CONFIG_KEYS (L218)`, `src/git_alias/core.py:_environment_config_command_parts (L1047)` |
-| **REQ-187** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_is_graphical_environment (L1029)`, `src/git_alias/core.py:_environment_config_command_parts (L1047)`, `src/git_alias/core.py:_editor_base_command (L1066)`, `src/git_alias/core.py:_config_command_parts (L1092)` |
-| **REQ-188** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_apply_config_values (L893)`, `src/git_alias/core.py:_environment_config_command_parts (L1047)` |
-| **REQ-189** | `src/git_alias/core.py (file)` |
-| **REQ-190** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_apply_config_values (L893)` |
-| **REQ-191** | `src/git_alias/configuration.py:SCHEMA (L70)`, `src/git_alias/core.py:DEFAULT_GP_COMMAND (L189)`, `src/git_alias/core.py:DEFAULT_GR_COMMAND (L194)`, `src/git_alias/core.py:DEFAULT_CONFIG (L205)` |
-| **REQ-192** | `src/git_alias/configuration.py:SCHEMA (L70)`, `src/git_alias/core.py (file)`, `src/git_alias/core.py:DEFAULT_CONFIG (L205)`, `src/git_alias/core.py:GLOBAL_CONFIG_KEYS (L218)` |
-| **REQ-199** | `src/git_alias/core.py:PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py:PYPI_LATEST_VERSION_API (L63)`, `src/git_alias/core.py:GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py:UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py:_fetch_pypi_latest_version (L398)`, `src/git_alias/core.py:check_for_newer_version (L508)` |
-| **REQ-200** | `src/git_alias/core.py (file)` |
-| **REQ-201** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py:GITHUB_UPGRADE_SOURCE (L87)`, `src/git_alias/core.py:_build_github_upgrade_command (L643)` |
-| **REQ-202** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py:GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py:_fetch_github_latest_version (L787)` |
-| **REQ-203** | `src/git_alias/core.py (file)` |
-| **REQ-204** | `src/git_alias/core.py:GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py:GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py:_fetch_github_latest_version (L787)` |
-| **REQ-207** | `src/git_alias/configuration.py:validate (L215)`, `src/git_alias/core.py:_load_config_rules (L263)` |
-| **REQ-208** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py:_fetch_github_release_tag_with_reason (L711)`, `src/git_alias/core.py:_fetch_github_latest_release_tag (L759)` |
-| **REQ-209** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:GITHUB_UPGRADE_SOURCE (L87)`, `src/git_alias/core.py:_build_github_upgrade_command (L643)` |
-| **REQ-210** | `src/git_alias/core.py (file)` |
-| **REQ-230** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:_fetch_github_latest_version (L787)` |
-| **REQ-231** | `src/git_alias/core.py:_github_failure_reason (L672)`, `src/git_alias/core.py:_fetch_github_release_tag_with_reason (L711)`, `src/git_alias/core.py:_fetch_github_latest_release_tag (L759)`, `src/git_alias/core.py:_fetch_github_latest_version (L787)` |
-| **REQ-232** | `src/git_alias/core.py (file)` |
-| **REQ-233** | `src/git_alias/core.py (file)` |
-| **REQ-234** | `src/git_alias/core.py (file)` |
-| **REQ-235** | `src/git_alias/core.py (file)` |
-| **REQ-236** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py:UV_TOOL_FORCE_UPGRADE_OPTIONS (L130)` |
-| **REQ-237** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:UV_TOOL_FORCE_UPGRADE_OPTIONS (L130)`, `src/git_alias/core.py:_build_github_upgrade_command (L643)` |
-| **REQ-238** | `src/git_alias/core.py (file)` |
-| **REQ-241** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:VERSION_REPORT_LABEL_WIDTH (L160)`, `src/git_alias/core.py:_format_version_report_line (L334)` |
-| **REQ-242** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:Parameter (L22)`, `src/git_alias/configuration.py:SCHEMA (L70)`, `src/git_alias/configuration.py:defaults (L177)`, `src/git_alias/core.py:DEFAULT_CONFIG (L205)`, `src/git_alias/core.py:GLOBAL_CONFIG_KEYS (L218)`, `src/git_alias/core.py:_apply_config_values (L893)` |
-| **REQ-243** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:COMMAND_HELP (L131)`, `src/git_alias/configuration.py:execute (L1063)`, `src/git_alias/core.py (file)` |
-| **REQ-244** | `src/git_alias/configuration.py:INPUT_HELP (L142)`, `src/git_alias/configuration.py:resolve_path (L189)`, `src/git_alias/configuration.py:descend (L330)` |
-| **REQ-245** | `src/git_alias/configuration.py:validate (L215)`, `src/git_alias/configuration.py:parse_value (L260)`, `src/git_alias/configuration.py:change_scope (L347)`, `src/git_alias/configuration.py:_assign_confirmation (L978)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-246** | `src/git_alias/configuration.py:defaults (L177)`, `src/git_alias/configuration.py:descend (L330)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-247** | `src/git_alias/configuration.py:INPUT_HELP (L142)`, `src/git_alias/configuration.py:change_scope (L347)`, `src/git_alias/configuration.py:_unset_confirmation (L1026)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-248** | `src/git_alias/configuration.py:resolve_path (L189)`, `src/git_alias/configuration.py:validate (L215)`, `src/git_alias/configuration.py:parse_value (L260)`, `src/git_alias/configuration.py:read_scope (L279)`, `src/git_alias/configuration.py:descend (L330)`, `src/git_alias/configuration.py:change_scope (L347)`, `src/git_alias/configuration.py:execute (L1063)`, `src/git_alias/core.py (file)` |
-| **REQ-249** | `src/git_alias/configuration.py:print_raw (L958)` |
-| **REQ-250** | `src/git_alias/configuration.py:_scalar_text (L491)`, `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:_values_map (L709)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/configuration.py:execute (L1063)`, `src/git_alias/core.py (file)` |
-| **REQ-251** | `src/git_alias/configuration.py:Parameter (L22)`, `src/git_alias/configuration.py:TYPE_LABELS (L126)`, `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_type_label (L563)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:_params_array (L888)`, `src/git_alias/configuration.py:render_params_tree (L934)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-252** | `src/git_alias/configuration.py:COMMAND_HELP (L131)`, `src/git_alias/configuration.py:INPUT_HELP (L142)`, `src/git_alias/configuration.py:parse_value (L260)`, `src/git_alias/configuration.py:_command_arg (L595)` |
-| **REQ-253** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:write_scope (L302)`, `src/git_alias/configuration.py:execute (L1063)`, `src/git_alias/core.py (file)`, `src/git_alias/core.py:DEFAULT_CONFIG (L205)` |
-| **REQ-254** | `src/git_alias/configuration.py:write_scope (L302)` |
-| **REQ-255** | `src/git_alias/core.py (file)`, `src/git_alias/core.py:get_git_root (L821)` |
-| **REQ-257** | `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-258** | `src/git_alias/configuration.py:_default_note (L510)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-259** | `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_values_map (L709)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-260** | `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-261** | `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-262** | `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:_values_map (L709)`, `src/git_alias/configuration.py:render_values_tree (L781)` |
-| **REQ-263** | `src/git_alias/configuration.py:_params_type_label (L573)`, `src/git_alias/configuration.py:_command_arg (L595)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-264** | `src/git_alias/configuration.py:table (L533)`, `src/git_alias/configuration.py:_command_arg (L595)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:_params_array (L888)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-265** | `src/git_alias/configuration.py:_mutate_array (L415)`, `src/git_alias/configuration.py:_split_set_target (L458)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-266** | `src/git_alias/configuration.py:_mutate_array (L415)`, `src/git_alias/configuration.py:_split_set_target (L458)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-267** | `src/git_alias/configuration.py:resolve_path (L189)`, `src/git_alias/configuration.py:_assign_confirmation (L978)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-268** | `src/git_alias/configuration.py:resolve_path (L189)`, `src/git_alias/configuration.py:descend (L330)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-269** | `src/git_alias/configuration.py:change_scope (L347)`, `src/git_alias/configuration.py:_unset_confirmation (L1026)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-270** | `src/git_alias/configuration.py:change_scope (L347)`, `src/git_alias/configuration.py:_array_index (L389)` |
-| **REQ-271** | `src/git_alias/configuration.py:_assign_confirmation (L978)`, `src/git_alias/configuration.py:_overwrite_confirmation (L1008)`, `src/git_alias/configuration.py:_unset_confirmation (L1026)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-272** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:write_scope (L302)`, `src/git_alias/configuration.py:_bootstrap_global (L476)`, `src/git_alias/configuration.py:execute (L1063)` |
-| **REQ-274** | `src/git_alias/configuration.py:_scalar_text (L491)`, `src/git_alias/configuration.py:print_raw (L958)` |
-| **REQ-275** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:_tree_prefix (L635)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-276** | `src/git_alias/configuration.py:_tree_prefix (L635)`, `src/git_alias/configuration.py:_append_metadata (L652)`, `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:_values_map (L709)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/configuration.py:_params_node (L817)` |
-| **REQ-277** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:_append_metadata (L652)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:_params_array (L888)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-278** | `src/git_alias/configuration.py:_values_array (L674)`, `src/git_alias/configuration.py:_values_map (L709)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:_params_array (L888)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-279** | `src/git_alias/configuration.py (file)`, `src/git_alias/configuration.py:_values_node (L734)`, `src/git_alias/configuration.py:render_values_tree (L781)`, `src/git_alias/configuration.py:_params_node (L817)`, `src/git_alias/configuration.py:render_params_tree (L934)` |
-| **REQ-318** | `src/git_alias/core.py (file)` |
-| **REQ-319** | `src/git_alias/core.py (file)` |
-| **REQ-320** | `src/git_alias/core.py (file)` |
-| **REQ-322** | `src/git_alias/core.py (file)` |
-| **REQ-328** | `src/git_alias/core.py (file)` |
-| **REQ-329** | `src/git_alias/core.py (file)` |
-| **REQ-330** | `src/git_alias/core.py (file)` |
-| **REQ-331** | `src/git_alias/core.py (file)` |
-| **REQ-332** | `src/git_alias/core.py (file)` |
-| **REQ-333** | `src/git_alias/core.py (file)` |
-| **REQ-334** | `src/git_alias/core.py (file)` |
-| **REQ-335** | `src/git_alias/core.py (file)` |
-| **REQ-336** | `src/git_alias/core.py (file)` |
-| **REQ-337** | `src/git_alias/core.py (file)` |
-| **REQ-338** | `src/git_alias/core.py (file)` |
-| **REQ-339** | `src/git_alias/core.py (file)` |
-| **REQ-340** | `src/git_alias/core.py (file)` |
-| **REQ-341** | `src/git_alias/core.py (file)` |
-| **REQ-343** | `src/git_alias/core.py (file)` |
-| **REQ-344** | `src/git_alias/configuration.py:table (L533)` |
-| **REQ-345** | `src/git_alias/configuration.py:table (L533)` |
-| **REQ-346** | `src/git_alias/configuration.py:table (L533)` |
+| `CTN-002` | `src/git_alias/core.py#_find_windows_shell_script_path (L955-978)`, `src/git_alias/core.py#_resolve_windows_shell_command_prefix (L988-997)`, `src/git_alias/core.py#_validated_config_command_parts (L1008-1021)` |
+| `CTN-003` | `src/git_alias/core.py#GLOBAL_CONFIG_DIRECTORY (L40)` |
+| `DES-001` | `src/git_alias/core.py#get_git_root (L821-844)` |
+| `DES-002` | `src/git_alias/core.py#get_git_root (L821-844)` |
+| `DES-006` | `src/git_alias/configuration.py#SCHEMA (L70)`, `src/git_alias/configuration.py#read_scope (L279-301)`, `src/git_alias/core.py#CONFIG_FILENAME (L34)`, `src/git_alias/core.py#GLOBAL_CONFIG_DIRECTORY (L40)`, `src/git_alias/core.py#_apply_config_values (L893-907)` |
+| `DES-007` | `src/git_alias/core.py#_run_conventional_commit (L3689-3694)`, `src/git_alias/core.py#_ensure_commit_ready_with_stage (L4145-4159)`, `src/git_alias/core.py#cmd_wip (L4179-4191)` |
+| `DES-008` | `src/git_alias/core.py#get_git_root (L821-844)` |
+| `DES-009` | `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/core.py#CONFIG_FILENAME (L34)`, `src/git_alias/core.py#print_all_help (L6234-6254)` |
+| `DES-010` | `src/git_alias/configuration.py#SCHEMA (L70)` |
+| `PRJ-001` | `src/git_alias/core.py#get_git_root (L821-844)` |
+| `REQ-001` | `src/git_alias/core.py#UV_TOOL_NAME (L49)`, `src/git_alias/core.py#PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py#UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py#UV_TOOL_UPGRADE_RESOLVER_OPTIONS (L121)`, `src/git_alias/core.py#_fetch_pypi_latest_version (L398-399)`, `src/git_alias/core.py#_is_linux_platform (L3844-3847)`, `src/git_alias/core.py#_build_pypi_upgrade_command (L3882-3883)`, `src/git_alias/core.py#upgrade_self (L3925-3928)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-002` | `src/git_alias/core.py#UV_TOOL_NAME (L49)`, `src/git_alias/core.py#_is_linux_platform (L3844-3847)`, `src/git_alias/core.py#_remove_version_check_cache_artifacts (L3970-3991)`, `src/git_alias/core.py#uninstall_self (L3996-4003)` |
+| `REQ-008` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-014` | `src/git_alias/configuration.py#write_scope (L302-329)`, `src/git_alias/configuration.py#execute (L1063-1139)`, `src/git_alias/core.py#CONFIG_FILENAME (L34)` |
+| `REQ-015` | `src/git_alias/configuration.py#read_scope (L279-301)` |
+| `REQ-016` | `src/git_alias/core.py#print_all_help (L6234-6254)` |
+| `REQ-017` | `src/git_alias/core.py#CONFIG_FILENAME (L34)` |
+| `REQ-018` | `src/git_alias/core.py#_is_minor_release_tag (L1771-1778)`, `src/git_alias/core.py#generate_changelog_document (L2194-2195)`, `src/git_alias/core.py#cmd_changelog (L6091-6128)` |
+| `REQ-019` | `src/git_alias/core.py#_parse_bd_target (L2766-2780)`, `src/git_alias/core.py#cmd_bd (L4083-4101)` |
+| `REQ-020` | `src/git_alias/core.py#_refresh_remote_refs (L1538-1550)` |
+| `REQ-021` | `src/git_alias/core.py#_ensure_commit_ready_with_stage (L4145-4159)`, `src/git_alias/core.py#cmd_wip (L4179-4191)` |
+| `REQ-022` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)`, `src/git_alias/core.py#_run_conventional_commit (L3689-3694)`, `src/git_alias/core.py#_ensure_commit_ready_with_stage (L4145-4159)` |
+| `REQ-025` | `src/git_alias/core.py#cmd_chver (L5912-6000)` |
+| `REQ-026` | `src/git_alias/core.py#_ensure_release_prerequisites (L2943-2974)`, `src/git_alias/core.py#_verify_release_remote_state (L2990-3022)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-030` | `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-031` | `src/git_alias/core.py#get_git_root (L821-844)` |
+| `REQ-037` | `src/git_alias/core.py#get_git_root (L821-844)`, `src/git_alias/core.py#cmd_dcc (L4483-4486)`, `src/git_alias/core.py#cmd_dwc (L4535-4538)`, `src/git_alias/core.py#cmd_dw (L4547-4554)` |
+| `REQ-038` | `src/git_alias/core.py#cmd_dccc (L4493-4496)`, `src/git_alias/core.py#cmd_dwcc (L4562-4565)` |
+| `REQ-040` | `src/git_alias/core.py#_is_minor_release_tag (L1771-1778)`, `src/git_alias/core.py#_latest_patch_tag_after (L1787-1788)`, `src/git_alias/core.py#generate_changelog_document (L2194-2195)`, `src/git_alias/core.py#cmd_changelog (L6091-6128)` |
+| `REQ-041` | `src/git_alias/core.py#generate_changelog_document (L2194-2195)`, `src/git_alias/core.py#cmd_changelog (L6091-6128)` |
+| `REQ-043` | `src/git_alias/core.py#_canonical_origin_base (L2090-2105)`, `src/git_alias/core.py#generate_changelog_document (L2194-2195)`, `src/git_alias/core.py#cmd_changelog (L6091-6128)` |
+| `REQ-044` | `src/git_alias/core.py#_format_changelog_description (L1886-1909)` |
+| `REQ-045` | `src/git_alias/core.py#_push_release_refs (L3111-3140)`, `src/git_alias/core.py#_resume_release_flow (L3158-3238)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-046` | `src/git_alias/core.py#_get_remote_name_for_branch (L2041-2049)`, `src/git_alias/core.py#_canonical_origin_base (L2090-2105)` |
+| `REQ-047` | `src/git_alias/core.py#_ensure_release_prerequisites (L2943-2974)`, `src/git_alias/core.py#_verify_release_remote_state (L2990-3022)`, `src/git_alias/core.py#_execute_backup_flow (L3420-3437)`, `src/git_alias/core.py#_run_backup_command (L3479-3486)`, `src/git_alias/core.py#cmd_backup (L6071-6081)` |
+| `REQ-048` | `src/git_alias/core.py#_execute_backup_flow (L3420-3437)`, `src/git_alias/core.py#_run_backup_command (L3479-3486)`, `src/git_alias/core.py#cmd_backup (L6071-6081)` |
+| `REQ-049` | `src/git_alias/core.py#_execute_backup_flow (L3420-3437)`, `src/git_alias/core.py#_run_backup_command (L3479-3486)`, `src/git_alias/core.py#cmd_backup (L6071-6081)` |
+| `REQ-068` | `src/git_alias/core.py#generate_changelog_document (L2194-2195)` |
+| `REQ-069` | `src/git_alias/core.py#generate_changelog_document (L2194-2195)` |
+| `REQ-070` | `src/git_alias/core.py#generate_changelog_document (L2194-2195)` |
+| `REQ-072` | `src/git_alias/core.py#_push_release_refs (L3111-3140)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-074` | `src/git_alias/core.py#cmd_wt (L5804-5807)`, `src/git_alias/core.py#cmd_wtl (L5817-5820)` |
+| `REQ-075` | `src/git_alias/core.py#cmd_wtl (L5817-5820)` |
+| `REQ-077` | `src/git_alias/core.py#_parse_wtd_target (L2788-2802)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-078` | `src/git_alias/core.py#categorize_commit (L1927-1956)` |
+| `REQ-079` | `src/git_alias/core.py#cmd_ls (L5569-5572)` |
+| `REQ-080` | `src/git_alias/core.py#cmd_lsi (L5590-5610)` |
+| `REQ-081` | `src/git_alias/core.py#cmd_lsa (L5616-5619)` |
+| `REQ-082` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-083` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-084` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-085` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-086` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-087` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-088` | `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-089` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-090` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-091` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-092` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-093` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-094` | `src/git_alias/core.py#_overview_branch_summary_lines (L4955-4966)`, `src/git_alias/core.py#_overview_current_branch_state_lines (L5236-5255)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-095` | `src/git_alias/core.py#_overview_ascii_topology_lines (L5133-5144)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-096` | `src/git_alias/core.py#_overview_branch_summary_lines (L4955-4966)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-097` | `src/git_alias/configuration.py#read_scope (L279-301)`, `src/git_alias/configuration.py#write_scope (L302-329)`, `src/git_alias/configuration.py#print_raw (L958-977)`, `src/git_alias/core.py#_apply_config_values (L893-907)` |
+| `REQ-098` | `src/git_alias/core.py#cmd_l (L5458-5464)`, `src/git_alias/forest.py#run (L1459-1629)` |
+| `REQ-099` | `src/git_alias/core.py#cmd_l (L5458-5464)`, `src/git_alias/forest.py#_process (L1278-1297)`, `src/git_alias/forest.py#run (L1459-1629)` |
+| `REQ-100` | `src/git_alias/forest.py#_resolve_terminal_columns (L1169-1172)`, `src/git_alias/forest.py#_truncate_line_to_terminal_width (L1180-1207)`, `src/git_alias/forest.py#_write_rendered_line (L1216-1219)`, `src/git_alias/forest.py#_process (L1278-1297)`, `src/git_alias/forest.py#run (L1459-1629)` |
+| `REQ-101` | `src/git_alias/forest.py#_vis_xfrm (L920-925)` |
+| `REQ-104` | `src/git_alias/forest.py#_write_rendered_line (L1216-1219)`, `src/git_alias/forest.py#run (L1459-1629)` |
+| `REQ-106` | `src/git_alias/forest.py#_get_status (L262-335)` |
+| `REQ-107` | `src/git_alias/forest.py#_get_status (L262-335)` |
+| `REQ-108` | `src/git_alias/forest.py#_get_refs (L364-365)` |
+| `REQ-109` | `src/git_alias/forest.py#_vine_branch (L484-495)`, `src/git_alias/forest.py#_vine_commit (L536-585)`, `src/git_alias/forest.py#_vine_merge (L620-633)`, `src/git_alias/forest.py#_process (L1278-1297)` |
+| `REQ-110` | `src/git_alias/forest.py#_update_branch_colors (L1050-1053)` |
+| `REQ-111` | `src/git_alias/core.py#cmd_l (L5458-5464)`, `src/git_alias/forest.py#run (L1459-1629)` |
+| `REQ-115` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-116` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-117` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-119` | `src/git_alias/core.py#cmd_dcd (L4572-4577)`, `src/git_alias/core.py#cmd_dcm (L4584-4589)`, `src/git_alias/core.py#cmd_ddm (L4597-4602)` |
+| `REQ-120` | `src/git_alias/core.py#LSI_DEFAULT_EXCLUDED_DIRS (L1271)` |
+| `REQ-121` | `src/git_alias/core.py#cmd_lsi (L5590-5610)` |
+| `REQ-122` | `src/git_alias/core.py#LSI_DEFAULT_EXCLUDED_DIR_SUFFIXES (L1308)` |
+| `REQ-123` | `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-124` | `src/git_alias/core.py#PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py#PYPI_LATEST_VERSION_API (L63)`, `src/git_alias/core.py#_resolve_release_api_url (L379-383)`, `src/git_alias/core.py#_fetch_pypi_latest_version (L398-399)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-126` | `src/git_alias/core.py#_write_version_check_state (L444-447)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-127` | `src/git_alias/core.py#check_for_newer_version (L508-512)`, `src/git_alias/core.py#_fetch_github_latest_release_tag (L759-760)` |
+| `REQ-129` | `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-130` | `src/git_alias/core.py#_write_version_check_error_state (L482-484)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-131` | `src/git_alias/core.py#_write_version_check_state (L444-447)`, `src/git_alias/core.py#_write_version_check_error_state (L482-484)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-132` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-133` | `src/git_alias/core.py#_ensure_clean_worktree_and_index (L3741-3757)`, `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-134` | `src/git_alias/core.py#_resolve_rollback_target_commit (L3765-3775)`, `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-135` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-136` | `src/git_alias/core.py#UV_TOOL_NAME (L49)`, `src/git_alias/core.py#_write_version_check_state (L444-447)` |
+| `REQ-137` | `src/git_alias/core.py#_write_version_check_state (L444-447)`, `src/git_alias/core.py#_write_version_check_error_state (L482-484)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-138` | `src/git_alias/core.py#_preflight_branch_delete (L2812-2843)`, `src/git_alias/core.py#cmd_bd (L4083-4101)` |
+| `REQ-139` | `src/git_alias/core.py#_list_worktree_associations (L2700-2725)`, `src/git_alias/core.py#_find_worktree_for_branch (L2733-2734)`, `src/git_alias/core.py#_find_association_for_worktree (L2749-2750)`, `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-140` | `src/git_alias/core.py#_preflight_branch_delete (L2812-2843)`, `src/git_alias/core.py#_preflight_worktree_delete (L2853-2881)`, `src/git_alias/core.py#_delete_associated_branch_and_worktree (L2904-2905)`, `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-141` | `src/git_alias/core.py#_delete_associated_branch_and_worktree (L2904-2905)`, `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-142` | `src/git_alias/core.py#_print_paired_delete_success (L2889-2893)`, `src/git_alias/core.py#_delete_associated_branch_and_worktree (L2904-2905)`, `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-143` | `src/git_alias/core.py#_preflight_worktree_delete (L2853-2881)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-144` | `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-145` | `src/git_alias/core.py#_delete_associated_branch_and_worktree (L2904-2905)`, `src/git_alias/core.py#cmd_bd (L4083-4101)`, `src/git_alias/core.py#cmd_wtd (L5837-5863)` |
+| `REQ-146` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)`, `src/git_alias/core.py#cmd_get (L4725-4739)` |
+| `REQ-147` | `src/git_alias/core.py#cmd_get (L4725-4739)` |
+| `REQ-148` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-149` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-150` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-151` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-152` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-153` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-154` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)` |
+| `REQ-155` | `src/git_alias/core.py#_execute_get_flow (L4644-4718)`, `src/git_alias/core.py#cmd_get (L4725-4739)` |
+| `REQ-156` | `src/git_alias/core.py#_parse_config_command_parts (L935-946)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)` |
+| `REQ-157` | `src/git_alias/core.py#_validated_config_command_parts (L1008-1021)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)` |
+| `REQ-158` | `src/git_alias/core.py#run_editor_command (L1078-1081)` |
+| `REQ-159` | `src/git_alias/core.py#_parse_config_command_parts (L935-946)`, `src/git_alias/core.py#_validated_config_command_parts (L1008-1021)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#run_editor_command (L1078-1081)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)` |
+| `REQ-160` | `src/git_alias/core.py#_normalize_version_rule_pattern (L2282-2292)` |
+| `REQ-161` | `src/git_alias/core.py#_split_negation_pattern (L2299-2305)`, `src/git_alias/core.py#_build_version_negation_specs (L2332-2346)`, `src/git_alias/core.py#_version_path_is_negated (L2354-2360)`, `src/git_alias/core.py#_collect_version_files (L2403-2421)`, `src/git_alias/core.py#_prepare_version_rule_contexts (L2481-2482)` |
+| `REQ-162` | `src/git_alias/core.py#_load_config_rules (L263-288)`, `src/git_alias/core.py#_prepare_version_rule_contexts (L2481-2482)` |
+| `REQ-163` | `src/git_alias/core.py#_version_path_is_negated (L2354-2360)`, `src/git_alias/core.py#_collect_version_files (L2403-2421)`, `src/git_alias/core.py#_prepare_version_rule_contexts (L2481-2482)` |
+| `REQ-164` | `src/git_alias/core.py#_normalize_version_rule_pattern (L2282-2292)`, `src/git_alias/core.py#_collect_version_files (L2403-2421)` |
+| `REQ-166` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#_release_script_argv (L3523-3530)`, `src/git_alias/core.py#_parse_release_flags (L3551-3587)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-167` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-168` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-169` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-170` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-171` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-172` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-173` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-174` | `src/git_alias/core.py#_abort_rollback_version_restore (L3819-3839)`, `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-176` | `src/git_alias/core.py#_resume_release_flow (L3158-3238)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#_parse_release_flags (L3551-3587)` |
+| `REQ-177` | `src/git_alias/core.py#_resume_release_flow (L3158-3238)` |
+| `REQ-178` | `src/git_alias/core.py#_resume_release_flow (L3158-3238)` |
+| `REQ-179` | `src/git_alias/core.py#_push_release_refs (L3111-3140)`, `src/git_alias/core.py#_resume_release_flow (L3158-3238)` |
+| `REQ-180` | `src/git_alias/core.py#_push_release_refs (L3111-3140)` |
+| `REQ-181` | `src/git_alias/core.py#_push_release_refs (L3111-3140)` |
+| `REQ-182` | `src/git_alias/core.py#cmd_dc (L4463-4476)` |
+| `REQ-183` | `src/git_alias/core.py#cmd_dc (L4463-4476)` |
+| `REQ-184` | `src/git_alias/core.py#cmd_dc (L4463-4476)` |
+| `REQ-185` | `src/git_alias/core.py#_run_checked (L1377-1393)`, `src/git_alias/core.py#_run_configured_diff (L4442-4449)` |
+| `REQ-186` | `src/git_alias/configuration.py#SCHEMA (L70)`, `src/git_alias/core.py#GLOBAL_CONFIG_DIRECTORY (L40)`, `src/git_alias/core.py#GLOBAL_CONFIG_KEYS (L218)`, `src/git_alias/core.py#_environment_config_command_parts (L1047-1048)` |
+| `REQ-187` | `src/git_alias/core.py#_is_graphical_environment (L1029-1034)`, `src/git_alias/core.py#_environment_config_command_parts (L1047-1048)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)`, `src/git_alias/core.py#_selected_diff_command_parts (L4414-4424)`, `src/git_alias/core.py#_run_configured_diff (L4442-4449)` |
+| `REQ-188` | `src/git_alias/core.py#_apply_config_values (L893-907)`, `src/git_alias/core.py#_environment_config_command_parts (L1047-1048)`, `src/git_alias/core.py#_selected_diff_command_parts (L4414-4424)` |
+| `REQ-189` | `src/git_alias/core.py#_run_configured_diff (L4442-4449)`, `src/git_alias/core.py#cmd_dc (L4463-4476)`, `src/git_alias/core.py#cmd_dcc (L4483-4486)`, `src/git_alias/core.py#cmd_dccc (L4493-4496)`, `src/git_alias/core.py#cmd_dwc (L4535-4538)`, `src/git_alias/core.py#cmd_dw (L4547-4554)`, `src/git_alias/core.py#cmd_dwcc (L4562-4565)`, `src/git_alias/core.py#cmd_dcd (L4572-4577)`, `src/git_alias/core.py#cmd_dcm (L4584-4589)`, `src/git_alias/core.py#cmd_ddm (L4597-4602)` |
+| `REQ-190` | `src/git_alias/core.py#_apply_config_values (L893-907)`, `src/git_alias/core.py#_selected_diff_command_parts (L4414-4424)`, `src/git_alias/core.py#_run_configured_diff (L4442-4449)` |
+| `REQ-191` | `src/git_alias/configuration.py#SCHEMA (L70)`, `src/git_alias/core.py#DEFAULT_GP_COMMAND (L189)`, `src/git_alias/core.py#DEFAULT_GR_COMMAND (L194)`, `src/git_alias/core.py#DEFAULT_CONFIG (L205)` |
+| `REQ-192` | `src/git_alias/configuration.py#SCHEMA (L70)`, `src/git_alias/core.py#DEFAULT_CONFIG (L205)`, `src/git_alias/core.py#GLOBAL_CONFIG_KEYS (L218)`, `src/git_alias/core.py#print_all_help (L6234-6254)` |
+| `REQ-199` | `src/git_alias/core.py#PYPI_PROJECT_NAME (L57)`, `src/git_alias/core.py#PYPI_LATEST_VERSION_API (L63)`, `src/git_alias/core.py#GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py#UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py#_fetch_pypi_latest_version (L398-399)`, `src/git_alias/core.py#check_for_newer_version (L508-512)` |
+| `REQ-200` | `src/git_alias/core.py#_push_release_refs (L3111-3140)`, `src/git_alias/core.py#_resume_release_flow (L3158-3238)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#_parse_release_flags (L3551-3587)`, `src/git_alias/core.py#cmd_major (L6015-6021)`, `src/git_alias/core.py#cmd_minor (L6036-6042)`, `src/git_alias/core.py#cmd_patch (L6057-6063)` |
+| `REQ-201` | `src/git_alias/core.py#GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py#GITHUB_UPGRADE_SOURCE (L87)`, `src/git_alias/core.py#_build_github_upgrade_command (L643-656)`, `src/git_alias/core.py#upgrade_self (L3925-3928)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-202` | `src/git_alias/core.py#GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py#GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py#_fetch_github_latest_version (L787-788)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-203` | `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-204` | `src/git_alias/core.py#GITHUB_REPOSITORY (L69)`, `src/git_alias/core.py#GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py#_fetch_github_latest_version (L787-788)` |
+| `REQ-207` | `src/git_alias/configuration.py#validate (L215-259)`, `src/git_alias/core.py#_load_config_rules (L263-288)` |
+| `REQ-208` | `src/git_alias/core.py#GITHUB_LATEST_RELEASE_API (L78)`, `src/git_alias/core.py#_fetch_github_release_tag_with_reason (L711-712)`, `src/git_alias/core.py#_fetch_github_latest_release_tag (L759-760)`, `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-209` | `src/git_alias/core.py#GITHUB_UPGRADE_SOURCE (L87)`, `src/git_alias/core.py#_build_github_upgrade_command (L643-656)`, `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-210` | `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-230` | `src/git_alias/core.py#_fetch_github_latest_version (L787-788)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-231` | `src/git_alias/core.py#_github_failure_reason (L672-693)`, `src/git_alias/core.py#_fetch_github_release_tag_with_reason (L711-712)`, `src/git_alias/core.py#_fetch_github_latest_release_tag (L759-760)`, `src/git_alias/core.py#_fetch_github_latest_version (L787-788)` |
+| `REQ-232` | `src/git_alias/core.py#_format_changelog_description (L1886-1909)`, `src/git_alias/core.py#categorize_commit (L1927-1956)` |
+| `REQ-233` | `src/git_alias/core.py#categorize_commit (L1927-1956)` |
+| `REQ-234` | `src/git_alias/core.py#_format_changelog_description (L1886-1909)`, `src/git_alias/core.py#categorize_commit (L1927-1956)` |
+| `REQ-235` | `src/git_alias/core.py#_format_changelog_description (L1886-1909)`, `src/git_alias/core.py#categorize_commit (L1927-1956)` |
+| `REQ-236` | `src/git_alias/core.py#UV_TOOL_UPGRADE_COMMAND (L96)`, `src/git_alias/core.py#UV_TOOL_FORCE_UPGRADE_OPTIONS (L130)`, `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-237` | `src/git_alias/core.py#UV_TOOL_FORCE_UPGRADE_OPTIONS (L130)`, `src/git_alias/core.py#_build_github_upgrade_command (L643-656)`, `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-238` | `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-241` | `src/git_alias/core.py#VERSION_REPORT_LABEL_WIDTH (L160)`, `src/git_alias/core.py#_format_version_report_line (L334-337)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-242` | `src/git_alias/configuration.py#Parameter (L22-51)`, `src/git_alias/configuration.py#SCHEMA (L70)`, `src/git_alias/configuration.py#defaults (L177-188)`, `src/git_alias/core.py#DEFAULT_CONFIG (L205)`, `src/git_alias/core.py#GLOBAL_CONFIG_KEYS (L218)`, `src/git_alias/core.py#_apply_config_values (L893-907)` |
+| `REQ-243` | `src/git_alias/configuration.py#COMMAND_HELP (L131)`, `src/git_alias/configuration.py#execute (L1063-1139)`, `src/git_alias/core.py#print_all_help (L6234-6254)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-244` | `src/git_alias/configuration.py#defaults (L177-188)`, `src/git_alias/configuration.py#resolve_path (L189-214)`, `src/git_alias/configuration.py#descend (L330-346)` |
+| `REQ-245` | `src/git_alias/configuration.py#validate (L215-259)`, `src/git_alias/configuration.py#parse_value (L260-278)`, `src/git_alias/configuration.py#change_scope (L347-388)`, `src/git_alias/configuration.py#_assign_confirmation (L978-1007)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-246` | `src/git_alias/configuration.py#defaults (L177-188)`, `src/git_alias/configuration.py#descend (L330-346)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-247` | `src/git_alias/configuration.py#defaults (L177-188)`, `src/git_alias/configuration.py#change_scope (L347-388)`, `src/git_alias/configuration.py#_unset_confirmation (L1026-1062)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-248` | `src/git_alias/configuration.py#resolve_path (L189-214)`, `src/git_alias/configuration.py#validate (L215-259)`, `src/git_alias/configuration.py#parse_value (L260-278)`, `src/git_alias/configuration.py#read_scope (L279-301)`, `src/git_alias/configuration.py#descend (L330-346)`, `src/git_alias/configuration.py#change_scope (L347-388)`, `src/git_alias/configuration.py#execute (L1063-1139)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-249` | `src/git_alias/configuration.py#print_raw (L958-977)` |
+| `REQ-250` | `src/git_alias/configuration.py#_scalar_text (L491-509)`, `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#_values_map (L709-733)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/configuration.py#execute (L1063-1139)`, `src/git_alias/core.py#print_all_help (L6234-6254)` |
+| `REQ-251` | `src/git_alias/configuration.py#Parameter (L22-51)`, `src/git_alias/configuration.py#TYPE_LABELS (L126)`, `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_type_label (L563-572)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#_params_array (L888-933)`, `src/git_alias/configuration.py#render_params_tree (L934-957)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-252` | `src/git_alias/configuration.py#COMMAND_HELP (L131)`, `src/git_alias/configuration.py#defaults (L177-188)`, `src/git_alias/configuration.py#parse_value (L260-278)`, `src/git_alias/configuration.py#_command_arg (L595-613)` |
+| `REQ-253` | `src/git_alias/configuration.py#write_scope (L302-329)`, `src/git_alias/configuration.py#execute (L1063-1139)`, `src/git_alias/core.py#DEFAULT_CONFIG (L205)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-254` | `src/git_alias/configuration.py#write_scope (L302-329)` |
+| `REQ-255` | `src/git_alias/core.py#get_git_root (L821-844)`, `src/git_alias/core.py#main (L6275-6378)` |
+| `REQ-257` | `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-258` | `src/git_alias/configuration.py#_default_note (L510-523)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-259` | `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_values_map (L709-733)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-260` | `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-261` | `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-262` | `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#_values_map (L709-733)`, `src/git_alias/configuration.py#render_values_tree (L781-816)` |
+| `REQ-263` | `src/git_alias/configuration.py#_params_type_label (L573-594)`, `src/git_alias/configuration.py#_command_arg (L595-613)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-264` | `src/git_alias/configuration.py#table (L533-562)`, `src/git_alias/configuration.py#_command_arg (L595-613)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#_params_array (L888-933)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-265` | `src/git_alias/configuration.py#_mutate_array (L415-457)`, `src/git_alias/configuration.py#_split_set_target (L458-475)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-266` | `src/git_alias/configuration.py#_mutate_array (L415-457)`, `src/git_alias/configuration.py#_split_set_target (L458-475)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-267` | `src/git_alias/configuration.py#resolve_path (L189-214)`, `src/git_alias/configuration.py#_assign_confirmation (L978-1007)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-268` | `src/git_alias/configuration.py#resolve_path (L189-214)`, `src/git_alias/configuration.py#descend (L330-346)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-269` | `src/git_alias/configuration.py#change_scope (L347-388)`, `src/git_alias/configuration.py#_unset_confirmation (L1026-1062)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-270` | `src/git_alias/configuration.py#change_scope (L347-388)`, `src/git_alias/configuration.py#_array_index (L389-414)` |
+| `REQ-271` | `src/git_alias/configuration.py#_assign_confirmation (L978-1007)`, `src/git_alias/configuration.py#_overwrite_confirmation (L1008-1025)`, `src/git_alias/configuration.py#_unset_confirmation (L1026-1062)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-272` | `src/git_alias/configuration.py#write_scope (L302-329)`, `src/git_alias/configuration.py#_bootstrap_global (L476-490)`, `src/git_alias/configuration.py#execute (L1063-1139)` |
+| `REQ-274` | `src/git_alias/configuration.py#_scalar_text (L491-509)`, `src/git_alias/configuration.py#print_raw (L958-977)` |
+| `REQ-275` | `src/git_alias/configuration.py#TREE_INDENT (L618)`, `src/git_alias/configuration.py#TREE_CONTINUATION (L624)`, `src/git_alias/configuration.py#_tree_prefix (L635-651)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-276` | `src/git_alias/configuration.py#_tree_prefix (L635-651)`, `src/git_alias/configuration.py#_append_metadata (L652-673)`, `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#_values_map (L709-733)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/configuration.py#_params_node (L817-887)` |
+| `REQ-277` | `src/git_alias/configuration.py#TREE_BRANCH (L628)`, `src/git_alias/configuration.py#TREE_LAST_BRANCH (L632)`, `src/git_alias/configuration.py#_append_metadata (L652-673)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#_params_array (L888-933)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-278` | `src/git_alias/configuration.py#_values_array (L674-708)`, `src/git_alias/configuration.py#_values_map (L709-733)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#_params_array (L888-933)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-279` | `src/git_alias/configuration.py#TREE_BRANCH (L628)`, `src/git_alias/configuration.py#TREE_LAST_BRANCH (L632)`, `src/git_alias/configuration.py#_values_node (L734-780)`, `src/git_alias/configuration.py#render_values_tree (L781-816)`, `src/git_alias/configuration.py#_params_node (L817-887)`, `src/git_alias/configuration.py#render_params_tree (L934-957)` |
+| `REQ-318` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)`, `src/git_alias/core.py#_release_script_argv (L3523-3530)`, `src/git_alias/core.py#_parse_release_flags (L3551-3587)` |
+| `REQ-319` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)` |
+| `REQ-320` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)` |
+| `REQ-322` | `src/git_alias/core.py#_parse_release_flags (L3551-3587)` |
+| `REQ-328` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-329` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-330` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-331` | `src/git_alias/core.py#LL_GRAPH_PREFIX_RESERVE (L5505)`, `src/git_alias/core.py#_resolve_ll_wrap_width (L5517-5520)`, `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-332` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-333` | `src/git_alias/core.py#cmd_ll (L5540-5555)` |
+| `REQ-334` | `src/git_alias/core.py#_ensure_release_prerequisites (L2943-2974)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)` |
+| `REQ-335` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)` |
+| `REQ-336` | `src/git_alias/core.py#_execute_release_flow (L3291-3412)`, `src/git_alias/core.py#_run_release_command (L3451-3474)` |
+| `REQ-337` | `src/git_alias/core.py#cmd_chver (L5912-6000)` |
+| `REQ-338` | `src/git_alias/core.py#cmd_chver (L5912-6000)` |
+| `REQ-339` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-340` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-341` | `src/git_alias/core.py#_build_conventional_message (L3637-3671)` |
+| `REQ-343` | `src/git_alias/core.py#cmd_rollback (L4300-4376)` |
+| `REQ-344` | `src/git_alias/configuration.py#table (L533-562)` |
+| `REQ-345` | `src/git_alias/configuration.py#table (L533-562)` |
+| `REQ-346` | `src/git_alias/configuration.py#table (L533-562)` |
+| `REQ-352` | `src/git_alias/core.py#_is_linux_platform (L3844-3847)`, `src/git_alias/core.py#_print_non_linux_management_command (L3854-3856)`, `src/git_alias/core.py#upgrade_self (L3925-3928)` |
+| `REQ-353` | `src/git_alias/core.py#_is_linux_platform (L3844-3847)`, `src/git_alias/core.py#_print_non_linux_management_command (L3854-3856)`, `src/git_alias/core.py#uninstall_self (L3996-4003)` |
+| `REQ-354` | `src/git_alias/core.py#_overview_branch_summary_lines (L4955-4966)`, `src/git_alias/core.py#cmd_o (L5261-5415)` |
+| `REQ-355` | `src/git_alias/core.py#_origin_configured (L2674-2677)`, `src/git_alias/core.py#_origin_tracks_release_branches (L2687-2692)`, `src/git_alias/core.py#_ensure_release_prerequisites (L2943-2974)`, `src/git_alias/core.py#_verify_release_remote_state (L2990-3022)` |
+| `REQ-356` | `src/git_alias/core.py#_origin_tracks_release_branches (L2687-2692)`, `src/git_alias/core.py#_ensure_release_prerequisites (L2943-2974)`, `src/git_alias/core.py#_verify_release_remote_state (L2990-3022)` |
+| `REQ-357` | `src/git_alias/core.py#_origin_configured (L2674-2677)`, `src/git_alias/core.py#_origin_tracks_release_branches (L2687-2692)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)` |
+| `REQ-358` | `src/git_alias/core.py#_resume_release_flow (L3158-3238)`, `src/git_alias/core.py#_print_publication_skipped (L3249-3255)`, `src/git_alias/core.py#_execute_release_flow (L3291-3412)` |
+| `REQ-359` | `src/git_alias/core.py#_origin_configured (L2674-2677)`, `src/git_alias/core.py#_origin_tracks_release_branches (L2687-2692)`, `src/git_alias/core.py#_resume_release_flow (L3158-3238)` |
+
+### Uncovered SRS Requirements (121)
+`CPT-001`, `CPT-002`, `CPT-003`, `CPT-004`, `CPT-005`, `CPT-006`, `CPT-007`, `CPT-008`, `CTN-001`, `DES-003`, `DES-004`, `DES-005`, `PRJ-002`, `PRJ-003`, `REQ-003`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-007`, `REQ-009`, `REQ-010`, `REQ-011`, `REQ-012`, `REQ-013`, `REQ-023`, `REQ-027`, `REQ-028`, `REQ-029`, `REQ-033`, `REQ-034`, `REQ-035`, `REQ-036`, `REQ-039`, `REQ-042`, `REQ-073`, `REQ-076`, `REQ-102`, `REQ-103`, `REQ-105`, `REQ-112`, `REQ-113`, `REQ-114`, `REQ-118`, `REQ-125`, `REQ-128`, `REQ-165`, `REQ-175`, `REQ-193`, `REQ-194`, `REQ-195`, `REQ-196`, `REQ-197`, `REQ-198`, `REQ-205`, `REQ-206`, `REQ-211`, `REQ-212`, `REQ-213`, `REQ-214`, `REQ-215`, `REQ-216`, `REQ-217`, `REQ-218`, `REQ-219`, `REQ-220`, `REQ-221`, `REQ-222`, `REQ-223`, `REQ-224`, `REQ-225`, `REQ-226`, `REQ-227`, `REQ-228`, `REQ-229`, `REQ-239`, `REQ-240`, `REQ-256`, `REQ-273`, `REQ-280`, `REQ-281`, `REQ-282`, `REQ-283`, `REQ-284`, `REQ-285`, `REQ-286`, `REQ-287`, `REQ-288`, `REQ-289`, `REQ-291`, `REQ-292`, `REQ-293`, `REQ-294`, `REQ-296`, `REQ-297`, `REQ-298`, `REQ-299`, `REQ-300`, `REQ-301`, `REQ-302`, `REQ-303`, `REQ-304`, `REQ-305`, `REQ-306`, `REQ-307`, `REQ-308`, `REQ-313`, `REQ-315`, `REQ-316`, `REQ-317`, `REQ-321`, `REQ-323`, `REQ-324`, `REQ-325`, `REQ-326`, `REQ-327`, `REQ-342`, `REQ-347`, `REQ-348`, `REQ-349`, `REQ-350`, `REQ-351`
+
+### Orphan `@satisfies` IDs (4)
+- `REQ-156`: `src/git_alias/core.py#_parse_config_command_parts (L935-946)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)`
+- `REQ-157`: `src/git_alias/core.py#_validated_config_command_parts (L1008-1021)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)`
+- `REQ-158`: `src/git_alias/core.py#run_editor_command (L1078-1081)`
+- `REQ-159`: `src/git_alias/core.py#_parse_config_command_parts (L935-946)`, `src/git_alias/core.py#_validated_config_command_parts (L1008-1021)`, `src/git_alias/core.py#_editor_base_command (L1066-1071)`, `src/git_alias/core.py#run_editor_command (L1078-1081)`, `src/git_alias/core.py#_config_command_parts (L1092-1095)`

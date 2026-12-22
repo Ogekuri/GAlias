@@ -2665,6 +2665,31 @@ def _remote_branch_exists(branch_name):
     return _ref_exists(f"refs/remotes/origin/{branch_name}")
 
 
+## @brief Report whether `origin` is a configured remote of the current repository.
+# @details Lists the configured remotes through `git remote` without network access
+#          and reports membership of `origin`; a configured remote counts even when
+#          it holds no branch yet.
+# @return {bool} True when `origin` is configured; False otherwise.
+# @satisfies REQ-355, REQ-357, REQ-359
+def _origin_configured():
+    return "origin" in run_git_text(["remote"]).split()
+
+
+## @brief Report whether `origin` holds any of the given release remote-tracking branches.
+# @details REQ-355, REQ-356, REQ-357, and REQ-359 gate the remote verification and
+#          publication steps on this predicate: an unconfigured `origin`, or one
+#          tracking none of the configured `master` and `develop` branches, keeps the
+#          release flow local. The lookup reads local `refs/remotes/origin/<branch>`
+#          references only, so the decision is deterministic and network-free.
+# @param branch_names {Iterable[str]} Configured release branch names to probe.
+# @return {bool} True when `origin` is configured and tracks at least one branch.
+# @satisfies REQ-355, REQ-356, REQ-357, REQ-359
+def _origin_tracks_release_branches(branch_names):
+    if not _origin_configured():
+        return False
+    return any(_remote_branch_exists(name) for name in branch_names)
+
+
 ## @brief Parse worktree porcelain output into deterministic association records.
 # @details Executes `git worktree list --porcelain`, extracts `worktree <path>` and optional
 #          `branch refs/heads/<name>` fields, normalizes paths via `Path.resolve()`, and preserves
@@ -2895,22 +2920,27 @@ def _delete_associated_branch_and_worktree(
 
 
 ## @brief Enforce release preflight prerequisites with fail-closed remote verification.
-# @details Validates configured local branches, then requires a successful
-#          `origin` remote-reference refresh before evaluating any remote state;
-#          when `_refresh_remote_refs()` reports failure the preflight raises
-#          immediately so no local release mutation can proceed against
-#          unverifiable remote data. Subsequent checks enforce remote-branch
-#          existence, remote update status for master and develop, current branch
-#          equal to configured work, and a clean working tree and index. Runs after
-#          the REQ-319 `pre_release_check` script step so the whole pre-build check
-#          phase completes before the release flow performs its first repository
-#          mutation (REQ-334); the `origin` remote-reference refresh belongs to the
-#          pre-build check phase and is not a release mutation.
+# @details Validates configured local branches, then delegates the remote checks to
+#          `_verify_release_remote_state(...)`: `enforce_remote=True` (the `backup`
+#          preflight, REQ-047) keeps every remote check unconditional, while the
+#          `major`/`minor`/`patch` preflight passes `enforce_remote=False` so REQ-355
+#          skips the `origin` refresh when `origin` is not configured and REQ-356
+#          skips the remote-branch existence and update checks when `origin` tracks
+#          neither configured branch; every executed check keeps its fail-closed abort
+#          so no local release mutation proceeds against unverifiable remote data.
+#          Subsequent checks enforce current branch equal to configured work and a
+#          clean working tree and index. Runs after the REQ-319 `pre_release_check`
+#          script step so the whole pre-build check phase completes before the release
+#          flow performs its first repository mutation (REQ-334); the `origin`
+#          remote-reference refresh belongs to the pre-build check phase and is not a
+#          release mutation.
+# @param enforce_remote {bool} True runs every remote check unconditionally (`backup`);
+#        False applies the REQ-355/REQ-356 skip rules (`major`, `minor`, `patch`).
 # @return {Dict[str, str]} Branch map with keys `master`, `develop`, `work`.
 # @throws ReleaseError Missing local/remote branches, failed remote refresh,
 #         pending remote updates, non-work checkout, or dirty state.
-# @satisfies REQ-026, REQ-047, REQ-334
-def _ensure_release_prerequisites():
+# @satisfies REQ-026, REQ-047, REQ-334, REQ-355, REQ-356
+def _ensure_release_prerequisites(enforce_remote=True):
     master_branch = get_branch("master")
     develop_branch = get_branch("develop")
     work_branch = get_branch("work")
@@ -2924,11 +2954,51 @@ def _ensure_release_prerequisites():
         raise ReleaseError(
             f"Unable to run release command: missing local branches {joined}."
         )
+    _verify_release_remote_state(master_branch, develop_branch, enforce_remote)
+    current_branch = _current_branch_name()
+    if current_branch != work_branch:
+        raise ReleaseError(
+            f"Release commands must be executed from the {work_branch} branch (current: {current_branch})."
+        )
+    status = _git_status_lines()
+    if has_unstaged_changes(status):
+        raise ReleaseError(
+            "Working tree changes detected. Clean or stage them before running a release."
+        )
+    if has_staged_changes(status):
+        raise ReleaseError(
+            "Staging area is not empty. Complete or reset pending commits before running a release."
+        )
+    return {"master": master_branch, "develop": develop_branch, "work": work_branch}
+
+
+## @brief Enforce the `origin` remote prerequisites of the release preflight.
+# @details With `enforce_remote=True` every check runs unconditionally and the helper
+#          always returns True or raises (`backup`, REQ-047). With `enforce_remote=False`
+#          (`major`, `minor`, `patch`) REQ-355 skips the `origin` refresh when `origin`
+#          is not a configured remote and REQ-356 skips the remote-branch existence and
+#          remote update checks when the refreshed `origin` tracks neither configured
+#          branch, returning False so no remote state is evaluated; every executed
+#          check keeps its fail-closed abort, so a failed refresh or a partially
+#          tracked branch pair still raises.
+# @param master_branch {str} Configured `master` branch name.
+# @param develop_branch {str} Configured `develop` branch name.
+# @param enforce_remote {bool} False applies the REQ-355/REQ-356 skip rules.
+# @return {bool} True when the remote prerequisites were enforced; False when skipped.
+# @throws ReleaseError Failed remote refresh, missing remote branches, or pending updates.
+# @satisfies REQ-026, REQ-047, REQ-355, REQ-356
+def _verify_release_remote_state(master_branch, develop_branch, enforce_remote):
+    if not enforce_remote and not _origin_configured():
+        return False
     if not _refresh_remote_refs():
         raise ReleaseError(
             "Unable to update remote references from origin. "
             "Resolve remote access and retry the release command."
         )
+    if not enforce_remote and not _origin_tracks_release_branches(
+        (master_branch, develop_branch)
+    ):
+        return False
     missing_remote = [
         name
         for name in (master_branch, develop_branch)
@@ -2947,21 +3017,7 @@ def _ensure_release_prerequisites():
         raise ReleaseError(
             f"Remote branch {develop_branch} has pending updates. Please pull them first."
         )
-    current_branch = _current_branch_name()
-    if current_branch != work_branch:
-        raise ReleaseError(
-            f"Release commands must be executed from the {work_branch} branch (current: {current_branch})."
-        )
-    status = _git_status_lines()
-    if has_unstaged_changes(status):
-        raise ReleaseError(
-            "Working tree changes detected. Clean or stage them before running a release."
-        )
-    if has_staged_changes(status):
-        raise ReleaseError(
-            "Staging area is not empty. Complete or reset pending commits before running a release."
-        )
-    return {"master": master_branch, "develop": develop_branch, "work": work_branch}
+    return True
 
 
 ## @brief Execute `_bump_semver_version` runtime logic for Git-Alias CLI.
@@ -3088,6 +3144,9 @@ def _push_release_refs(level, version, branch, include_branch=True, include_tag=
 #          Query the single origin push URL before any push; reject missing remote branches,
 #          conflicting tags, and non-ancestor remote tips. Publish missing refs only, then
 #          checkout work. Preserve version files, commits, tags, and external build outputs.
+#          When `origin` is not configured or tracks neither configured branch, REQ-359
+#          skips the push URL query, the remote identity query, and every push, printing
+#          the REQ-358 notice before returning to work.
 # @param level {str} Release command: major, minor, or patch.
 # @param dev_release {bool} Develop-scoped release (REQ-045, REQ-200); excludes
 #        master from integration and publication validation.
@@ -3095,7 +3154,7 @@ def _push_release_refs(level, version, branch, include_branch=True, include_tag=
 # @throws ReleaseError Invalid release state or publication rejection.
 # @throws RuntimeError Git inspection failed.
 # @throws VersionDetectionError Version-managed files disagree.
-# @satisfies REQ-045, REQ-176, REQ-177, REQ-178, REQ-179, REQ-200
+# @satisfies REQ-045, REQ-176, REQ-177, REQ-178, REQ-179, REQ-200, REQ-358, REQ-359
 def _resume_release_flow(level, dev_release=False):
     ## @brief Configured branch map; develop-scoped releases exclude master.
     branches = {key: get_branch(key) for key in BRANCH_KEYS}
@@ -3136,41 +3195,62 @@ def _resume_release_flow(level, dev_release=False):
         raise ReleaseError(
             f"Cannot resume: {tag_ref} is not the prepared annotated release tag."
         )
-    ## @brief Inspect publication endpoint rather than a potentially different fetch URL.
-    urls = run_git_text(["remote", "get-url", "--push", "--all", "origin"]).splitlines()
-    if len(urls) != 1:
-        raise ReleaseError("Cannot resume: origin must have exactly one push URL.")
-    ## @brief Remote snapshot of branch tips, annotated tag object, and peeled target.
-    refs = [f"refs/heads/{branch}" for branch in integrated]
-    remote = {
-        ref: oid for oid, ref in (
-            line.split() for line in run_git_text(
-                ["ls-remote", "--", urls[0], *refs, tag_ref, f"{tag_ref}^{{}}"]
-            ).splitlines()
-        )
-    }
-    if tag_ref in remote and (
-        remote[tag_ref] != tag_object or remote.get(f"{tag_ref}^{{}}") != commit
-    ):
-        raise ReleaseError(f"Cannot resume: remote {tag_ref} conflicts with the local tag.")
-    for ref in refs:
-        if ref not in remote or not _is_commit_ancestor(remote[ref], commit):
-            raise ReleaseError(
-                f"Cannot resume: remote {ref} is missing or diverges from {commit}."
+    ## @brief Publication endpoint and remote identity are inspected only when REQ-359 applies.
+    if _origin_tracks_release_branches((branches["master"], branches["develop"])):
+        ## @brief Inspect publication endpoint rather than a potentially different fetch URL.
+        urls = run_git_text(["remote", "get-url", "--push", "--all", "origin"]).splitlines()
+        if len(urls) != 1:
+            raise ReleaseError("Cannot resume: origin must have exactly one push URL.")
+        ## @brief Remote snapshot of branch tips, annotated tag object, and peeled target.
+        refs = [f"refs/heads/{branch}" for branch in integrated]
+        remote = {
+            ref: oid for oid, ref in (
+                line.split() for line in run_git_text(
+                    ["ls-remote", "--", urls[0], *refs, tag_ref, f"{tag_ref}^{{}}"]
+                ).splitlines()
             )
-    if not dev_release and remote[refs[0]] != commit:
-        _run_release_step(level, "push develop branch", lambda: _push_release_refs(
-            level, version, integrated[0]
-        ))
-    if remote[refs[-1]] != commit or tag_ref not in remote:
-        _run_release_step(level, "push release atomically", lambda: _push_release_refs(
-            level, version, integrated[-1],
-            include_branch=remote[refs[-1]] != commit,
-            include_tag=tag_ref not in remote,
-            dev_release=dev_release,
-        ))
+        }
+        if tag_ref in remote and (
+            remote[tag_ref] != tag_object or remote.get(f"{tag_ref}^{{}}") != commit
+        ):
+            raise ReleaseError(f"Cannot resume: remote {tag_ref} conflicts with the local tag.")
+        for ref in refs:
+            if ref not in remote or not _is_commit_ancestor(remote[ref], commit):
+                raise ReleaseError(
+                    f"Cannot resume: remote {ref} is missing or diverges from {commit}."
+                )
+        if not dev_release and remote[refs[0]] != commit:
+            _run_release_step(level, "push develop branch", lambda: _push_release_refs(
+                level, version, integrated[0]
+            ))
+        if remote[refs[-1]] != commit or tag_ref not in remote:
+            _run_release_step(level, "push release atomically", lambda: _push_release_refs(
+                level, version, integrated[-1],
+                include_branch=remote[refs[-1]] != commit,
+                include_tag=tag_ref not in remote,
+                dev_release=dev_release,
+            ))
+    else:
+        _print_publication_skipped(level, branches["develop"], branches["master"])
     _run_release_step(level, "return to work", lambda: cmd_co([branches["work"]]))
     print(f"Release {version} publication completed successfully.")
+
+
+## @brief Print the notice replacing the skipped `origin` publication steps.
+# @details Implements the REQ-358 contract for REQ-357 and REQ-359: one English line
+#          naming the configured `develop` and `master` branches, printed in place of
+#          every skipped push so the operator knows the release stays local; no state
+#          is mutated.
+# @param level {str} Release command: major, minor, or patch.
+# @param develop_branch {str} Configured `develop` branch name.
+# @param master_branch {str} Configured `master` branch name.
+# @return {None} Writes one line to stdout.
+# @satisfies REQ-358
+def _print_publication_skipped(level, develop_branch, master_branch):
+    print(
+        f"\n--- [release:{level}] Remote publication skipped: origin has no "
+        f"{develop_branch} or {master_branch} remote-tracking branch ---"
+    )
 
 
 ## @brief Execute `_execute_release_flow` runtime logic for Git-Alias CLI.
@@ -3197,13 +3277,17 @@ def _resume_release_flow(level, dev_release=False):
 #          integration, final tag, or push (REQ-168).
 #          The temporary changelog tag is deleted before integration. The definitive
 #          tag is prepared before any push; final publication is atomic and tag-scoped.
+#          Remote publication is gated by `_origin_tracks_release_branches(...)`: when
+#          `origin` is not configured or tracks neither configured branch, every push
+#          step is skipped and the REQ-358 notice replaces it (REQ-357) while local
+#          integration and tagging stay unchanged.
 #          Complexity: O(F + C) version-file and changelog traversal plus Git operations.
 # @param level {str} Release level string: `"major"`, `"minor"`, or `"patch"`.
 # @param changelog_args {List[str] | None} Optional extra changelog flags forwarded alongside `--force-write`.
 # @param dev_release {bool} Develop-scoped release (REQ-045, REQ-200); integrates and
 #          publishes configured `develop` only, leaving `master` unchanged.
 # @return None; raises `ReleaseError` or `VersionDetectionError` on failure.
-# @satisfies REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200, REQ-318, REQ-319, REQ-320, REQ-334, REQ-335, REQ-336
+# @satisfies REQ-026, REQ-045, REQ-072, REQ-166, REQ-167, REQ-168, REQ-200, REQ-318, REQ-319, REQ-320, REQ-334, REQ-335, REQ-336, REQ-357, REQ-358
 def _execute_release_flow(level, changelog_args=None, dev_release=False):
     root = get_git_root()
     pre_release_check = _release_script_argv("pre_release_check")
@@ -3228,7 +3312,9 @@ def _execute_release_flow(level, changelog_args=None, dev_release=False):
             "run pre-release check script",
             lambda: run_command(list(pre_release_check), cwd=root),
         )
-    branches = _ensure_release_prerequisites()
+    branches = _ensure_release_prerequisites(enforce_remote=False)
+    ## @brief Publication applies only when REQ-355/REQ-356 did not skip the remote checks.
+    publish = _origin_tracks_release_branches((branches["master"], branches["develop"]))
     current_version = _determine_canonical_version(root, rules)
     target_version = _bump_semver_version(current_version, level)
     release_message = f"release: Release version {target_version}"
@@ -3286,13 +3372,16 @@ def _execute_release_flow(level, changelog_args=None, dev_release=False):
             "tag release on develop",
             lambda: cmd_tg([release_message, release_tag]),
         )
-        _run_release_step(
-            level,
-            "push develop with release tag atomically",
-            lambda: _push_release_refs(
-                level, target_version, develop_branch, include_tag=True, dev_release=True
-            ),
-        )
+        if publish:
+            _run_release_step(
+                level,
+                "push develop with release tag atomically",
+                lambda: _push_release_refs(
+                    level, target_version, develop_branch, include_tag=True, dev_release=True
+                ),
+            )
+        else:
+            _print_publication_skipped(level, develop_branch, master_branch)
     else:
         _run_release_step(level, "checkout master", lambda: cmd_co([master_branch]))
         _run_release_step(
@@ -3303,16 +3392,19 @@ def _execute_release_flow(level, changelog_args=None, dev_release=False):
             "tag release on master",
             lambda: cmd_tg([release_message, release_tag]),
         )
-        _run_release_step(
-            level,
-            "push develop branch",
-            lambda: _push_release_refs(level, target_version, develop_branch),
-        )
-        _run_release_step(
-            level,
-            "push master with release tag atomically",
-            lambda: _push_release_refs(level, target_version, master_branch, include_tag=True),
-        )
+        if publish:
+            _run_release_step(
+                level,
+                "push develop branch",
+                lambda: _push_release_refs(level, target_version, develop_branch),
+            )
+            _run_release_step(
+                level,
+                "push master with release tag atomically",
+                lambda: _push_release_refs(level, target_version, master_branch, include_tag=True),
+            )
+        else:
+            _print_publication_skipped(level, develop_branch, master_branch)
     _run_release_step(level, "return to work", lambda: cmd_co([work_branch]))
     _run_release_step(level, "show release details", lambda: cmd_de([]))
     print(f"Release {target_version} completed successfully.")
@@ -3748,7 +3840,7 @@ def _abort_rollback_version_restore(failure):
 ## @brief Determine whether local self-management commands are supported on current host.
 # @details Evaluates the current Python platform token and accepts only Linux hosts.
 # @return `True` when runtime platform is Linux; otherwise `False`.
-# @satisfies REQ-001 REQ-002 REQ-129 REQ-130
+# @satisfies REQ-001 REQ-002 REQ-352 REQ-353
 def _is_linux_platform() -> bool:
     return sys.platform.startswith("linux")
 
@@ -3758,7 +3850,7 @@ def _is_linux_platform() -> bool:
 # @param action `str` — management action token (`upgrade` or `uninstall`).
 # @param command_tokens `Tuple[str, ...]` — command token sequence to print verbatim.
 # @return None.
-# @satisfies REQ-129 REQ-130
+# @satisfies REQ-352 REQ-353
 def _print_non_linux_management_command(
     action: str,
     command_tokens: tuple[str, ...],
@@ -3817,7 +3909,7 @@ def _build_pypi_upgrade_command(
 #          so uv performs a forced download plus complete reinstallation
 #          (REQ-236, REQ-237) without the resolver option and without the pin.
 #          Non-Linux hosts receive the exact manual command matching the
-#          selected source and force mode without local execution (REQ-129).
+#          selected source and force mode without local execution (REQ-352).
 # @param repo_root Input parameter consumed by `upgrade_self`.
 # @param github {bool} When True, upgrade from the newest GitHub release tag
 #        (REQ-201, REQ-208, REQ-209) instead of the default PyPI release
@@ -3829,7 +3921,7 @@ def _build_pypi_upgrade_command(
 # @return None; side-effect: uv tool install subprocess, manual-command
 #         guidance, or English abort diagnostic with non-zero exit.
 # @exception SystemExit Exit code 1 when REQ-208 tag resolution fails (REQ-210).
-# @satisfies REQ-001, REQ-129, REQ-201, REQ-208, REQ-209, REQ-210, REQ-236, REQ-237
+# @satisfies REQ-001, REQ-352, REQ-201, REQ-208, REQ-209, REQ-210, REQ-236, REQ-237
 def upgrade_self(
     repo_root: Path | None = None,
     github: bool = False,
@@ -3900,7 +3992,7 @@ def _remove_version_check_cache_artifacts() -> None:
 ## @brief Execute `uninstall_self` runtime logic for Git-Alias CLI.
 # @details Executes `uninstall_self` using deterministic CLI control-flow and explicit error propagation.
 # @return Result emitted by `uninstall_self` according to command contract.
-# @satisfies REQ-002 REQ-130
+# @satisfies REQ-002 REQ-353
 def uninstall_self():
     if not _is_linux_platform():
         _print_non_linux_management_command("uninstall", UV_TOOL_UNINSTALL_COMMAND)
@@ -4845,7 +4937,7 @@ def _overview_discovered_branch_refs() -> list[str]:
 # @param remote_master_display Input parameter consumed by `_overview_branch_summary_lines`.
 # @param additional_refs Input parameter consumed by `_overview_branch_summary_lines`.
 # @return Result emitted by `_overview_branch_summary_lines` according to command contract.
-# @satisfies REQ-094, REQ-096, REQ-115
+# @satisfies REQ-094, REQ-096, REQ-354
 ## @brief Execute `_overview_branch_summary_lines` runtime logic for Git-Alias CLI.
 # @details Executes `_overview_branch_summary_lines` using deterministic CLI control-flow and explicit error propagation.
 # @param work_ref Input parameter consumed by `_overview_branch_summary_lines`.
@@ -5165,7 +5257,7 @@ def _overview_current_branch_state_lines(current_branch_display: str) -> list[st
 # @details Executes `cmd_o` using deterministic CLI control-flow and explicit error propagation.
 # @param extra Input parameter consumed by `cmd_o`.
 # @return Result emitted by `cmd_o` according to command contract.
-# @satisfies REQ-082, REQ-083, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-115
+# @satisfies REQ-082, REQ-083, REQ-084, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-094, REQ-095, REQ-096, REQ-354
 def cmd_o(extra):
     del extra
     if not is_inside_git_repo():

@@ -226,22 +226,31 @@
         - `cmd_major(...)`, `cmd_minor(...)`, and `cmd_patch(...)`: parse release operands and route creation or resume publication [`src/git_alias/core.py`]
           - `_parse_release_flags(...)`: validate flags, resolve the `--dev`/`--develop` develop scope, and detect standalone `--resume` with optional develop scope, rejecting the removed `--exec` option through the operand whitelist [`src/git_alias/core.py`]
           - `_run_release_command(...)`: route standalone `--resume` to immutable recovery, otherwise to creation, forwarding the develop scope with unified error exits [`src/git_alias/core.py`]
-            - `_execute_release_flow(...)`: creation pipeline ending in scoped atomic publication; the develop scope integrates and publishes configured `develop` only while the default integrates `develop` and `master` [`src/git_alias/core.py`]
+            - `_execute_release_flow(...)`: creation pipeline with scoped integration and tagging whose publication is gated on the `origin` release branches [`src/git_alias/core.py`]
               - `_release_script_argv(...)`: resolve the local `pre_release_check` and `build_script` command lines into argv lists, returning `None` for empty values without shell evaluation [`src/git_alias/core.py`]
                 - `get_config_value(...)`: read the configured release script command line [`src/git_alias/core.py`]
                 - `_parse_config_command_parts(...)`: tokenize the configured command line into argv tokens [`src/git_alias/core.py`]
               - `_run_release_step(...)`: wrap the pre-release-check script step, the version update, the build hook, and the publication steps with release diagnostics [`src/git_alias/core.py`]
                 - `run_command(...)`: execute the configured `pre_release_check` argv as the first release-flow operation, before the release-prerequisites gate and the version update, and the configured `build_script` argv after changelog regeneration and temporary tag deletion, before staging outputs for the release-commit amend [`src/git_alias/core.py`]
-              - `_ensure_release_prerequisites(...)`: enforce the release-prerequisites gate with fail-closed remote verification after the pre-release-check script step and before the version update [`src/git_alias/core.py`]
+              - `_ensure_release_prerequisites(...)`: enforce the release-prerequisites gate after the pre-release-check script step and before the version update [`src/git_alias/core.py`]
+                - `_verify_release_remote_state(...)`: refresh `origin` and enforce the remote checks, or skip them per REQ-355/REQ-356 for release commands [`src/git_alias/core.py`]
+                  - `_origin_tracks_release_branches(...)` [`src/git_alias/core.py`] -> see `_origin_tracks_release_branches(...)`
+                  - `_refresh_remote_refs(...)`: run `git remote update origin` once per invocation [`src/git_alias/core.py`]
+              - `_print_publication_skipped(...)` [`src/git_alias/core.py`] -> see `_print_publication_skipped(...)`
               - `_push_release_refs(...)`: push explicit branch/tag refspecs once with recovery diagnostics [`src/git_alias/core.py`]
                 - External boundary: `git push` transport to `origin` via `run_git_cmd(...)` with inherited stdio so push output and interactive SSH/credential authentication reach the user terminal.
-            - `_resume_release_flow(...)`: validate the immutable prepared release and publish only missing refs for the resolved release scope (develop-only integration when develop-scoped) [`src/git_alias/core.py`]
+            - `_resume_release_flow(...)`: validate the prepared release and publish the missing refs per scope, skipping publication per REQ-359 [`src/git_alias/core.py`]
               - `get_branch(...)`: resolve configured work/develop/master names [`src/git_alias/core.py`]
               - `_current_branch_name(...)`: require a configured release-branch checkout [`src/git_alias/core.py`]
               - `_extract_release_version(...)` and `_parse_semver_tuple(...)`: derive and classify the prepared release version [`src/git_alias/core.py`]
               - `_determine_canonical_version(...)`: confirm version files match the release commit [`src/git_alias/core.py`]
                 - `get_git_root(...)` and `get_version_rules(...)`: resolve version-rule inputs; `get_git_root(...)` exits with an explicit English error when the current working directory cannot be read [`src/git_alias/core.py`]
               - `_is_commit_ancestor(...)`: require remote tips ancestral to the release commit [`src/git_alias/core.py`]
+              - `_origin_tracks_release_branches(...)`: report whether `origin` tracks any configured release branch, gating the remote query and pushes per REQ-359 [`src/git_alias/core.py`]
+                - `_origin_configured(...)`: report whether `origin` is a configured remote [`src/git_alias/core.py`]
+                - `_remote_branch_exists(...)`: verify a `refs/remotes/origin/<branch>` reference exists [`src/git_alias/core.py`]
+                  - `_ref_exists(...)`: probe one git reference through `git show-ref --verify` [`src/git_alias/core.py`]
+              - `_print_publication_skipped(...)`: print the REQ-358 notice replacing the skipped pushes [`src/git_alias/core.py`]
               - `_run_release_step(...)`: wrap each publication step with release diagnostics [`src/git_alias/core.py`]
                 - `_push_release_refs(...)`: publish only missing branch/tag updates once [`src/git_alias/core.py`]
                   - External boundary: `git ls-remote` identity query via `run_git_text(...)` and `git push` transport to `origin` via `run_git_cmd(...)` with inherited stdio.
@@ -472,7 +481,7 @@
 - EDGE: PROC:main -> PROC:git
   - Mechanism: OS subprocess spawn
   - Endpoint/Channel: process argv plus stdio streams
-  - Payload/Data-Shape: `List[str]` git argv and optional stdin/stdout/stderr text streams; visual diff aliases issue `git difftool -d` argv with `--extcmd=<configured tool>` overrides; release publication and resume issue explicit branch/tag refspec pushes and `ls-remote` identity queries, restricted to configured `develop` and its release tag when the release is develop-scoped
+  - Payload/Data-Shape: `List[str]` git argv and optional stdin/stdout/stderr text streams; visual diff aliases issue `git difftool -d` argv with `--extcmd=<configured tool>` overrides; release publication and resume issue explicit branch/tag refspec pushes and `ls-remote` identity queries, restricted to configured `develop` and its release tag when the release is develop-scoped, and issue no `remote update`, `remote get-url`, `ls-remote`, or `push` argv when `origin` is not configured or tracks neither configured branch (REQ-355, REQ-356, REQ-357, REQ-359)
   - Evidence: `src/git_alias/core.py`
 - EDGE: PROC:pre-release-check -> PROC:uv
   - Mechanism: OS subprocess spawn
