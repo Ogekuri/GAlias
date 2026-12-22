@@ -17,13 +17,14 @@ tags: ["requirements", "srs", "galias"]
 ---
 
 # GAlias CLI Requirements
-**Version**: 1.70
+**Version**: 1.71
 **Author**: Francesco Rolando
 **Date**: 2026-12-22
 
 ## Revision History
 | Date | Version | Change Summary |
 |------|---------|----------------|
+| 2026-12-22 | 1.71 | Added the `vibe` alias launching the Mistral Vibe CLI in YOLO mode: registration and help exposure (REQ-360), the `vibe --yolo` argv with forwarded operands (REQ-361), the missing-executable diagnostic (REQ-362), and the inline help contract (REQ-363). |
 | 2026-12-22 | 1.70 | Made `major`, `minor`, and `patch` operable without a remote: the `origin` reference refresh is skipped when `origin` is not a configured remote (REQ-355), the remote-branch existence and remote update checks are skipped when `origin` tracks neither configured branch (REQ-356), every push step is skipped with an explicit notice in both release scopes (REQ-357, REQ-358), and `--resume` skips the push URL and remote identity queries (REQ-359); REQ-026, REQ-045, REQ-072, and REQ-178 gained the conditional clauses; resolved the pre-existing duplicate IDs by assigning REQ-352, REQ-353, and REQ-354 to the later-added `REQ-129`, `REQ-130`, and `REQ-115` duplicates (non-Linux `--upgrade`/`--uninstall` guidance and section-5 branch rows). |
 | 2026-12-03 | 1.69 | Added the pre-flight static source-code check to `scripts/pre-release-check.sh`: the `Check Python sources and project metadata` step executes `cli-usereq static-check --prj-base <repository root> >/dev/null` before the build verifications, fails when `cli-usereq` is missing from PATH, treats findings as non-fatal, and redirects the checker cache outside the repository (REQ-347, REQ-348, REQ-349, REQ-350, REQ-351). |
 | 2026-11-30 | 1.68 | Mandated the rounded border style with the double-line header separator for every ASCII box table the program generates, covering rounded corners, `│`/`─` borders, the `╞ ═ ╪ ╡` header separator, and `┬`/`┴`/`├`/`┼`/`┤` inner junctions (REQ-344, REQ-345, REQ-346). |
@@ -399,6 +400,10 @@ The project provides a Python CLI (`galias` / `g`) that executes curated git ali
 - **REQ-357**: MUST `major`, `minor`, and `patch` skip every `git push` step in both release scopes and complete the remaining flow when `origin` is not configured or tracks neither configured branch.
 - **REQ-358**: MUST print `--- [release:<level>] Remote publication skipped: origin has no <develop> or <master> remote-tracking branch ---` with the configured branch names once when REQ-357 or REQ-359 skips publication.
 - **REQ-359**: MUST `--resume` skip the `origin` push URL query, the remote identity query, and every push when `origin` is not configured or tracks neither configured branch, then restore the `work` checkout.
+- **REQ-360**: MUST expose `vibe` in `COMMANDS` mapped to `cmd_vibe` and in `HELP_TEXTS`, and `--help` outputs MUST include `vibe` in global and per-command help paths.
+- **REQ-361**: MUST the `vibe` alias execute the argv `vibe --yolo` followed by every forwarded operand unchanged through `run_command`, where `--yolo` is the Mistral Vibe CLI option approving all tool calls without prompting.
+- **REQ-362**: MUST the `vibe` alias print `Required tool 'vibe' was not found in PATH` to stderr, exit non-zero, and launch no subprocess when the `vibe` executable does not resolve in PATH.
+- **REQ-363**: MUST the `vibe` inline help document that the alias launches the Mistral Vibe CLI in YOLO mode (`--yolo`, approving every tool call without prompting) and forwards every operand.
 
 ### 3.2.1 Configuration Command Interface
 - **REQ-242**: MUST derive configurable paths, types, descriptions, defaults, allowed values, and input examples from one shared schema covering every DES-006 key.

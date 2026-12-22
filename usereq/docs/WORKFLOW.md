@@ -96,6 +96,15 @@
     - `run_command(...)`
   - Defining Files:
     - `src/git_alias/core.py`
+- ID: PROC:vibe
+  - Type: Process
+  - Parent Process: null
+  - Role: External Mistral Vibe CLI process launched in YOLO mode by alias `vibe` after a PATH probe of the `vibe` executable
+  - Entrypoint Symbols:
+    - `cmd_vibe(...)`
+    - `run_command(...)`
+  - Defining Files:
+    - `src/git_alias/core.py`
 - ID: PROC:release-script
   - Type: Process
   - Parent Process: null
@@ -198,6 +207,9 @@
               - `_resolve_windows_shell_command_prefix(...)`: wrap Windows Git Bash shell-script launchers with `sh` or `bash` when direct Win32 execution is unavailable [`src/git_alias/core.py`]
                 - `_find_windows_shell_script_path(...)`: scan `PATH` for non-`PATHEXT` shell-script launchers such as `gitk` [`src/git_alias/core.py`]
           - `run_command(...)`: execute resolved external command [`src/git_alias/core.py`]
+        - `cmd_vibe(...)`: probe the `vibe` executable in PATH, then execute `vibe --yolo` followed by every forwarded operand unchanged [`src/git_alias/core.py`]
+          - `run_command(...)` [`src/git_alias/core.py`] -> see `run_command(...)`
+          - External boundary: the `vibe` process runs as its own child process with inherited stdio.
         - `cmd_ar(...)`: archive flow combining `git archive` and `gzip` [`src/git_alias/core.py`]
         - `cmd_l(...)`: delegate text-graph rendering to `forest.run(...)` [`src/git_alias/core.py`]
         - `cmd_dc(...)`, `cmd_dcc(...)`, `cmd_dccc(...)`, `cmd_dw(...)`, `cmd_dwc(...)`, `cmd_dwcc(...)`, `cmd_dcd(...)`, `cmd_dcm(...)`, and `cmd_ddm(...)`: validate diff operands and delegate to `git difftool` with the configured tool override [`src/git_alias/core.py`]
@@ -256,7 +268,7 @@
                   - External boundary: `git ls-remote` identity query via `run_git_text(...)` and `git push` transport to `origin` via `run_git_cmd(...)` with inherited stdio.
               - `cmd_co(...)`: restore the configured work checkout after publication [`src/git_alias/core.py`]
 - External Boundaries:
-  - OS subprocess execution for `git`, `uv`, `gzip`, configured editor launchers, and configured graph launchers.
+  - OS subprocess execution for `git`, `uv`, `gzip`, configured editor launchers, configured graph launchers, and the Mistral Vibe CLI (`vibe --yolo <operands>`).
   - HTTP GET to the PyPI JSON API (`https://pypi.org/pypi/galias/json`) for update checks.
   - HTTP GET to the GitHub latest-release API (`https://api.github.com/repos/Ogekuri/GAlias/releases/latest`) for `--ver`/`--version` dual-source reporting and for `--upgrade --develop`/`--dev` release-tag resolution.
   - File I/O for config, changelog, and version-managed files.
@@ -452,6 +464,18 @@
 - External Boundaries:
   - External graph-viewer binary or Git Bash shell-script launcher.
 
+### PROC:vibe
+- Entrypoint(s):
+  - `cmd_vibe(...)`: launch the Mistral Vibe CLI in YOLO mode through alias `vibe` [`src/git_alias/core.py`]
+- Lifecycle/trigger:
+  - Start: alias `vibe` resolves the `vibe` executable in PATH and spawns `vibe --yolo <operands>` through `run_command(...)`.
+  - Stop: synchronous completion of the `vibe` process, whose exit status propagates through `_run_checked(...)`; an unresolved executable aborts before any spawn with the explicit English PATH diagnostic.
+  - Threads: no explicit threads detected.
+- Internal Call-Trace Tree:
+  - `cmd_vibe(...)` [`src/git_alias/core.py`] -> see `cmd_vibe(...)`
+- External Boundaries:
+  - External `vibe` executable (Mistral Vibe CLI) with inherited stdio; PATH lookup through `shutil.which`.
+
 ### PROC:release-script
 - Entrypoint(s):
   - `run_command(...)`: spawn the configured release script argv with repository root as CWD and inherited stdio [`src/git_alias/core.py`]
@@ -532,6 +556,11 @@
   - Mechanism: OS subprocess spawn
   - Endpoint/Channel: process argv built from the environment-selected `gp_command`/`gp_command_gfx` or `gr_command`/`gr_command_gfx`
   - Payload/Data-Shape: validated launcher argv plus forwarded CLI extras; on Windows shell-script launchers use `[sh|bash, <script_path>, ...]`
+  - Evidence: `src/git_alias/core.py`
+- EDGE: PROC:main -> PROC:vibe
+  - Mechanism: OS subprocess spawn
+  - Endpoint/Channel: process argv `vibe --yolo <operands>` plus inherited stdio streams
+  - Payload/Data-Shape: `List[str]` argv composed of the `VIBE_YOLO_COMMAND` base followed by every CLI operand unchanged; no shell evaluation
   - Evidence: `src/git_alias/core.py`
 - EDGE: PROC:main -> PROC:release-script
   - Mechanism: OS subprocess spawn

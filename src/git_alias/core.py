@@ -198,6 +198,12 @@ DEFAULT_GR_COMMAND = configuration.SCHEMA["Global"].fields["gr_command"].default
 #          (REQ-190) when configured.
 GIT_DIFFTOOL_COMMAND = ("git", "difftool", "-d")
 
+## @brief Base argv launching the Mistral Vibe CLI in YOLO mode for alias `vibe`.
+# @details `--yolo` is the Mistral Vibe CLI alias of `--auto-approve`, approving
+#          every tool call without prompting; forwarded operands follow it.
+# @satisfies REQ-361
+VIBE_YOLO_COMMAND = ("vibe", "--yolo")
+
 ## @brief Constant `DEFAULT_CONFIG` used by CLI runtime paths and policies.
 # @details O(N) deep copies from the shared schema; flat consumer interface
 # preserves existing alias algorithms and imposed command defaults.
@@ -1094,6 +1100,7 @@ def _config_command_parts(key: str, default_command: str) -> list[str]:
 
 
 ## @brief Constant `HELP_TEXTS` used by CLI runtime paths and policies.
+# @satisfies REQ-360, REQ-363
 
 HELP_TEXTS = {
     "aa": "Add all file changes to the stage area for commit.",
@@ -1176,6 +1183,7 @@ HELP_TEXTS = {
     "wip": "Commit work in progress with an automatic message and the same checks as cm.",
     "ver": "Verify version consistency across configured files. Options: --verbose, --debug.",
     "str": "Display all unique remotes and show detailed status for each.",
+    "vibe": "Launch the Mistral Vibe CLI (vibe) in YOLO mode (--yolo, approving every tool call without prompting), forwarding every operand unchanged. Syntax: git vibe [<prompt> [<vibe options>]].",
 }
 
 ## @brief Constant `RESET_HELP` used by CLI runtime paths and policies.
@@ -4757,6 +4765,23 @@ def cmd_gr(extra):
     )
 
 
+## @brief Launch the Mistral Vibe CLI in YOLO mode through alias `vibe`.
+# @details Requires the `vibe` executable to resolve in PATH before any launch,
+#          then executes the REQ-361 argv followed by every operand unchanged
+#          through `run_command`, so the process exit status propagates without
+#          raw Python tracebacks.
+# @param extra {List[str] | None} CLI operands appended after `vibe --yolo`.
+# @return Result emitted by `run_command` for the `vibe` subprocess.
+# @exception RuntimeError Raised when the `vibe` executable is not in PATH.
+# @note Complexity: O(1) excluding PATH lookup and subprocess runtime.
+# @satisfies REQ-360, REQ-361, REQ-362
+def cmd_vibe(extra):
+    executable = VIBE_YOLO_COMMAND[0]
+    if shutil.which(executable) is None:
+        raise RuntimeError(f"Required tool '{executable}' was not found in PATH.")
+    return run_command(list(VIBE_YOLO_COMMAND) + _to_args(extra))
+
+
 ## @brief Constant `OVERVIEW_COLOR_RESET` used by CLI runtime paths and policies.
 OVERVIEW_COLOR_RESET = "\033[0m"
 ## @brief Constant `OVERVIEW_COLOR_SECTION_PURPLE` used by CLI runtime paths and policies.
@@ -6127,6 +6152,7 @@ def cmd_changelog(extra):
 
 
 ## @brief Constant `COMMANDS` used by CLI runtime paths and policies.
+# @satisfies REQ-360
 
 COMMANDS = {
     "aa": cmd_aa,
@@ -6209,6 +6235,7 @@ COMMANDS = {
     "wip": cmd_wip,
     "ver": cmd_ver,
     "style": cmd_style,
+    "vibe": cmd_vibe,
 }
 
 
