@@ -60,7 +60,7 @@ This allows them to be run both as a Python package (installed as <b>g</b> or <b
   - `rollback`: Restore branch content to a previous commit/tag by creating a dedicated rollback `revert` commit. Runs a version pre-check first and preserves the current application version by restoring it via `chver` before the rollback commit. When the version check cannot identify the current version, the rollback completes without version restoration.
   - `misc`: Miscellaneous tasks.
   - `cover`: Add/adjust tests to improve coverage.
-- Provides `major`, `minor`, and `patch` release commands that auto-generate a `CHANGELOG.md` and tag the integrated branch: configured `master` by default, or configured `develop` when `--dev`/`--develop` limits the release to it.
+- Provides `major`, `minor`, and `patch` release commands that auto-generate a `CHANGELOG.md` and tag the integrated branch: configured `master` by default, or configured `develop` when `--dev`/`--develop` limits the release to it. When `origin` is not configured or tracks neither configured branch, the release completes locally and every push is skipped with a `Remote publication skipped` notice (see [Release a New Version](#release-a-new-version-with-all-changes-committed)).
   | Command | Branch | Changelog Type |
   | --- | --- | --- |
   | patch --dev | work -> develop | Include patch versions |
@@ -68,7 +68,7 @@ This allows them to be run both as a Python package (installed as <b>g</b> or <b
   | minor | work -> develop -> master | Minor versions only |
   | major | work -> develop -> master | Minor versions only |
 
-- Provides `backup` command to run release preflight checks, merge `work` into `develop`, push `develop`, and return to `work`.
+- Provides `backup` command to run release preflight checks, merge `work` into `develop`, push `develop`, and return to `work` (`backup` always requires the `origin` branches).
 - Provides `get` command to fast-forward local `master` and `develop` from `origin` (with tags), then fast-forward merge `develop` into `work` after strict preflight checks.
 - Provides `str` command to print all remotes and run `git remote show <remote>` for each.
 - Provides visual diff aliases for repository comparisons: `dwc` (working tree vs `HEAD`), `dcc` (`HEAD~1` vs `HEAD`), `dccc` (`HEAD~2` vs `HEAD`), `dwcc` (working tree vs `HEAD~1`), `dw <ref>` (working tree vs a specific ref), `dc <ref> [<ref_prev>]` (diff from `<ref_prev>` to `<ref>`; `<ref_prev>` defaults to `<ref>~1`), plus configured-branch comparisons `dcd` (`develop` vs `work`), `dcm` (`master` vs `work`), and `ddm` (`master` vs `develop`).
@@ -242,9 +242,11 @@ When your `work` branch is fully committed, release a new version with:
 g minor
 ```
 
-The command must run from the `work` branch with a clean working tree; it bumps versions per `ver_rules`, creates a temporary local annotated `v<next>` tag only for changelog generation, deletes that temporary tag after changelog generation, and creates the definitive tag immediately before push (`--dev`/`--develop`: on `develop`, then an atomic push of `develop` with the release tag only; default: on `master`, then an atomic push of `master` with the release tag after pushing `develop`).
+The command must run from the `work` branch with a clean working tree; it bumps versions per `ver_rules`, creates a temporary local annotated `v<next>` tag only for changelog generation, deletes that temporary tag after changelog generation, and creates the definitive tag immediately before publication (`--dev`/`--develop`: on `develop`, then an atomic push of `develop` with the release tag only; default: on `master`, then an atomic push of `master` with the release tag after pushing `develop`).
 
-Add `--include-patch` to include the latest patch release after the last minor release in the regenerated changelog. Use `--resume` (optionally with `--dev`/`--develop`) to validate and publish an already prepared release without bumping versions, amending commits, or recreating its tag; completed publication is a no-op.
+Remote prerequisites and publication apply only when the `origin` remote is configured and tracks at least one of the configured `master` and `develop` branches. When `origin` is not configured, or tracks neither branch (for example a purely local repository), the reference refresh is skipped only in the first case (a configured `origin` is still refreshed, and a failed refresh still aborts the release), the remote-branch and pending-update checks are skipped, and every push step is skipped: the command completes the local release (versions, changelog, release commit, merges, definitive tag), prints `--- [release:<level>] Remote publication skipped: origin has no <develop> or <master> remote-tracking branch ---` once in place of the pushes, and returns to `work`; push the tagged branches manually once a remote is available. With both branches tracked, nothing changes; with only one of them, the release still stops with `missing remote branches`.
+
+Add `--include-patch` to include the latest patch release after the last minor release in the regenerated changelog. Use `--resume` (optionally with `--dev`/`--develop`) to validate and publish an already prepared release without bumping versions, amending commits, or recreating its tag; completed publication is a no-op. Without the `origin` branches, `--resume` skips the remote queries and pushes, prints the same `Remote publication skipped` notice, and returns to `work`.
 
 
 ## Management Commands
