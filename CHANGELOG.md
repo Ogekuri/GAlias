@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.53.3](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.3) - 2026-12-21
+## [0.53.4](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.4) - 2026-12-22
 ### ⛰️  Features
 - Add .usereq.conf file.
 
@@ -14,6 +14,16 @@
 - Remove .pi-usereq.json file.
 
 ### 🚜  Changes
+- run major/minor/patch without origin remote branches [useReq] *(release)*
+  major, minor, and patch now run on repositories whose origin is not
+  configured or tracks neither configured branch: the origin refresh and
+  the remote-branch existence and update checks are skipped (REQ-355,
+  REQ-356), every push step is replaced by an explicit notice (REQ-357,
+  REQ-358), and --resume skips the push URL and identity queries
+  (REQ-359). Behavior with tracked origin branches and the backup
+  preflight are unchanged. Resolved the duplicate SRS IDs REQ-129,
+  REQ-130, and REQ-115 into REQ-352, REQ-353, and REQ-354; updated tests,
+  WORKFLOW, and REFERENCES.
 - run build_script after changelog regeneration [useReq] *(release)*
 - add cli-usereq static source-code pre-flight check [useReq] *(pre-release-check)*
   The Check Python sources and project metadata step now executes
@@ -1124,7 +1134,7 @@
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
 - \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
-- \[0.53.3\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.3
+- \[0.53.4\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.4
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1179,4 +1189,4 @@
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
 [0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
-[0.53.3]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.3
+[0.53.4]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.4
