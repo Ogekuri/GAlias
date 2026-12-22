@@ -75,6 +75,7 @@ This allows them to be run both as a Python package (installed as <b>g</b> or <b
 - Provides worktree aliases: `wt` (generic `git worktree` subcommands with arguments forwarded unchanged), `wtl` (dedicated `git worktree list` with `-v`/`--porcelain`/`-z` forwarding), `wtp` (`git worktree prune ...`), and `wtd` (worktree delete with paired branch cleanup and optional `--force`).
 - Provides file listing aliases: `ls` lists tracked files; `lsa` lists untracked files; `lsi` lists ignored/untracked files and applies a default directory/suffix filter unless `--include-all` is provided.
 - Provides an overview alias: `o` prints a structured repository summary with working-tree status, branch divergence/alignment sections, and a branch table that lists configured branches first and then all other local/remote branches with latest commit subjects.
+- Provides the `vibe` alias: launches the Mistral Vibe CLI (`vibe`) in YOLO mode (`--yolo`, the alias of `--auto-approve` approving every tool call without prompting) and forwards every operand unchanged.
 - Version management commands: `ver` checks version consistency (supports `--verbose`/`--debug`), `chver <major.minor.patch>` updates files matched by `ver_rules`, and `changelog` generates `CHANGELOG.md` (supports `--include-patch`, `--force-write`, `--print-only`, `--disable-history`).
 - Checks PyPI for a newer release on startup within an idle window (1 hour after success, 24 hours after errors) and prints an update warning; `--ver` forces an online check and reports installed, PyPI, and GitHub versions.
 - Self-upgrade and self-uninstall management commands are Linux-only for local execution (`--upgrade`, `--uninstall`), with manual command hints on other platforms.
@@ -100,6 +101,7 @@ This allows them to be run both as a Python package (installed as <b>g</b> or <b
 ### Prerequisites
 
 - Supported runtime for the CLI: Linux, macOS, or Windows (with Git + Python 3.11+ available).
+- Optional: the Mistral Vibe CLI executable `vibe` in `PATH` enables the `vibe` alias; without it, `g vibe` prints `Required tool 'vibe' was not found in PATH` and exits with status 1.
 - `--upgrade` installs from PyPI by default (`--develop` or `--dev` installs the newest tagged release from GitHub; note that on `major`/`minor`/`patch` the same flags instead limit the release to the configured `develop` branch) and `--uninstall` executes locally only on Linux; other platforms print the equivalent manual `uv tool` command. Add `--force` to `--upgrade` to force the download and a complete reinstallation (the executed `uv tool install` gains `--force --reinstall --refresh`).
 - Install the `uv` tool from: [https://docs.astral.sh/uv/getting-started/installation/](https://docs.astral.sh/uv/getting-started/installation/)
 
@@ -282,6 +284,7 @@ Some CLI examples:
 - `g wt list`: Runs `git worktree list`; `wt` forwards any `git worktree` subcommand/argument (e.g. `g wt add <path> <branch>`) unchanged.
 - `g wtl --porcelain`: Lists worktrees via `git worktree list --porcelain`; `g wtp` runs `git worktree prune`.
 - `g wtd --force ../repo-worktree`: Force-removes the target worktree; when it is associated to a local branch, the worktree is deleted before the branch.
+- `g vibe "summarize the unstaged changes"`: Launches the Mistral Vibe CLI in YOLO mode, running `vibe --yolo "summarize the unstaged changes"` (`--yolo` is the alias of `--auto-approve`, which approves every tool call without prompting) with every operand forwarded unchanged; requires the `vibe` executable in `PATH`, and `g vibe --help` prints the alias help.
 - `g ls -z`: Lists tracked files using `git ls-files --exclude-standard`.
 - `g lsi -z`: Lists ignored/untracked files using `git ls-files --others --ignored --exclude-standard` plus the default filter.
 - `g lsi --include-all -z`: Lists all ignored/untracked files without the default filter.
