@@ -1,7 +1,9 @@
 # Changelog
 
-## [0.53.4](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.4) - 2026-12-22
+## [0.54.0](https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.54.0) - 2026-12-22
 ### ⛰️  Features
+- add vibe alias launching Mistral Vibe CLI in YOLO mode [useReq] *(core)*
+  Add REQ-360..REQ-363 to the SRS (v1.71): registration and help exposure, the `vibe --yolo` argv with forwarded operands, the missing-executable PATH diagnostic, and the inline help contract; Add VIBE_YOLO_COMMAND and cmd_vibe, executing through run_command after a shutil.which probe so a missing `vibe` yields an English error instead of a traceback; Add tests/test_cmd_vibe.py covering HDT levels 0-2 (constant, handler, dispatch/help/error surfacing); Update WORKFLOW.md with the PROC:vibe execution unit and the PROC:main -> PROC:vibe communication edge; regenerate REFERENCES.md
 - Add .usereq.conf file.
 
 ### 🐛  Bug Fixes
@@ -1134,7 +1136,7 @@
 - \[0.51.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.51.0
 - \[0.52.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.52.0
 - \[0.53.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.0
-- \[0.53.4\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.53.4
+- \[0.54.0\]: https://github.com/Ogekuri/GAlias/releases/tag/v0.54.0
 
 [0.1.0]: https://github.com/Ogekuri/GAlias/releases/tag/v0.1.0
 [0.2.0]: https://github.com/Ogekuri/GAlias/compare/v0.1.0..v0.2.0
@@ -1189,4 +1191,4 @@
 [0.51.0]: https://github.com/Ogekuri/GAlias/compare/v0.50.0..v0.51.0
 [0.52.0]: https://github.com/Ogekuri/GAlias/compare/v0.51.0..v0.52.0
 [0.53.0]: https://github.com/Ogekuri/GAlias/compare/v0.52.0..v0.53.0
-[0.53.4]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.53.4
+[0.54.0]: https://github.com/Ogekuri/GAlias/compare/v0.53.0..v0.54.0
